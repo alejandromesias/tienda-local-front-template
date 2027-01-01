@@ -99,7 +99,7 @@ export function valuesOf<K extends SettingsKind>(
   return values;
 }
 
-/** What the cart script needs, written by the layout into a data attribute (D4). */
+/** What the cart script needs, written by the layout into a data attribute. */
 export type WhatsAppBrowserSettings = WhatsAppSettings & {
   /** Null when the store has no free shipping. */
   freeShippingThreshold: number | null;

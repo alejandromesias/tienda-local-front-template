@@ -1,6 +1,6 @@
 /**
  * Reads the settings the layout writes into <body> for the cart script: the WhatsApp settings in
- * data-whatsapp and the cart copy in data-cart-copy (D4). The script reads them here instead of
+ * data-whatsapp and the cart copy in data-cart-copy. The script reads them here instead of
  * importing the JSON. The layout writes them from the same files, so a check of each key's type is
  * enough to catch a broken attribute.
  */

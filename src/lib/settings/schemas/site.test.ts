@@ -9,7 +9,7 @@ const makeSite = (): Settings<'site'> => ({
   titleSeparator: '—',
   defaultTitle: 'MiTienda EC — Tienda en línea',
   defaultDescription:
-    'Cosas útiles para la casa, elegidas con calma. Pide por WhatsApp desde Quito, Ecuador.',
+    'Cosas útiles para la casa, elegidas con calma. Haz tu pedido desde Quito, Ecuador.',
   shareImageAlt: 'Logotipo de MiTienda en Quito',
   newTabHint: '(se abre en una pestaña nueva)',
 });

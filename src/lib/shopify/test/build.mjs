@@ -9,7 +9,7 @@
  *
  * The build runs on a copy of the site under reports/. The store's content names
  * its own products and categories, which the fixture catalog does not have, so in
- * the copy the home page drops them and every category link points at the shop.
+ * the copy the home page drops them and every category or product link points at the shop.
  *
  * Usage: npm run test:shopify
  */
@@ -103,7 +103,10 @@ function copySite() {
     if (!/\.(ya?ml|md)$/.test(name)) continue;
     const file = path.join(content, name);
     const text = fs.readFileSync(file, 'utf8');
-    fs.writeFileSync(file, text.replace(/\/tienda\/[a-z0-9-]+\//g, '/tienda/'));
+    fs.writeFileSync(
+      file,
+      text.replace(/\/(tienda|producto)\/[a-z0-9-]+\//g, '/tienda/'),
+    );
   }
   const home = path.join(content, 'pages/home.yaml');
   const page = load(fs.readFileSync(home, 'utf8'));
@@ -187,8 +190,14 @@ try {
       read(`producto/fixture-towel/index.html`).includes(skuInPage(towel.id)),
       'variant without a SKU falls back to its id',
     );
+    const local = fs
+      .readdirSync(path.join(root, 'src/content/products'))
+      .map((file) => path.parse(file).name);
     check(
-      !fs.existsSync(path.join(outDir, 'producto/whey-protein')),
+      local.length > 0 &&
+        local.every(
+          (handle) => !fs.existsSync(path.join(outDir, 'producto', handle)),
+        ),
       'local content catalog not used',
     );
     check(

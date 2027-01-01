@@ -87,7 +87,7 @@ const businessJsonLd = localBusiness
       }),
     )
   : undefined;
-// The cart script reads these from <body> instead of importing the settings (D4).
+// The cart script reads these from <body> instead of importing the settings.
 const whatsappData = JSON.stringify(
   whatsappForBrowser(await getWhatsApp(), store),
 );

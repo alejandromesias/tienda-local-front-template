@@ -59,7 +59,7 @@ const fixtures: { [K in SettingsKind]: () => Settings<K> } = {
     titleSeparator: '—',
     defaultTitle: 'MiTienda EC — Tienda en línea',
     defaultDescription:
-      'Cosas útiles para la casa, elegidas con calma. Pide por WhatsApp desde {city}.',
+      'Cosas útiles para la casa, elegidas con calma. Haz tu pedido desde {city}.',
     shareImageAlt: 'Logotipo de MiTienda en {city}',
     newTabHint: '(se abre en una pestaña nueva)',
   }),
