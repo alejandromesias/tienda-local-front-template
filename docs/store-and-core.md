@@ -9,7 +9,7 @@ A **store** made from this template changes the files below. Everything else is 
 | `src/content/` | The texts, in Spanish: pages, settings, categories, products, information pages (`src/content/info/`, any number). Every file of `pages/` and `settings/` must exist, or the build fails; only `settings/analytics.yaml` is optional |
 | `src/assets/` | Pictures: products, site photos, the logo `src/assets/site/logo.png`, the optional `logo-dark.png`, Instagram tiles and TikTok screenshots |
 | `src/data/settings/sku.json` | The SKU prefix and the minimum number of digits |
-| `src/styles/theme.css` | The theme ([theming.md](theming.md)) |
+| `src/theme/` | The theme: tokens, the fonts' rules, the store's own CSS and the page sections it replaces ([theming.md](theming.md)) |
 | `public/` icons and `public/fonts/` | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
 | `src/lib/store-names.ts`, `src/lib/theme-key.ts` | Saved-data keys, placeholder address, project name |
 | `wrangler.jsonc` | The store's Worker |
