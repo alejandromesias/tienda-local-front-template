@@ -4,7 +4,11 @@
  * component takes the section's props as shownSections() builds them. A type the theme lists
  * (src/theme/sections.ts) is drawn by the theme's component instead, with the same props.
  */
-import type { SectionType, ShownSection } from '../../lib/pages/sections';
+import type {
+  SectionComponentProps,
+  SectionType,
+  ShownSection,
+} from '../../lib/pages/sections';
 import { SECTIONS } from '../../theme/sections';
 import AboutBrands from '../about/AboutBrands.astro';
 import AboutClosing from '../about/AboutClosing.astro';
@@ -59,7 +63,7 @@ const COMPONENTS = {
     sections.map((section, index) => {
       // The type of the section picks its component, the theme's first, and each component takes that type's props.
       const Component = (SECTIONS[section.type] ?? COMPONENTS[section.type]) as (
-        props: ShownSection & { first: boolean },
+        props: SectionComponentProps<SectionType>,
       ) => unknown;
       const previous = sections[index - 1];
       const space = previous && spaceAbove?.(previous.type, section.type);
