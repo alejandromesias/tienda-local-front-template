@@ -17,7 +17,7 @@ const COPY = {
   type: 'offers' as const,
   anchor: 'ofertas',
   eyebrow: 'Ofertas por WhatsApp',
-  title: 'Entérate primero',
+  title: 'Novedades del mes',
   lead: 'Packs y rebajas.',
   buttonLabel: 'Quiero recibir ofertas por WhatsApp',
   helper: 'El chat se abre con tu texto.',

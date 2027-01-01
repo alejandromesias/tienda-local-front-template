@@ -128,12 +128,16 @@ describe('the shorthands', () => {
 });
 
 describe('getWhatsApp', () => {
-  const mockFiles = (whatsapp: Settings<'whatsapp'>, name = 'MiTienda') => {
+  const mockFiles = (
+    whatsapp: Settings<'whatsapp'>,
+    name = 'MiTienda',
+    store = makeStore(),
+  ) => {
     getEntry.mockImplementation(async (_collection: string, id: string) =>
       id === 'whatsapp'
         ? { data: whatsapp }
         : id === 'store'
-          ? { data: makeStore() }
+          ? { data: store }
           : { data: { ...makeSite(), name } },
     );
   };
@@ -149,11 +153,36 @@ describe('getWhatsApp', () => {
   });
 
   it('gives the test number on a preview of a branch, and the store number on the live site', async () => {
-    mockFiles(makeWhatsApp());
+    mockFiles(makeWhatsApp(), 'MiTienda', {
+      ...makeStore(),
+      phone: '593200000001',
+    });
     vi.stubEnv('WORKERS_CI_BRANCH', 'staging');
     expect((await getWhatsApp()).phone).toBe('593990000000');
     vi.stubEnv('WORKERS_CI_BRANCH', 'main');
     expect((await getWhatsApp()).phone).toBe('593200000000');
+    vi.unstubAllEnvs();
+  });
+
+  it('stops the live site when the store phone is the fake number, even with another number for the orders', async () => {
+    mockFiles({ ...makeWhatsApp(), phone: '593200000000' });
+    vi.stubEnv('WORKERS_CI_BRANCH', 'main');
+    await expect(getWhatsApp()).rejects.toThrow('settings/store.yaml (phone)');
+    await expect(getStore()).rejects.toThrow('settings/store.yaml (phone)');
+    vi.stubEnv('WORKERS_CI_BRANCH', '');
+    expect((await getStore()).phone).toBe('593990000000');
+    vi.unstubAllEnvs();
+  });
+
+  it('stops the live site when the WhatsApp settings name the fake number', async () => {
+    mockFiles({ ...makeWhatsApp(), phone: '593990000000' }, 'MiTienda', {
+      ...makeStore(),
+      phone: '593200000001',
+    });
+    vi.stubEnv('WORKERS_CI_BRANCH', 'main');
+    await expect(getWhatsApp()).rejects.toThrow(
+      'settings/whatsapp.yaml (phone)',
+    );
     vi.unstubAllEnvs();
   });
 

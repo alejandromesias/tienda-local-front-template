@@ -14,7 +14,11 @@ import type {
 } from './schema';
 import { assertStoreValuesSet } from './store-value-texts';
 import { type StoreValues, storeValues } from './values';
-import { resolveWhatsAppPhone, whatsAppPhoneForBuild } from './whatsapp-phone';
+import {
+  assertLivePhone,
+  resolveWhatsAppPhone,
+  whatsAppPhoneForBuild,
+} from './whatsapp-phone';
 
 export { fillStore, type StoreValues } from './values';
 
@@ -29,7 +33,10 @@ export async function checkStoreValueTexts(
   });
 }
 
-/** Loads the settings of one group: src/content/settings/<kind>.yaml, whose `kind` must be <kind>. */
+/**
+ * Loads the settings of one group: src/content/settings/<kind>.yaml, whose `kind` must be <kind>. A build of the live
+ * site stops when the phone of the group is the fake number or the test one.
+ */
 export async function getSettings<K extends SettingsKind>(
   kind: K,
 ): Promise<Settings<K>> {
@@ -41,7 +48,10 @@ export async function getSettings<K extends SettingsKind>(
       `src/content/settings/${kind}.yaml has kind "${entry.data.kind}"; it must be "${kind}".`,
     );
   }
-  await checkStoreValueTexts(`src/content/settings/${kind}.yaml`, entry.data);
+  const file = `src/content/settings/${kind}.yaml`;
+  await checkStoreValueTexts(file, entry.data);
+  if (isProductionBuild() && 'phone' in entry.data)
+    assertLivePhone(entry.data.phone, file);
   return entry.data as Settings<K>;
 }
 
@@ -79,10 +89,10 @@ export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
   ) as Settings<'whatsapp'>;
   return {
     ...filled,
-    phone: whatsAppPhoneForBuild(resolveWhatsAppPhone(filled, store), {
-      preview: isPreviewBuild(),
-      production: isProductionBuild(),
-    }),
+    phone: whatsAppPhoneForBuild(
+      resolveWhatsAppPhone(filled, store),
+      isPreviewBuild(),
+    ),
   };
 }
 

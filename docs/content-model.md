@@ -869,7 +869,7 @@ Each business fact is written once. Edit the file in this table, and the site, t
 
 A store may lack the address, the hours, each social account, the Linktree link and the map. Empty or missing (the CMS removes the key when its field is emptied) means not set: the site leaves out the block, card, link or line that would show it, with no empty heading or separator left behind. That covers the contact cards, the contact map, the footer's contact column and social links, the home social section (hidden when neither account exists) and the structured data (`geo`, `openingHours`, `sameAs` and the street). The map section appears only with a `location` or a `mapEmbedUrl`, and the address links to it only then. The phone and the WhatsApp number stay required.
 
-The delivery promises ("Mismo día en Quito") are written as copy, not as the address: they are a delivery policy.
+The delivery promises ("Entrega en 24 horas") are written as copy, not as the address: they are a delivery policy.
 
 ### `store.yaml`: the store's data (`kind: "store"`)
 
@@ -946,7 +946,7 @@ Every text here also takes `{store}`, besides the placeholders its row names.
 
 **More on these fields:**
 
-- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the test number `593990000000` (`TEST_WHATSAPP_PHONE`); a build of `main` fails if the number resolves to it.
+- `phone`: every WhatsApp link is built from the resolved number (`resolveWhatsAppPhone`). A preview build (a branch other than `main`) uses the number of the build variable `TEST_WHATSAPP_PHONE`, or the fake `593990000000` when it is unset. A build of `main` fails if this `phone` or the store's is either of them.
 - `contactTemplateNoName`: the same message without the "Soy {name}." sentence.
 
 ### `site.yaml` (`kind: "site"`)

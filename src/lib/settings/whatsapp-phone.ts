@@ -47,24 +47,30 @@ export function testWhatsAppPhone(
 }
 
 /**
+ * Throws when the live site would carry the fake number or the test one: the build fails and the version already
+ * published stays up. It is asked for each number on its own, because the site shows the store's phone (contact card,
+ * data for search engines) even when the WhatsApp settings name another number for the orders.
+ */
+export function assertLivePhone(
+  phone: string | undefined,
+  file: string,
+  testPhone: () => string = testWhatsAppPhone,
+): void {
+  if (phone && (phone === FAKE_WHATSAPP_PHONE || phone === testPhone())) {
+    throw new Error(
+      `The live site cannot carry the test or the example phone number ${phone}. Set the store's own number in ${file} (phone).`,
+    );
+  }
+}
+
+/**
  * The number this build puts behind every WhatsApp button: the test number on a preview, else the resolved
- * one. No number stays no number, so a preview still shows that it is missing. A production build that
- * resolves to the test number or to the fake one throws: the build fails and the version already published
- * stays up.
+ * one. No number stays no number, so a preview still shows that it is missing.
  */
 export function whatsAppPhoneForBuild(
   phone: string,
-  build: { readonly preview: boolean; readonly production: boolean },
+  preview: boolean,
   testPhone: () => string = testWhatsAppPhone,
 ): string {
-  if (build.preview && phone) return testPhone();
-  if (
-    build.production &&
-    (phone === FAKE_WHATSAPP_PHONE || phone === testPhone())
-  ) {
-    throw new Error(
-      `The live site cannot send its orders to the test or the example WhatsApp number ${phone}. Set the store's number in src/content/settings/store.yaml or whatsapp.yaml (phone).`,
-    );
-  }
-  return phone;
+  return preview && phone ? testPhone() : phone;
 }

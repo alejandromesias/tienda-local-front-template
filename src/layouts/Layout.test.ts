@@ -374,6 +374,7 @@ describe('Layout store JSON-LD', () => {
 describe('Layout locale and shell', () => {
   afterEach(() => {
     siteFile.data = undefined;
+    storeFile.data = undefined;
     whatsappFile.data = undefined;
   });
 
@@ -431,12 +432,9 @@ describe('Layout locale and shell', () => {
     const robots = /<meta name="robots" content="noindex"/;
     vi.stubEnv('WORKERS_CI_BRANCH', 'staging');
     expect(await renderPage()).toMatch(robots);
+    // A live build refuses the example content's number, so this store has its own.
+    storeFile.data = { ...(await getSettings('store')), phone: '593200000000' };
     vi.stubEnv('WORKERS_CI_BRANCH', 'main');
-    // A live build refuses the example content's number, so this store names its own.
-    whatsappFile.data = {
-      ...(await getSettings('whatsapp')),
-      phone: '593200000000',
-    };
     expect(await renderPage()).not.toMatch(robots);
     vi.unstubAllEnvs();
   });

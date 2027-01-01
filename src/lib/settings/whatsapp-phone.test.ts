@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  assertLivePhone,
   FAKE_WHATSAPP_PHONE,
   resolveWhatsAppPhone,
   testWhatsAppPhone,
-  whatsAppPhoneForBuild,
   whatsAppPhoneField,
+  whatsAppPhoneForBuild,
 } from './whatsapp-phone';
 
 // None of these is a mobile number, so none can belong to anyone.
@@ -66,53 +67,55 @@ describe('testWhatsAppPhone', () => {
 });
 
 describe('whatsAppPhoneForBuild', () => {
-  const PREVIEW = { preview: true, production: false };
-  const PRODUCTION = { preview: false, production: true };
-  const LOCAL = { preview: false, production: false };
   const testPhone = () => TEST;
 
   it('sends the orders of a preview to the test number', () => {
-    expect(whatsAppPhoneForBuild(STORE.phone, PREVIEW, testPhone)).toBe(TEST);
+    expect(whatsAppPhoneForBuild(STORE.phone, true, testPhone)).toBe(TEST);
   });
 
   it('takes the test number from the build environment', () => {
     vi.stubEnv('TEST_WHATSAPP_PHONE', TEST);
-    expect(whatsAppPhoneForBuild(STORE.phone, PREVIEW)).toBe(TEST);
+    expect(whatsAppPhoneForBuild(STORE.phone, true)).toBe(TEST);
   });
 
   it('sends the orders of a preview to the fake number without a test number', () => {
     vi.stubEnv('TEST_WHATSAPP_PHONE', '');
-    expect(whatsAppPhoneForBuild(STORE.phone, PREVIEW)).toBe(
-      FAKE_WHATSAPP_PHONE,
-    );
+    expect(whatsAppPhoneForBuild(STORE.phone, true)).toBe(FAKE_WHATSAPP_PHONE);
   });
 
-  it.each([
-    ['production', PRODUCTION],
-    ['local', LOCAL],
-  ])('keeps the store number in a %s build', (_name, build) => {
-    expect(whatsAppPhoneForBuild(STORE.phone, build, testPhone)).toBe(
+  it('keeps the store number in a build that is not a preview', () => {
+    expect(whatsAppPhoneForBuild(STORE.phone, false, testPhone)).toBe(
       STORE.phone,
     );
   });
 
   it('keeps a missing number missing on a preview', () => {
-    expect(whatsAppPhoneForBuild('', PREVIEW, testPhone)).toBe('');
+    expect(whatsAppPhoneForBuild('', true, testPhone)).toBe('');
   });
+});
+
+describe('assertLivePhone', () => {
+  const testPhone = () => TEST;
 
   it.each([
     ['test', TEST],
     ['fake', FAKE_WHATSAPP_PHONE],
-  ])('stops a production build that has the %s number', (_name, phone) => {
-    expect(() => whatsAppPhoneForBuild(phone, PRODUCTION, testPhone)).toThrow(
-      'test or the example WhatsApp number',
-    );
+  ])(
+    'throws on the %s number and names the file to correct',
+    (_name, phone) => {
+      expect(() => assertLivePhone(phone, 'store.yaml', testPhone)).toThrow(
+        `test or the example phone number ${phone}. Set the store's own number in store.yaml`,
+      );
+    },
+  );
+
+  it('takes the test number from the build environment', () => {
+    vi.stubEnv('TEST_WHATSAPP_PHONE', TEST);
+    expect(() => assertLivePhone(TEST, 'store.yaml')).toThrow();
   });
 
-  it('keeps the fake number in a local build, where the example store runs', () => {
-    expect(whatsAppPhoneForBuild(FAKE_WHATSAPP_PHONE, LOCAL, testPhone)).toBe(
-      FAKE_WHATSAPP_PHONE,
-    );
+  it.each([STORE.phone, '', undefined])('accepts %j', (phone) => {
+    expect(() => assertLivePhone(phone, 'store.yaml', testPhone)).not.toThrow();
   });
 });
 
