@@ -8,7 +8,7 @@ import { findColorLiterals } from './color-literals';
  * The folders of page code, which take their colors from the theme tokens only. The theme file is
  * in src/styles, outside these folders, so it may hold the literals.
  */
-const PAGE_CODE_DIRS = ['components', 'layouts', 'pages'];
+const PAGE_CODE_DIRS = ['components', 'layouts', 'pages', 'views'];
 
 const SCANNED_EXTENSIONS = new Set([
   '.astro',
@@ -115,7 +115,8 @@ describe('color literals in page code', () => {
     const files = pageCodeFiles();
     expect(files).toContain('layouts/Layout.astro');
     expect(files).toContain('components/site/Header.astro');
-    expect(files).toContain('pages/index.astro');
+    expect(files).toContain('pages/404.astro');
+    expect(files).toContain('views/Home.astro');
   });
 
   it('finds none outside the theme file', () => {

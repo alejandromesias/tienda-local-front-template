@@ -1,17 +1,17 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Breadcrumb from '../../components/ui/Breadcrumb.astro';
-import CategoryChips from '../../components/shop/CategoryChips.astro';
-import CategoryHeader from '../../components/shop/CategoryHeader.astro';
-import ProductListing from '../../components/shop/ProductListing.astro';
-import SearchBox from '../../components/site/SearchBox.astro';
-import { listedCategories } from '../../lib/catalog/listed-categories';
-import { hasCombos } from '../../lib/catalog/listing';
-import { freeShippingBadge } from '../../lib/checkout/shipping';
-import { commerce } from '../../lib/commerce';
-import { getPage } from '../../lib/pages';
-import { routes } from '../../lib/routes';
-import { getStore } from '../../lib/settings';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import CategoryChips from '../components/shop/CategoryChips.astro';
+import CategoryHeader from '../components/shop/CategoryHeader.astro';
+import ProductListing from '../components/shop/ProductListing.astro';
+import SearchBox from '../components/site/SearchBox.astro';
+import { listedCategories } from '../lib/catalog/listed-categories';
+import { hasCombos } from '../lib/catalog/listing';
+import { freeShippingBadge } from '../lib/checkout/shipping';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { routes } from '../lib/routes';
+import { getStore } from '../lib/settings';
 
 const T = await getPage('collection');
 const [products, collections, store] = await Promise.all([

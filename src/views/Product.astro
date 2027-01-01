@@ -1,20 +1,20 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Breadcrumb from '../../components/ui/Breadcrumb.astro';
-import ProductAssurance from '../../components/product/ProductAssurance.astro';
-import ProductDescription from '../../components/product/ProductDescription.astro';
-import ProductGallery from '../../components/product/ProductGallery.astro';
-import ProductInfo from '../../components/product/ProductInfo.astro';
-import ProductRelated from '../../components/product/ProductRelated.astro';
-import { productCrumbs, relatedProducts } from '../../lib/catalog/product-page';
-import { freeShippingBadge } from '../../lib/checkout/shipping';
-import { commerce } from '../../lib/commerce';
-import { getPage } from '../../lib/pages';
-import { routes } from '../../lib/routes';
-import { productJsonLd, serializeJsonLd } from '../../lib/seo/product-jsonld';
-import { getStore, getStoreValues } from '../../lib/settings';
-import { resolveZoom } from '../../lib/ui/photo-zoom';
-import { themeFontFile } from '../../lib/theme-fonts';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import ProductAssurance from '../components/product/ProductAssurance.astro';
+import ProductDescription from '../components/product/ProductDescription.astro';
+import ProductGallery from '../components/product/ProductGallery.astro';
+import ProductInfo from '../components/product/ProductInfo.astro';
+import ProductRelated from '../components/product/ProductRelated.astro';
+import { productCrumbs, relatedProducts } from '../lib/catalog/product-page';
+import { freeShippingBadge } from '../lib/checkout/shipping';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { routes } from '../lib/routes';
+import { productJsonLd, serializeJsonLd } from '../lib/seo/product-jsonld';
+import { getStore, getStoreValues } from '../lib/settings';
+import { resolveZoom } from '../lib/ui/photo-zoom';
+import { themeFontFile } from '../lib/theme-fonts';
 
 const T = await getPage('product');
 const values = await getStoreValues();

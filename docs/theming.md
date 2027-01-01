@@ -1,6 +1,6 @@
 # Theming
 
-The look of the store is tokens in `src/styles/theme.css`: colors, font names, sizes, corners and shadows. A store edits that file, not the components. Page code (`src/components`, `src/layouts`, `src/pages`) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`.
+The look of the store is tokens in `src/styles/theme.css`: colors, font names, sizes, corners and shadows. A store edits that file, not the components. Page code (`src/components`, `src/layouts`, `src/pages`, `src/views`) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`.
 
 Two tests keep it that way:
 
@@ -99,7 +99,7 @@ The store's name and titles are content: see [store-and-core.md](store-and-core.
 
 ## What the tests do not cover
 
-- The color test reads `src/components`, `src/layouts` and `src/pages` only. It does not read `src/styles`, `src/content` or `public/`.
+- The color test reads `src/components`, `src/layouts`, `src/pages` and `src/views` only. It does not read `src/styles`, `src/content` or `public/`.
 - It catches hex colors, color functions such as `rgb(` or `oklch(`, and `[#…]` values. It does not catch named colors (`white`) or Tailwind's default palette (`bg-red-500`). Use the theme tokens.
 - It reads plain text, so a literal in a comment, or a text such as `#1234`, fails too.
 - The size test does not catch a size built at run time, the `font` shorthand, or a token name that does not exist (`text-foo` gives no CSS).

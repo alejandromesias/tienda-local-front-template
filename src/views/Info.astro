@@ -1,14 +1,14 @@
 ---
 import { render } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import InfoAside from '../../components/info/InfoAside.astro';
-import InfoText from '../../components/info/InfoText.astro';
-import Breadcrumb from '../../components/ui/Breadcrumb.astro';
-import { getInfoPage, listInfoPages } from '../../lib/info';
-import { moreHelp } from '../../lib/info/list';
-import { getPage } from '../../lib/pages';
-import { routes } from '../../lib/routes';
-import { parseEmphasis, plainHeading } from '../../lib/text';
+import Layout from '../layouts/Layout.astro';
+import InfoAside from '../components/info/InfoAside.astro';
+import InfoText from '../components/info/InfoText.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import { getInfoPage, listInfoPages } from '../lib/info';
+import { moreHelp } from '../lib/info/list';
+import { getPage } from '../lib/pages';
+import { routes } from '../lib/routes';
+import { parseEmphasis, plainHeading } from '../lib/text';
 
 export async function getStaticPaths() {
   // A CMS preview also has the page of a hidden file, so an editor sees it while preparing it.

@@ -11,22 +11,23 @@ A **store** made from this template changes the files below. Everything else is 
 | `src/data/settings/sku.json` | The SKU prefix and the minimum number of digits |
 | `src/styles/theme.css` | The theme ([theming.md](theming.md)) |
 | `public/` icons and `public/fonts/` | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
-| `src/lib/store-names.ts`, `src/lib/theme-key.ts` | Saved-data keys, placeholder address, project name |
+| `src/store.config.ts` | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
 | `wrangler.jsonc` | The store's Worker |
 
-The core is the rest: components, layouts, pages, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
+The core is the rest: components, layouts, views, pages, integrations, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
 
 ## Change a store's names
 
 There is no setup command yet, so do this by hand. Do it before the store is published.
 
-1. **`src/lib/store-names.ts` and `src/lib/theme-key.ts`:** the four saved-data keys (the prefix `tienda-`), `SITE_PLACEHOLDER_URL` and `PROJECT_NAME`. Unit tests write the keys and the name out (`src/lib/store-names.test.ts` and others): search `src/` for `tienda-` and for `tienda.example` and change them together. Then run `npm run format`: a prefix of another length can move line breaks.
+1. **`src/store.config.ts`:** `PROJECT_NAME`, `SITE_PLACEHOLDER_URL`, the four saved-data keys (the prefix `tienda-`) and, if the store wants others, the [page address words](#page-addresses). Write the theme key in `src/lib/theme-key.ts` too: its script stays inside each page only without an import. Unit tests write the keys and the name out (`src/lib/store-names.test.ts` and others): search `src/` for `tienda-` and for `tienda.example` and change them together. Then run `npm run format`: a prefix of another length can move line breaks.
 2. **Files that cannot import that module:**
    - `package.json`: `name`, `description`, `repository`. Then run `npm install` to update the lockfile.
    - `wrangler.jsonc`: `name`, the same as the Worker in Cloudflare.
    - `tooling/security/gitleaks.toml`: `title`.
    - `.github/workflows/ci.yml`, `mutation-branch.yml`, `mutation-full.yml`: the commit author.
    - `.devtemplate.json`: name, title, description and repository.
+   - `anangke.json`: the [page addresses](#page-addresses).
    - `README.md`, `docs/`, `LICENSE`.
 3. **Content** (the CMS can edit most of it):
    - `src/content/settings/site.yaml`: `name`, titles, description, `shareImageAlt`. Texts that write `{store}` follow `name`.
@@ -47,9 +48,20 @@ The template refuses private data of its own (see [development.md](development.m
 
 A store that has data to protect can keep the check instead, with its own list and without the mobile-number rule.
 
+## Page addresses
+
+`ADDRESS_WORDS` in `src/store.config.ts` names the word of each page's address (`tienda`, `producto`, `combos`, `buscar`, `nosotros`, `contacto`, `info`). The anchors (`MAP_ANCHOR`, `FAQ_ANCHOR`) and query words (`SEARCH_PARAM`, `VARIANT_PARAM`) are beside them. The routes, the pages, the menu and the sitemap follow. A word is lowercase letters, digits and hyphens; the build stops on any other, on two pages at one address, and on a language code or a name that `src/pages/` or `public/` serves.
+
+Change these by hand with the word:
+
+- `anangke.json`: `pages`, `permalink` and `reload`. A unit test names what differs.
+- The links written in `src/content/`: the build stops and lists them.
+- The section of `src/content/pages/home.yaml` whose `anchor` is the FAQ anchor, if that changes. No check names it.
+- Tests that write addresses out: the unit tests, the browser suite (`test/e2e/`) and `scripts/lighthouse.ts`.
+
 ## Another market
 
-`src/lib/locale.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The Spanish defaults of the texts a content file may leave out are in `src/lib/content-defaults.ts`. Tests of the core expect these values.
+`src/store.config.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The Spanish defaults of the texts a content file may leave out are in `src/lib/content-defaults.ts`. Tests of the core expect these values.
 
 ## What must not change once a store is live
 

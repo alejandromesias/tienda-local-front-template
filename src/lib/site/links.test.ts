@@ -22,14 +22,14 @@ const context = (
   anchors: ReadonlySet<string> = ALL_ANCHORS,
 ): LinkContext => ({ withCombos, anchors });
 
-/** The page file that serves each route, as a path under src/pages. */
+/** The view that draws each route's page, as a file of src/views/. */
 const PAGE_FILES = new Map<string, string>([
-  [routes.home(), 'index.astro'],
-  [routes.shop(), 'tienda/index.astro'],
-  [routes.combos(), 'tienda/[categoria].astro'],
-  [routes.about(), 'nosotros.astro'],
-  [routes.contact(), 'contacto.astro'],
-  [routes.faq(), 'index.astro'],
+  [routes.home(), 'Home.astro'],
+  [routes.shop(), 'Shop.astro'],
+  [routes.combos(), 'Category.astro'],
+  [routes.about(), 'About.astro'],
+  [routes.contact(), 'Contact.astro'],
+  [routes.faq(), 'Home.astro'],
 ]);
 
 const makeHeader = (
@@ -392,13 +392,13 @@ describe('header and footer links', () => {
     expect(addresses().filter((href) => !known.has(href))).toEqual([]);
   });
 
-  it('has a page file in src/pages for the page of each link', () => {
+  it('has a view in src/views for the page of each link', () => {
     const missing = addresses()
       .map((href) => PAGE_FILES.get(href))
       .filter(
         (file) =>
           file === undefined ||
-          !existsSync(new URL(`../../pages/${file}`, import.meta.url)),
+          !existsSync(new URL(`../../views/${file}`, import.meta.url)),
       );
     expect(missing).toEqual([]);
   });

@@ -40,6 +40,8 @@ module.exports = {
           'vitest[^/]*\\.config\\.ts$',
           // Astro loads pages, layouts reached only from pages, and the content config by convention.
           '^src/pages/',
+          // Put at their addresses by src/integrations/store-pages.ts, by path.
+          '^src/views/',
           '^src/content\\.config\\.ts$',
           '^src/middleware\\.ts$',
         ],
@@ -56,21 +58,21 @@ module.exports = {
     {
       name: 'lib-not-to-ui',
       comment:
-        'Layers: pages and layouts compose components, and components use lib. lib is the bottom layer and must not import components, layouts or pages at runtime. Type-only imports are allowed: they are erased at build. Tests may read component data.',
+        'Layers: pages and layouts compose components, and components use lib. lib is the bottom layer and must not import components, layouts, pages or views at runtime. Type-only imports are allowed: they are erased at build. Tests may read component data.',
       severity: 'error',
       from: { path: '^src/lib/', pathNot: TESTS },
       to: {
-        path: '^src/(components|layouts|pages)/',
+        path: '^src/(components|layouts|pages|views)/',
         dependencyTypesNot: ['type-only'],
       },
     },
     {
       name: 'components-not-to-pages',
       comment:
-        'Layers: pages compose components; a component must not import a page.',
+        'Layers: pages and views compose components; a component must not import either.',
       severity: 'error',
       from: { path: '^src/components/' },
-      to: { path: '^src/pages/' },
+      to: { path: '^src/(pages|views)/' },
     },
     {
       name: 'browser-safe',

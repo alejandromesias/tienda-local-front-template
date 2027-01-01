@@ -19,6 +19,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dump, load } from 'js-yaml';
+import { ADDRESS_WORDS, ROOT_LANGUAGE } from '../../../store.config.ts';
+
+const words = ADDRESS_WORDS[ROOT_LANGUAGE];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../../..');
@@ -123,7 +126,10 @@ function copySite() {
     const text = fs.readFileSync(file, 'utf8');
     fs.writeFileSync(
       file,
-      text.replace(/\/(tienda|producto)\/[a-z0-9-]+\//g, '/tienda/'),
+      text.replace(
+        new RegExp(`/(${words.shop}|${words.product})/[a-z0-9-]+/`, 'g'),
+        `/${words.shop}/`,
+      ),
     );
   }
   const home = path.join(content, 'pages/home.yaml');
@@ -176,28 +182,28 @@ try {
     const skuInPage = (sku) => `&quot;sku&quot;:&quot;${sku}&quot;`;
     for (const p of products)
       check(
-        read(`producto/${p.handle}/index.html`).includes(p.title),
+        read(`${words.product}/${p.handle}/index.html`).includes(p.title),
         `product page ${p.handle}`,
       );
     for (const c of collections)
       check(
-        read(`tienda/${c.handle}/index.html`).includes(c.title),
+        read(`${words.shop}/${c.handle}/index.html`).includes(c.title),
         `collection page ${c.handle}`,
       );
     check(
-      read('producto/fixture-apron/index.html').includes(
+      read(`${words.product}/fixture-apron/index.html`).includes(
         '<strong>Fixture Apron</strong>',
       ),
       'descriptionHtml rendered',
     );
     check(
-      read('producto/fixture-mug/index.html').includes(
+      read(`${words.product}/fixture-mug/index.html`).includes(
         'https://cdn.shopify.com/s/files/fixture/fixture-mug.jpg',
       ),
       'remote image URL kept',
     );
     check(
-      read('producto/fixture-mug/index.html').includes(
+      read(`${words.product}/fixture-mug/index.html`).includes(
         skuInPage('FIX-FIXTURE-MUG-2'),
       ),
       'variant SKU from Shopify',
@@ -205,7 +211,9 @@ try {
     const towel = products.find((p) => p.handle === 'fixture-towel').variants
       .nodes[0];
     check(
-      read(`producto/fixture-towel/index.html`).includes(skuInPage(towel.id)),
+      read(`${words.product}/fixture-towel/index.html`).includes(
+        skuInPage(towel.id),
+      ),
       'variant without a SKU falls back to its id',
     );
     const local = fs
@@ -214,12 +222,12 @@ try {
     check(
       local.length > 0 &&
         local.every(
-          (handle) => !fs.existsSync(path.join(outDir, 'producto', handle)),
+          (handle) => !fs.existsSync(path.join(outDir, words.product, handle)),
         ),
       'local content catalog not used',
     );
     check(
-      read('nosotros/index.html').length > 0,
+      read(`${words.about}/index.html`).length > 0,
       'pages collection still built from local files',
     );
     check(

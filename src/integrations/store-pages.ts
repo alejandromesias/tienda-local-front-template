@@ -1,0 +1,153 @@
+/**
+ * Puts each page of the site at the address the store config names: every view of src/views/ is injected once per
+ * language. It also refuses address words that would break the build or hide a page (`addressWordProblems`).
+ * The files that are not pages, and the 404 page, stay in src/pages/.
+ */
+import { readdirSync } from 'node:fs';
+import type { AstroIntegration } from 'astro';
+import {
+  ADDRESS_WORDS,
+  type AddressWords,
+  MAP_ANCHOR,
+  FAQ_ANCHOR,
+  SEARCH_PARAM,
+  SITE_LANGUAGES,
+  VARIANT_PARAM,
+} from '../store.config.ts';
+
+/** One injected page: the address pattern and the view's file name in src/views/. */
+export interface StorePage {
+  readonly pattern: string;
+  readonly view: string;
+}
+
+/** The address every page of a language starts with: `/` for the first language, `/<code>/` for another one. */
+const rootOf = (language: string, languages: readonly string[]): string =>
+  language === languages[0] ? '/' : `/${language}/`;
+
+/**
+ * The pages of one language, from its root and its words. The combos page has no entry: the category view
+ * builds it, as a category of that name.
+ */
+function pagesOf(root: string, words: AddressWords): StorePage[] {
+  return [
+    { pattern: root, view: 'Home.astro' },
+    { pattern: `${root}${words.shop}/`, view: 'Shop.astro' },
+    { pattern: `${root}${words.shop}/[categoria]/`, view: 'Category.astro' },
+    { pattern: `${root}${words.product}/[handle]/`, view: 'Product.astro' },
+    { pattern: `${root}${words.search}/`, view: 'Search.astro' },
+    { pattern: `${root}${words.about}/`, view: 'About.astro' },
+    { pattern: `${root}${words.contact}/`, view: 'Contact.astro' },
+    { pattern: `${root}${words.info}/[id]/`, view: 'Info.astro' },
+  ];
+}
+
+/** Every page of every language, the first language's at the root. */
+export function storePages<Language extends string>(
+  languages: readonly Language[],
+  words: Readonly<Record<Language, AddressWords>>,
+): StorePage[] {
+  return languages.flatMap((language) =>
+    pagesOf(rootOf(language, languages), words[language]),
+  );
+}
+
+/** One plain part of an address: no slash, space, capital or accent, and not empty. */
+const PLAIN_WORD = /^[a-z0-9-]+$/;
+
+const notPlain = (what: string, word: string): string =>
+  `${what} is "${word}": use lowercase letters (a to z), digits and hyphens only, with no slash, space or accent.`;
+
+/**
+ * Why the words cannot be used, one line each; none when they can. `reserved` lists the names that src/pages/ and
+ * public/ already serve at the root. A page's word may not be one of them, or a language code, and the pages of a
+ * language need an address each. `fixed` lists the words that are the same in every language (anchors and query
+ * words), which only need to be plain.
+ */
+export function addressWordProblems<Language extends string>(
+  languages: readonly Language[],
+  words: Readonly<Record<Language, AddressWords>>,
+  reserved: readonly string[],
+  fixed: Readonly<Record<string, string>> = {},
+): string[] {
+  const taken = new Set(reserved.map((name) => name.toLowerCase()));
+  const codes = new Set<string>(languages);
+  const problems = Object.entries(fixed)
+    .filter(([, word]) => !PLAIN_WORD.test(word))
+    .map(([name, word]) => notPlain(name, word));
+  for (const language of languages) {
+    const pageAt = new Map<string, string>();
+    for (const [page, word] of Object.entries(words[language]) as [
+      string,
+      string,
+    ][]) {
+      const what = `The ${language} address word of "${page}"`;
+      if (!PLAIN_WORD.test(word)) problems.push(notPlain(what, word));
+      else if (codes.has(word))
+        problems.push(`${what} is "${word}", which is a language code.`);
+      else if (taken.has(word))
+        problems.push(
+          `${what} is "${word}", which src/pages/ or public/ already serves at the root.`,
+        );
+      // The combos page sits below the shop, so its word cannot take the address of a page at the root.
+      const path = page === 'combos' ? `${words[language].shop}/${word}` : word;
+      const other = pageAt.get(path);
+      if (other === undefined) pageAt.set(path, page);
+      else
+        problems.push(
+          `The ${language} pages "${other}" and "${page}" have the same address word, "${word}".`,
+        );
+    }
+  }
+  return problems;
+}
+
+/**
+ * The names a folder serves at the root: its files and its folders that hold something, and a page or endpoint
+ * also without its extension.
+ */
+export function rootNames(folder: URL): string[] {
+  return readdirSync(folder, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        !entry.isDirectory() ||
+        readdirSync(new URL(`${entry.name}/`, folder)).length > 0,
+    )
+    .flatMap(({ name }) => [name, name.replace(/\.(astro|ts)$/, '')]);
+}
+
+/** The integration astro.config.mjs adds. */
+export function storePagesIntegration(): AstroIntegration {
+  return {
+    name: 'store-pages',
+    hooks: {
+      'astro:config:setup': ({ config, injectRoute, addWatchFile }) => {
+        // The dev server reads the words once, so a change in them restarts it.
+        addWatchFile(new URL('store.config.ts', config.srcDir));
+        const problems = addressWordProblems(
+          SITE_LANGUAGES,
+          ADDRESS_WORDS,
+          [
+            ...rootNames(new URL('pages/', config.srcDir)),
+            ...rootNames(config.publicDir),
+          ],
+          { MAP_ANCHOR, FAQ_ANCHOR, SEARCH_PARAM, VARIANT_PARAM },
+        );
+        if (problems.length > 0) {
+          throw new Error(
+            `src/store.config.ts has address words the site cannot use:\n${problems.join('\n')}`,
+          );
+        }
+        for (const { pattern, view } of storePages(
+          SITE_LANGUAGES,
+          ADDRESS_WORDS,
+        )) {
+          injectRoute({
+            pattern,
+            entrypoint: new URL(`views/${view}`, config.srcDir),
+          });
+        }
+      },
+    },
+  };
+}

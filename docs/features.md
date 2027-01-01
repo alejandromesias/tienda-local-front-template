@@ -4,11 +4,13 @@ How each feature works and where its code and copy live. The editable fields are
 
 The site is static (Astro, Tailwind, no React), in Spanish, priced in USD. Orders go to WhatsApp: there is no backend and no payment on the site.
 
+Each page is a view in `src/views/`. `src/integrations/store-pages.ts` puts it at the address `src/store.config.ts` names ([store-and-core.md](store-and-core.md#page-addresses)). The 404 page and the files that are not pages (the sitemap, `robots.txt`, the manifest, the JSON files) are in `src/pages/`.
+
 ## Ordering by WhatsApp
 
 ### The cart
 
-- The cart lives in the visitor's browser (`src/lib/cart.ts`, key in `src/lib/store-names.ts`). The drawer is `src/components/site/CartDrawer.astro`; its script and markup are `src/lib/ui/cart-drawer.ts` and `cart-view.ts`.
+- The cart lives in the visitor's browser (`src/lib/cart.ts`, key in `src/store.config.ts`). The drawer is `src/components/site/CartDrawer.astro`; its script and markup are `src/lib/ui/cart-drawer.ts` and `cart-view.ts`.
 - Its copy and switches are `src/content/settings/cart.yaml`. They reach the script through `data-*` attributes. `showSubtotal` and `showPaymentNote` are switches.
 - When the drawer opens, saved lines are checked against `/cart-prices.json`, which the build writes (`src/lib/cart-refresh.ts`). A new price replaces the saved one and a sold-out or removed variant leaves the cart, each with a note. A list that cannot be read changes nothing, so ordering is never blocked. WhatsApp checkout only.
 - Free shipping threshold and card surcharge are in `store.yaml`. Both are optional. Without a threshold there is no bar, badge or shipping line, and a text that still names `{threshold}` or `{surcharge}` without a value stops the build.
