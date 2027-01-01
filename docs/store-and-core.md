@@ -20,7 +20,7 @@ The core is the rest: components, layouts, pages, `src/lib/`, the other styles, 
 
 There is no setup command yet, so do this by hand. Do it before the store is published.
 
-1. **`src/lib/store-names.ts` and `src/lib/theme-key.ts`:** the four saved-data keys (the prefix `tienda-`), `SITE_PLACEHOLDER_URL` and `PROJECT_NAME`. Unit tests write the keys and the name out (`src/lib/store-names.test.ts` and others): search `src/` for `tienda-` and change them together.
+1. **`src/lib/store-names.ts` and `src/lib/theme-key.ts`:** the four saved-data keys (the prefix `tienda-`), `SITE_PLACEHOLDER_URL` and `PROJECT_NAME`. Unit tests write the keys and the name out (`src/lib/store-names.test.ts` and others): search `src/` for `tienda-` and for `tienda.example` and change them together. Then run `npm run format`: a prefix of another length can move line breaks.
 2. **Files that cannot import that module:**
    - `package.json`: `name`, `description`, `repository`. Then run `npm install` to update the lockfile.
    - `wrangler.jsonc`: `name`, the same as the Worker in Cloudflare.
@@ -42,7 +42,7 @@ The template refuses private data of its own (see [development.md](development.m
 
 1. Delete `.github/workflows/private-names.yml`, `.githooks/commit-msg`, `scripts/check-private-names.ts` and `scripts/check-private-names.test.ts`.
 2. In `.githooks/pre-commit`, delete the line that runs the script.
-3. Delete the "Private names" section of `docs/development.md`.
+3. Delete the "Private names" section of `docs/development.md` and the mentions of the check in `README.md` ("Install and run"), `AGENTS.md`, `docs/development/ci-pipeline.md` and `docs/development/quality-tooling.md`.
 4. If the branch rules require the check `private names`, remove it from them.
 
 A store that has data to protect can keep the check instead, with its own list and without the mobile-number rule.

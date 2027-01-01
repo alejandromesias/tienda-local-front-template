@@ -118,7 +118,7 @@ Set build variables in the Worker's build settings, not in `wrangler.jsonc`:
 | `SITE_URL` | `https://tienda.example` | The public address, for the sitemap, `robots.txt` and share tags. Set it |
 | `TEST_WHATSAPP_PHONE` | the fake `593990000000` | The number that gets the orders sent from a preview. Digits only, country code first |
 | `ANALYTICS` | off | `on` turns measuring on, for a build of `main` ([docs/features.md](docs/features.md)) |
-| `CHECKOUT_PROVIDER` | `whatsapp` | `whatsapp` or `none` (no checkout). With Shopify, also `shopify` |
+| `CHECKOUT_PROVIDER` | `whatsapp`; `shopify` with the Shopify catalog | `whatsapp`, `none` (no checkout) or, with the Shopify catalog, `shopify` |
 | `COMMERCE_PROVIDER` | `content` | `shopify` reads the catalog from Shopify ([docs/catalog-sources.md](docs/catalog-sources.md)) |
 
 Cloudflare sets `WORKERS_CI_BRANCH` on its builds, and the site reads it:
