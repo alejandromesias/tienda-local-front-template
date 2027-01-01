@@ -3,7 +3,7 @@
  * End-to-end check of COMMERCE_PROVIDER=shopify without a live store.
  *
  * Starts a local server that answers the Storefront API queries from
- * ./fixtures/*.json (paginated two items per page, so the loader's
+ * ./fixtures/*.json (paginated two items and one variant per page, so the loader's
  * cursor handling runs), builds the site against it through the Shopify content
  * loader, and checks the pages it produced.
  *
@@ -34,15 +34,21 @@ const PAGE = 2;
 
 const requests = [];
 
-function page(items, after) {
+function page(items, after, size = PAGE) {
   const start = after ? Number(after) : 0;
-  const nodes = items.slice(start, start + PAGE);
-  const next = start + PAGE;
+  const nodes = items.slice(start, start + size);
+  const next = start + size;
   return {
     pageInfo: { hasNextPage: next < items.length, endCursor: String(next) },
     nodes,
   };
 }
+
+/** The product with its first variant only, so the loader must ask for the others. */
+const firstVariant = (product) => ({
+  ...product,
+  variants: page(product.variants.nodes, null, 1),
+});
 
 const server = http.createServer((req, res) => {
   let body = '';
@@ -60,7 +66,19 @@ const server = http.createServer((req, res) => {
       after: variables.after,
     });
     if (/\bproducts\(/.test(query))
-      return send(200, { data: { products: page(products, variables.after) } });
+      return send(200, {
+        data: { products: page(products.map(firstVariant), variables.after) },
+      });
+    if (/\bproduct\(/.test(query)) {
+      const product = products.find((p) => p.id === variables.id);
+      return send(200, {
+        data: {
+          product: {
+            variants: page(product.variants.nodes, variables.after, 1),
+          },
+        },
+      });
+    }
     if (/\bcollections\(/.test(query))
       return send(200, {
         data: { collections: page(collections, variables.after) },
