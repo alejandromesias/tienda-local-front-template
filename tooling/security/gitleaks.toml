@@ -1,0 +1,39 @@
+# gitleaks config: scanned by .githooks/pre-commit (staged changes), by ci.yml `fast` (the whole tree) and by hand
+# (`gitleaks git . --config tooling/security/gitleaks.toml`). Default rules plus the allowlist below.
+title = "tienda-local-template"
+
+[extend]
+useDefault = true
+
+# Exact fake values in test fixtures, so a real secret added to the same files is still caught. Add one regex per
+# fake value; never a whole path.
+# [[allowlists]]
+# description = "Fake test values that look like keys"
+# regexTarget = "secret"
+# regexes = [
+#   '''^fake-secret-for-tests-0123456789$''',
+# ]
+
+# The repository is public and its code comes from a real store. These rules keep that store's name and every real
+# Ecuadorian mobile number out of it, in each commit and in the whole tree. Text and file names only: a picture is
+# checked by eye.
+[[rules]]
+id = "source-store-name"
+description = "Name or address of the store this template comes from"
+regex = '''(?i)(biofit|\bbfp\b|zirqi|monverd)'''
+
+[[rules]]
+id = "source-store-file"
+description = "File named after the store this template comes from"
+path = '''(?i)(biofit|\bbfp\b)'''
+
+[[rules]]
+id = "real-phone-number"
+description = "Ecuadorian mobile number. Use the fake one, 0990000000 (593990000000)"
+regex = '''(?:^|[^0-9A-Za-z])((?:\+?593|0)[ -]?9[0-9](?:[ -]?[0-9]){7})(?:[^0-9A-Za-z]|$)'''
+secretGroup = 1
+
+[[rules.allowlists]]
+description = "The fake number"
+regexTarget = "secret"
+regexes = ['''^(?:\+?593|0)[ -]?99(?:[ -]?0){7}$''']
