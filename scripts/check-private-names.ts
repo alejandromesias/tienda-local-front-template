@@ -1,5 +1,5 @@
-// Keeps private data out of a public repository. The code of this template comes from a real store, so its name,
-// address, brands and phone numbers must not get in, not even in a commit that a later one undoes.
+// Keeps private data out of a public repository. The names, addresses, brands and phone
+// numbers of a private list must not get in, not even in a commit that a later one undoes.
 //
 // The names are not written here: the list is private. It is read from the PRIVATE_NAMES environment variable (a
 // secret in CI) or from the file info/private-names of the git folder, which git never tracks and every worktree

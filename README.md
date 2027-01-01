@@ -57,7 +57,7 @@ Every field, with its Spanish CMS label, is in [docs/content-model.md](docs/cont
 
 ## Connect AnangkeCMS
 
-AnangkeCMS is a separate repository. This site carries its CMS settings in `anangke.json`; the CMS needs two more files on your machine. Its guide, `docs/own-site.md` there, is the full reference.
+AnangkeCMS is a separate repository; use its version 0.1.2 or later. This site carries its CMS settings in `anangke.json`; the CMS needs two more files on your machine. Its guide, `docs/own-site.md` there, is the full reference.
 
 The CMS publishes by pushing a commit straight to the `main` branch of your repository, with no pull request, so that branch must accept the push from your account.
 
