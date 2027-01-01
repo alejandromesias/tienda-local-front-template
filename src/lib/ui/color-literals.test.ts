@@ -5,10 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { findColorLiterals } from './color-literals';
 
 /**
- * The folders of page code, which take their colors from the theme tokens only. The theme file is
- * in src/styles, outside these folders, so it may hold the literals.
+ * The folders of page code, which take their colors from the theme tokens only. The theme folder is one
+ * of them: its components and its own CSS use the tokens too, so each color has its dark value.
  */
-const PAGE_CODE_DIRS = ['components', 'layouts', 'pages'];
+const PAGE_CODE_DIRS = ['components', 'layouts', 'pages', 'theme'];
+
+/** The one file that defines the tokens, so it holds the literals. */
+const TOKEN_FILE = 'theme/theme.css';
 
 const SCANNED_EXTENSIONS = new Set([
   '.astro',
@@ -27,7 +30,7 @@ function pageCodeFiles(): string[] {
     readdirSync(join(SRC_DIR, dir), { encoding: 'utf8', recursive: true })
       .filter((name) => SCANNED_EXTENSIONS.has(extname(name)))
       .map((name) => join(dir, name).replaceAll('\\', '/')),
-  );
+  ).filter((file) => file !== TOKEN_FILE);
 }
 
 /** Every color literal in the page folders, as "src/<file>:<line> <literal>". */
@@ -116,6 +119,9 @@ describe('color literals in page code', () => {
     expect(files).toContain('layouts/Layout.astro');
     expect(files).toContain('components/site/Header.astro');
     expect(files).toContain('pages/index.astro');
+    expect(files).toContain('theme/sections.ts');
+    expect(files).toContain('theme/custom.css');
+    expect(files).not.toContain('theme/theme.css');
   });
 
   it('finds none outside the theme file', () => {

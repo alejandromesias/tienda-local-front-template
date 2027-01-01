@@ -109,7 +109,7 @@ describe('text size literals in src', () => {
     const files = sourceFiles();
     expect(files).toContain('components/site/Header.astro');
     expect(files).toContain('lib/ui/cart-view.ts');
-    expect(files).toContain('styles/theme.css');
+    expect(files).toContain('theme/theme.css');
     expect(files).not.toContain('lib/ui/text-size-literals.ts');
   });
 
