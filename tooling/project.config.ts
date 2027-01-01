@@ -30,8 +30,22 @@ const config: ProjectConfig = {
         },
       },
     ],
-    // `npm run check -- --e2e`: the end-to-end and browser suites (PLAYBOOK stage 3).
-    e2e: [],
+    // `npm run check -- --e2e`: the end-to-end and browser suites (PLAYBOOK stage 3). The browser suite runs against
+    // the built site, so the build comes first: it is the one normal build of CI, and a failing one fails the run.
+    // The Shopify check builds its own copy under reports/ and leaves dist/ as it is.
+    e2e: [
+      { name: 'build', command: 'npm run build' },
+      {
+        name: 'browser suite (Playwright)',
+        command: 'npm run test:e2e',
+        requires: {
+          probe:
+            "node -e \"process.exit(require('node:fs').existsSync(require('playwright').chromium.executablePath()) ? 0 : 1)\"",
+          hint: 'npx playwright install chromium',
+        },
+      },
+      { name: 'shopify build', command: 'npm run test:shopify' },
+    ],
   },
   worktrees: {
     folder: `../${PROJECT_NAME}-wt`,

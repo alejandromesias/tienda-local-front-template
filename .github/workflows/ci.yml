@@ -1,7 +1,7 @@
 # CI. The three jobs run side by side, so a push is green after the slowest one.
 #   fast           `npm run check -- --fast`: the steps of check.fast in tooling/project.config.ts. Required.
-#   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e. Required once the project has e2e tests;
-#                  until then it finds nothing to run and passes.
+#   e2e            `node scripts/check.ts --e2e-only`: the steps of check.e2e (the site's build, the browser suite and
+#                  the Shopify build). Required.
 #   mutation-diff  Stryker on the source files the branch changed (mutation.level diff or full). Advisory: read it
 #                  before hand-over. With level off it passes at once. Pull requests and manual runs only, not pushes to main:
 #                  the pull request already scored the same files.
