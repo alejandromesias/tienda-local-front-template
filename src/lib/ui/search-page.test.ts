@@ -28,13 +28,13 @@ function pendingRules(
 }
 
 describe('the search page markup', () => {
-  it('is the page at /buscar/, in the folder of the pages', () => {
+  it('is the page at /buscar/, drawn by its view', () => {
     expect(routes.search()).toBe('/buscar/');
-    expect(read('pages/buscar.astro')).toContain('<Layout');
+    expect(read('views/Search.astro')).toContain('<Layout');
   });
 
   it('asks search engines not to index it', () => {
-    expect(read('pages/buscar.astro')).toMatch(/<Layout[^>]*\snoindex[\s>]/);
+    expect(read('views/Search.astro')).toMatch(/<Layout[^>]*\snoindex[\s>]/);
     expect(read('layouts/Layout.astro')).toContain(
       '{noindex && <meta name="robots" content="noindex" />}',
     );
@@ -42,12 +42,12 @@ describe('the search page markup', () => {
 
   it('does not ask for it on the other pages', () => {
     for (const page of [
-      'pages/index.astro',
-      'pages/nosotros.astro',
-      'pages/contacto.astro',
-      'pages/tienda/index.astro',
-      'pages/tienda/[categoria].astro',
-      'pages/producto/[handle].astro',
+      'views/Home.astro',
+      'views/About.astro',
+      'views/Contact.astro',
+      'views/Shop.astro',
+      'views/Category.astro',
+      'views/Product.astro',
     ]) {
       expect(read(page)).not.toContain('noindex');
     }
@@ -59,11 +59,11 @@ describe('the search page markup', () => {
       'const canonical = new URL(Astro.url.pathname, Astro.site).href;',
     );
     expect(layout).toContain('<link rel="canonical" href={canonical} />');
-    expect(read('pages/buscar.astro')).not.toContain('canonical');
+    expect(read('views/Search.astro')).not.toContain('canonical');
   });
 
   it('sets the pending mark in the head, and hides only the listing under it, not the region', () => {
-    const page = read('pages/buscar.astro');
+    const page = read('views/Search.astro');
     expect(page).toContain(
       '<script slot="head" is:inline set:html={SEARCH_PENDING_SCRIPT}></script>',
     );
@@ -82,7 +82,7 @@ describe('the search page markup', () => {
   });
 
   it('keeps the live summary exposed to assistive technology while the results are pending', () => {
-    const page = read('pages/buscar.astro');
+    const page = read('views/Search.astro');
     const rules = pendingRules(page);
     const hiding = rules.filter((rule) =>
       /visibility\s*:\s*hidden/.test(rule.declarations),
@@ -102,7 +102,7 @@ describe('the search page markup', () => {
   });
 
   it('puts the inline search bar and the full listing on the page', () => {
-    const page = read('pages/buscar.astro');
+    const page = read('views/Search.astro');
     expect(page).toContain(
       '<SearchBox mode="inline" idPrefix="results-search" />',
     );
@@ -111,13 +111,13 @@ describe('the search page markup', () => {
   });
 
   it('takes its copy from the page file, with no text of its own', () => {
-    const page = read('pages/buscar.astro');
+    const page = read('views/Search.astro');
     expect(page).toContain("getPage('search')");
     expect(page).not.toMatch(/>\s*[A-ZÁÉÍÓÚ][a-záéíóúñ ]+\s*</);
   });
 
   it('shows the count once, in the summary line that is the live region, with no count line of the listing', () => {
-    const page = read('pages/buscar.astro');
+    const page = read('views/Search.astro');
     expect(page).toContain('showCount={false}');
     expect(page).toContain(
       '<p slot="summary" data-search-summary aria-live="polite"',
@@ -135,14 +135,14 @@ describe('the search page markup', () => {
       /<div class:list=\{\['flex grow flex-wrap items-center gap-x-4 gap-y-2',[^}]*\}>\s*<slot name="summary" \/>[\s\S]*<\/div>\s*<div data-listing-sort-field /,
     );
     expect(listing).toContain('<slot name="empty">');
-    const page = read('pages/buscar.astro');
+    const page = read('views/Search.astro');
     expect(page).toContain('<div slot="empty">');
     expect(page).toContain('data-search-empty-link href={routes.shop()}');
     expect(page).toContain('<SearchIdle terms="links" />');
   });
 
   it.each([
-    ['pages/buscar.astro', 'data-search-summary'],
+    ['views/Search.astro', 'data-search-summary'],
     [
       'components/shop/ProductListing.astro',
       'class="break-words text-center text-ink-muted">{emptyText}',

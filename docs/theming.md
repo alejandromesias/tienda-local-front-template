@@ -9,7 +9,7 @@ The look of a store is one folder, `src/theme/`, which can be swapped whole:
 | `sections.ts` | The page sections this theme draws itself ([Replace a section](#replace-a-section)). It starts empty |
 | Components | The replacements that `sections.ts` names |
 
-The font files stay in `public/fonts/` and the icons in `public/`. A store edits this folder, not the core's components. Page code (`src/components`, `src/layouts`, `src/pages`, and the theme's components) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`.
+The font files stay in `public/fonts/` and the icons in `public/`. A store edits this folder, not the core's components. Page code (`src/components`, `src/layouts`, `src/pages`, `src/views`, and the theme's components) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`.
 
 Two tests keep it that way:
 
@@ -161,7 +161,7 @@ It draws one layout for both `variant`s and no packshots.
 
 It gets the core component's props: `type`, `copy`, the section's catalog data (`CatalogData` in `src/lib/pages/sections.ts`) and `first`. It also has to keep what the rest of the site relies on:
 
-- **The anchor.** `id={copy.anchor}`, which menu, footer and help links point at; with `scroll-mt-24` the header does not cover it. The map has no anchor of its own: its id is always `mapa` (`CONTACT_MAP_ANCHOR`). A replaced `faq` also keeps each question's id (`<details id={item.anchor}>`) and calls `initFaqLinks()` from `src/lib/ui/faq-links.ts`.
+- **The anchor.** `id={copy.anchor}`, which menu, footer and help links point at; with `scroll-mt-24` the header does not cover it. The map has no anchor of its own: its id is always `CONTACT_MAP_ANCHOR` from `src/lib/routes.ts` (`mapa`). A replaced `faq` also keeps each question's id (`<details id={item.anchor}>`) and calls `initFaqLinks()` from `src/lib/ui/faq-links.ts`.
 - **`data-cms` marks** where the core's section has them (`cmsMark()`), so the CMS preview still opens the right field on a click.
 - **`data-grow`** on the blocks that should arrive with the page's motion, `data-grow="1"` on the first one ([motion.md](motion.md)).
 - **`first`** is true for the first section on the page. Core sections add the space above only then.
@@ -172,7 +172,7 @@ A replacement may have its own `<script>`. The core component's script is not se
 
 ### What a replacement may import
 
-Types, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, held for `.astro` files by `src/lib/theme-boundaries.test.ts`).
+Types, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers, `store.config.ts` or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, held for `.astro` files by `src/lib/theme-boundaries.test.ts`).
 
 So a replacement draws only what its props hold. It cannot:
 
@@ -197,7 +197,7 @@ The store's name and titles are content: see [store-and-core.md](store-and-core.
 
 ## What the tests do not cover
 
-- The color test reads `src/components`, `src/layouts`, `src/pages` and `src/theme` only. It does not read `src/styles`, `theme.css`, `src/content` or `public/`.
+- The color test reads `src/components`, `src/layouts`, `src/pages`, `src/views` and `src/theme` only. It does not read `src/styles`, `theme.css`, `src/content` or `public/`.
 - It catches hex colors, color functions such as `rgb(` or `oklch(`, and `[#…]` values. It does not catch named colors (`white`) or Tailwind's default palette (`bg-red-500`). Use the theme tokens.
 - It reads plain text, so a literal in a comment, or a text such as `#1234`, fails too.
 - The size test does not catch a size built at run time, the `font` shorthand, or a token name that does not exist (`text-foo` gives no CSS).

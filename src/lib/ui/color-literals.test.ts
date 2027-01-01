@@ -8,7 +8,7 @@ import { findColorLiterals } from './color-literals';
  * The folders of page code, which take their colors from the theme tokens only. The theme folder is one
  * of them: its components and its own CSS use the tokens too, so each color has its dark value.
  */
-const PAGE_CODE_DIRS = ['components', 'layouts', 'pages', 'theme'];
+const PAGE_CODE_DIRS = ['components', 'layouts', 'pages', 'views', 'theme'];
 
 /** The one file that defines the tokens, so it holds the literals. */
 const TOKEN_FILE = 'theme/theme.css';
@@ -118,7 +118,8 @@ describe('color literals in page code', () => {
     const files = pageCodeFiles();
     expect(files).toContain('layouts/Layout.astro');
     expect(files).toContain('components/site/Header.astro');
-    expect(files).toContain('pages/index.astro');
+    expect(files).toContain('pages/404.astro');
+    expect(files).toContain('views/Home.astro');
     expect(files).toContain('theme/sections.ts');
     expect(files).toContain('theme/custom.css');
     expect(files).not.toContain('theme/theme.css');

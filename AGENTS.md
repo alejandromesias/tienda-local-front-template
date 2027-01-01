@@ -22,7 +22,8 @@ Our own code, in rough priority order. Keep this table in step with the code: ad
 | Path | Why it is worth reviewing |
 | --- | --- |
 | `src/lib/` | The logic: cart, checkout, WhatsApp messages, catalog, settings, search engine data |
-| `src/components/`, `src/layouts/`, `src/pages/` | The markup. Colors and text sizes come from theme tokens only |
+| `src/store.config.ts`, `src/integrations/` | The store's names and page addresses, and what injects the pages at them |
+| `src/components/`, `src/layouts/`, `src/views/`, `src/pages/` | The markup. Colors and text sizes come from theme tokens only |
 | `src/theme/`, `src/styles/` | The theme (tokens, own CSS, replaced sections) and the shared styles |
 | `src/content/`, `src/content.config.ts`, `anangke.json` | The example content, the schemas and the CMS settings. The three must agree |
 | `**/test/e2e/`, `**/*.browser.test.ts` | End-to-end and browser tests. Look for flaky or weakened assertions |
@@ -33,7 +34,7 @@ Config that sets the quality bar (review when it changes, since a loosened rule 
 Also check in every change:
 
 - **Nothing private.** The repository is public: no real store's data, and no mobile number but the fake one ([docs/development.md](docs/development.md), "Private names"). The automatic check reads known patterns only, and no pictures.
-- **Saved-data keys** (`src/lib/store-names.ts`) keep their values.
+- **Saved-data keys** (`src/store.config.ts`) keep their values.
 - **The store stays replaceable:** no store's name or text in the core ([docs/store-and-core.md](docs/store-and-core.md)).
 
 Docs worth a read when behavior changes: `docs/`. Check that the doc and the code still agree.

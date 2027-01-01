@@ -5,7 +5,8 @@
     "scripts/*.{ts,mjs}",
     "scripts/**/*.test.ts",
     "tooling/**/*.{ts,mjs,cjs}",
-    "vitest.*.ts"
+    "vitest.*.ts",
+    "src/views/*.astro"
   ],
   "ignoreDependencies": ["@swc/core"],
   "stryker": {

@@ -13,10 +13,7 @@ function read(path: string): string {
   return readFileSync(`${SRC_DIR}${path}`, 'utf8');
 }
 
-const TIENDA_PAGES = [
-  'pages/tienda/index.astro',
-  'pages/tienda/[categoria].astro',
-];
+const TIENDA_PAGES = ['views/Shop.astro', 'views/Category.astro'];
 
 describe('Tienda pages: the inline search bar', () => {
   it.each(TIENDA_PAGES)(
@@ -24,7 +21,7 @@ describe('Tienda pages: the inline search bar', () => {
     (page) => {
       const source = read(page);
       expect(source).toContain(
-        "import SearchBox from '../../components/site/SearchBox.astro';",
+        "import SearchBox from '../components/site/SearchBox.astro';",
       );
       expect(source).toContain(
         '<SearchBox slot="search" mode="inline" idPrefix="shop-search" />',

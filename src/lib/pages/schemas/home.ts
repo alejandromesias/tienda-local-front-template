@@ -9,6 +9,7 @@
 import { z } from 'astro/zod';
 import { DEFAULT_LANGUAGE, type Language } from '../../content-text';
 import { STORE_TOKENS } from '../../content-tokens';
+import { FAQ_ANCHOR } from '../../../store.config.ts';
 import { type ImageFactory, sharedFields } from '../shared';
 import {
   type CatalogRefs,
@@ -23,16 +24,16 @@ const HOME_HELP: PageHelp = {
   hidden: {
     es: [
       'Oculta',
-      'Oculta la sección sin borrar su texto. El pie de página y los enlaces de ayuda van al ancla "preguntas": si ocultas la sección que la tiene, esos enlaces quedan sin destino.',
+      `Oculta la sección sin borrar su texto. El pie de página y los enlaces de ayuda van al ancla "${FAQ_ANCHOR}": si ocultas la sección que la tiene, esos enlaces quedan sin destino.`,
     ],
-    en: 'Hide the section without deleting its copy. The footer and help links go to the anchor "preguntas": hiding the section that has it leaves them pointing at nothing.',
+    en: `Hide the section without deleting its copy. The footer and help links go to the anchor "${FAQ_ANCHOR}": hiding the section that has it leaves them pointing at nothing.`,
   },
   anchor: {
     es: [
       'Ancla',
-      'Nombre de la sección en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. El pie de página y los enlaces de ayuda van a "preguntas": déjala en la sección de preguntas.',
+      `Nombre de la sección en un enlace (/#nombre): letras minúsculas, números y guiones. Cada ancla se usa una sola vez en la página. El pie de página y los enlaces de ayuda van a "${FAQ_ANCHOR}": déjala en la sección de preguntas.`,
     ],
-    en: 'Name of the section in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer and help links go to "preguntas", so keep it on the questions section.',
+    en: `Name of the section in a link (/#name): lowercase letters, digits and hyphens. Each anchor is used once on the page. The footer and help links go to "${FAQ_ANCHOR}", so keep it on the questions section.`,
   },
   questionAnchor: {
     es: [

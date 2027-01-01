@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  * a section, the header or the footer that sets its own page width brings back a left edge that
  * jumps from page to page, so the page folders must not hold a width class of the old kinds.
  */
-const PAGE_CODE_DIRS = ['components', 'layouts', 'pages', 'theme'];
+const PAGE_CODE_DIRS = ['components', 'layouts', 'pages', 'views', 'theme'];
 
 const SRC_DIR = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -46,7 +46,8 @@ describe('own page width classes', () => {
     const files = astroFiles();
     expect(files).toContain('layouts/Layout.astro');
     expect(files).toContain('components/site/Header.astro');
-    expect(files).toContain('pages/index.astro');
+    expect(files).toContain('pages/404.astro');
+    expect(files).toContain('views/Home.astro');
   });
 
   it('finds none in the page folders', () => {

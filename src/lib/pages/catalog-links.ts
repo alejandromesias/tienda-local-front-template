@@ -9,6 +9,7 @@
  * information page (the message names it), or to the combos page of a catalog with no combo. The check is
  * not in the pages themselves, so a half-typed address does not blank the CMS preview.
  */
+import { ADDRESS_WORDS, ROOT_LANGUAGE } from '../../store.config.ts';
 import type { Collection, Product } from '../commerce/types';
 import { message } from '../content-messages';
 import { LANGUAGES, type Language } from '../content-text';
@@ -51,11 +52,16 @@ export interface CopyLinkProblem {
   readonly title?: string;
 }
 
+const WORDS = ADDRESS_WORDS[ROOT_LANGUAGE];
+
+// The build refuses a word with any character a pattern would read as its own.
 /** A catalog address, with an optional trailing slash, query or fragment: kind and handle. */
-const CATALOG_PATH = /^\/(tienda|producto|info)\/([^/?#]+)\/?(?:[?#].*)?$/;
+const CATALOG_PATH = new RegExp(
+  `^/(${WORDS.shop}|${WORDS.product}|${WORDS.info})/([^/?#]+)/?(?:[?#].*)?$`,
+);
 
 /** An address under the shop or a product, where the message can say what is missing. */
-const SHOP_PATH = /^\/(?:tienda|producto)\//;
+const SHOP_PATH = new RegExp(`^/(?:${WORDS.shop}|${WORDS.product})/`);
 
 /** A string of a copy file: its text, and whether it is a link address (it sits under an `href` key). */
 interface CopyText {
@@ -94,8 +100,8 @@ export function catalogPageOf(text: string): string | undefined {
   const [, kind, segment = ''] = CATALOG_PATH.exec(text) ?? [];
   if (kind === undefined) return undefined;
   const handle = handleOf(segment);
-  if (kind === 'info') return routes.info(handle);
-  return kind === 'tienda' ? routes.category(handle) : routes.product(handle);
+  if (kind === WORDS.info) return routes.info(handle);
+  return kind === WORDS.shop ? routes.category(handle) : routes.product(handle);
 }
 
 /** A whole text that is a path of the site: one slash, then no space or backslash, as the menu's addresses are. */

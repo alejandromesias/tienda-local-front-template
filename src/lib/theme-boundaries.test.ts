@@ -140,6 +140,7 @@ describe('the theme rules', () => {
 
   it.each([
     ['src/layouts/Layout.astro', 'src/theme/sections.ts', 'through'],
+    ['src/views/Home.astro', 'src/theme/sections.ts', 'through'],
     ['src/lib/routes.ts', 'src/theme/Hero.astro', 'through'],
     [LIST, 'src/theme/Hero.astro', 'list'],
     ['src/layouts/Layout.astro', 'src/theme/theme.css', 'css'],
