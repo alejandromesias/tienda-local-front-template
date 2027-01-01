@@ -129,9 +129,21 @@ describe('addressWordProblems', () => {
     ]);
   });
 
-  it('allows the combos word of a page at the root, since combos sit below the shop', () => {
-    expect(problems({ combos: 'contacto' })).toEqual([]);
-  });
+  it.each([['contacto'], ['en'], ['fonts']])(
+    'allows the combos word %s, taken only at the root, since combos sit below the shop',
+    (word) => {
+      expect(problems({ combos: word })).toEqual([]);
+    },
+  );
+
+  it.each([['shop'], ['combos']] as const)(
+    'refuses index as the word of %s',
+    (page) => {
+      expect(problems({ [page]: 'index' })).toEqual([
+        `The es address word of "${page}" is "index", which a web server reads as the page of the folder above.`,
+      ]);
+    },
+  );
 
   it('refuses an anchor or query word that is not one plain part', () => {
     expect(
