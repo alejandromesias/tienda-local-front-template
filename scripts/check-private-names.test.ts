@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import {
   findPrivate,
   holdsRealMobile,
   linesOfFile,
+  linesOfMessage,
   linesOfPatch,
   linesToScan,
   parseList,
@@ -30,6 +31,12 @@ describe('holdsRealMobile', () => {
     `wa.me/593${joined}?text=x`,
     `phone:"593${joined}"`,
     `?phone=%2B593${joined}`,
+    `tel%3A0${joined}`,
+    `+593 9 8${REAL[1]} ${REAL[2]}`,
+    `(+593) ${REAL.join(' ')}`,
+    `+593 (${REAL[0]}) ${REAL[1]} ${REAL[2]}`,
+    `00593${joined}`,
+    `Cel.0${joined}`,
     `Tel:\\n0${joined}`,
   ])('finds %s', (text) => {
     expect(holdsRealMobile(text)).toBe(true);
@@ -78,6 +85,16 @@ describe('parseList, on a broken pattern', () => {
       /^line 2 of the private list is not a valid regular expression\.$/,
     );
   });
+});
+
+describe('parseList, on a list in another encoding', () => {
+  it.each(['utf8', 'latin1'] as const)(
+    'refuses UTF-16 read as %s',
+    (encoding) => {
+      const saved = Buffer.from('\uFEFFacme\n', 'utf16le');
+      expect(() => parseList(saved.toString(encoding))).toThrow('UTF-8');
+    },
+  );
 });
 
 describe('findPrivate', () => {
@@ -170,6 +187,33 @@ describe('linesOfPatch', () => {
   });
 });
 
+describe('linesOfMessage', () => {
+  const texts = (message: string): string[] =>
+    linesOfMessage(message).map(({ text }) => text);
+
+  it('leaves out the notes git writes for the editor', () => {
+    expect(
+      texts('Title\n\nBody\n# Please enter\n#\n# On branch acme\n'),
+    ).toEqual(['Title', '', 'Body']);
+  });
+
+  it('leaves out the diff under the scissors line', () => {
+    const scissors = `# ${'-'.repeat(24)} >8 ${'-'.repeat(24)}`;
+    expect(texts(`Title\n#\n${scissors}\n# Do not\n-acme\n`)).toEqual([
+      'Title',
+    ]);
+  });
+
+  it('keeps the lines with a # that belong to the message', () => {
+    expect(texts('Title\n\n#1 acme\n# acme\n')).toEqual([
+      'Title',
+      '',
+      '#1 acme',
+      '# acme',
+    ]);
+  });
+});
+
 describe('linesToScan, on a real repository', () => {
   const rules = parseList('acme');
   let repo = '';
@@ -255,6 +299,61 @@ describe('linesToScan, on a real repository', () => {
     expect(problems('--message', 'message')).toEqual([
       'commit message: line 1 of the private list',
     ]);
+  });
+
+  it('lets a commit delete or rename a file with a private name, and finds a new one', () => {
+    write('acme.ts', 'x\n');
+    write('acme.txt', 'acme\n');
+    commit('Names');
+    git('tag', 'names');
+    git('mv', 'acme.ts', 'shop.ts');
+    git('rm', '--quiet', 'acme.txt');
+    expect(problems('--staged')).toEqual([]);
+    commit('Clean');
+    expect(problems('--range', 'names..HEAD')).toEqual([]);
+    git('mv', 'shop.ts', 'acme.ts');
+    expect(problems('--staged')).toHaveLength(1);
+  });
+
+  it('reads the messages also when git is set to shorten the commit ids', () => {
+    git('config', 'log.abbrevCommit', 'true');
+    write('a.txt', 'more\n');
+    commit('From acme');
+    expect(problems('--range', 'base..HEAD')).toHaveLength(1);
+  });
+
+  it('reads a very long patch', () => {
+    write('long.txt', 'x\n'.repeat(250_000));
+    expect(problems('--staged')).toEqual([]);
+  });
+
+  describe('started as a script', () => {
+    const script = path.resolve(import.meta.dirname, 'check-private-names.ts');
+    const run = (list: string | undefined, folder = '') =>
+      spawnSync(process.execPath, [script], {
+        cwd: path.join(repo, folder),
+        encoding: 'utf8',
+        env: { ...process.env, PRIVATE_NAMES: list },
+      });
+
+    it('fails on a finding, also from a subfolder, and does not print the text', () => {
+      write('b.txt', 'an ACME shop\n');
+      mkdirSync(path.join(repo, 'sub'));
+      const result = run('acme', 'sub');
+      expect(result.status).toBe(1);
+      expect(result.stderr).toBe('b.txt:1: line 1 of the private list\n');
+    });
+
+    it('passes on a clean repository', () => {
+      expect(run('acme').status).toBe(0);
+    });
+
+    it('fails without a list, then reads the one in the git folder', () => {
+      expect(run(undefined).status).toBe(2);
+      mkdirSync(path.join(repo, '.git', 'info'), { recursive: true });
+      writeFileSync(path.join(repo, '.git', 'info', 'private-names'), 'start');
+      expect(run(undefined).status).toBe(1);
+    });
   });
 
   it('refuses arguments it does not know', () => {
