@@ -1,0 +1,407 @@
+{
+  "template": "C:/Users/aleja/DesignWork/DevTemplate/",
+  "commit": "53dc1d733cfdd10ff14157eda4a10fb65dcb06a5",
+  "options": {
+    "name": "tienda-local-template",
+    "title": "Tienda local: template",
+    "description": "White-label template of an online store for Ecuadorian businesses: Astro, static, orders by WhatsApp.",
+    "preset": "astro",
+    "packageManager": "npm",
+    "mutation": "off",
+    "internal": "none",
+    "workspaces": false,
+    "opensource": false,
+    "github": "public",
+    "merge": "lead",
+    "review": "light",
+    "repo": "alejandromesias/tienda-local-front-template",
+    "node": "26"
+  },
+  "files": {
+    ".claude/settings.json": {
+      "source": ".claude/settings.json",
+      "owner": "seed",
+      "sha256": "25755be1f81c625eb62b4fd54b63047fc678daf7812dac6a7cb0b43861faa659"
+    },
+    ".editorconfig": {
+      "source": ".editorconfig",
+      "owner": "template",
+      "sha256": "dbba70e1bf179d2f023b05edded24c1895db1f3cec7b253d0aa2255671f72123"
+    },
+    ".gitattributes": {
+      "source": ".gitattributes",
+      "owner": "template",
+      "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c"
+    },
+    ".githooks/pre-commit": {
+      "source": ".githooks/pre-commit",
+      "owner": "seed",
+      "sha256": "667a47fcead3500de6f920f0f61fd082f2f51f8a59f9ebfda48dd70f7fb9d82a"
+    },
+    ".githooks/pre-push": {
+      "source": ".githooks/pre-push",
+      "owner": "template",
+      "sha256": "6e543fdb5ae8239b0f59ee70aef679a19e4dda82c8888a8c0c9456b2990f0f00"
+    },
+    ".githooks/reference-transaction": {
+      "source": ".githooks/reference-transaction",
+      "owner": "template",
+      "sha256": "01b4963888227630200d911dc3f86ad3868d7991beb7e0c3bf44afb671f87992"
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "source": ".github/ISSUE_TEMPLATE/config.yml",
+      "owner": "seed",
+      "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb"
+    },
+    ".github/ISSUE_TEMPLATE/feature.yml": {
+      "source": ".github/ISSUE_TEMPLATE/feature.yml",
+      "owner": "seed",
+      "sha256": "e1af12d63d18a3a530993e5ae5063ad6899b9aade232ecc67902fc5c33e94577"
+    },
+    ".github/ISSUE_TEMPLATE/problem.yml": {
+      "source": ".github/ISSUE_TEMPLATE/problem.yml",
+      "owner": "seed",
+      "sha256": "4bb5610b5090d44e9b79bfd24b464e6b9428818dbd43b9d4a09a6a2801567c44"
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "source": ".github/PULL_REQUEST_TEMPLATE.md",
+      "owner": "seed",
+      "sha256": "1d72d8915306702dd6ca65c055cfd301dde0c99ac5030704be266eecf368519c"
+    },
+    ".github/dependabot.yml": {
+      "source": ".github/dependabot.yml",
+      "owner": "seed",
+      "sha256": "fa67eb706c711919131c7010b902a99636486df5db3c80f3a9ffcf4f1054d6e8"
+    },
+    ".github/workflows/astro-canary.yml": {
+      "source": ".github/workflows/astro-canary.yml",
+      "owner": "template",
+      "sha256": "c60115a5bf125ce43d20931580b669fa3864214b562260ec5d768377d1ea78a1"
+    },
+    ".github/workflows/ci.yml": {
+      "source": ".github/workflows/ci.yml",
+      "owner": "template",
+      "sha256": "67b824ed0ccc8c27581b06ccbe5694a0ab8891e49c00296267479fdc8da2349c"
+    },
+    ".github/workflows/macos.yml": {
+      "source": ".github/workflows/macos.yml",
+      "owner": "template",
+      "sha256": "1d7bce1ec73b890ff37e3a1f43cef1d252d676514d7294917ace625a5e919af5"
+    },
+    ".github/workflows/mutation-branch.yml": {
+      "source": ".github/workflows/mutation-branch.yml",
+      "owner": "template",
+      "sha256": "98e63e05b5df4d9a7e75de20d2d2bc5cb298c172489d428ff67bb0c250fe1570"
+    },
+    ".github/workflows/mutation-full.yml": {
+      "source": ".github/workflows/mutation-full.yml",
+      "owner": "template",
+      "sha256": "8d9b10eb034d683e61693edb82be14adacf8332fa9714cca34a91dffe12986a4"
+    },
+    ".github/workflows/security.yml": {
+      "source": ".github/workflows/security.yml",
+      "owner": "template",
+      "sha256": "6014d9add647e109c9a865d41e624359641b684f2e3e0a6552b41a579bf203d9"
+    },
+    ".github/workflows/windows.yml": {
+      "source": ".github/workflows/windows.yml",
+      "owner": "template",
+      "sha256": "3f422495dba34189dae247c6a0131367a6c9dd682b285635f9de9243bc91c42b"
+    },
+    ".node-version": {
+      "source": ".node-version",
+      "owner": "seed",
+      "sha256": "20d2add851bf39edcc6b5e830930f962db7e19dffa2cab8610eed551eda6c302"
+    },
+    "AGENTS.md": {
+      "source": "AGENTS.md",
+      "owner": "seed",
+      "sha256": "99303da698b97205e32f274a9858c6cadc435c6d86b8abefb45a550e8adbb287"
+    },
+    "CLAUDE.md": {
+      "source": "CLAUDE.md",
+      "owner": "seed",
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "README.md": {
+      "source": "README.md",
+      "owner": "seed",
+      "sha256": "d77022b1019a5d740e272c5053927977ea5b834186c65f9a31a48422a96ba9f8"
+    },
+    "biome.json": {
+      "source": "biome.json",
+      "owner": "seed",
+      "sha256": "364cd43ba7ef0a8235c90734f2758b2bc7a0b88395fe5bc55b13f8c87fc4f099"
+    },
+    "docs/README.md": {
+      "source": "docs/README.md",
+      "owner": "seed",
+      "sha256": "f77df0baf2ba562cfc30a0496d5a2b1681c7dbe508b61df9da16c21efaf2c060"
+    },
+    "docs/decisions.md": {
+      "source": "docs/decisions.md",
+      "owner": "seed",
+      "sha256": "02f715cc083fa162f5c7d4597498842651156bef3e48519790ec33c054424434"
+    },
+    "docs/development.md": {
+      "source": "docs/development.md",
+      "owner": "seed",
+      "sha256": "8e2ae035703966a6dd0329ab446183f4a7a7ae8c77049849e5a1270c64a55bf3"
+    },
+    "docs/development/ci-pipeline.md": {
+      "source": "docs/development/ci-pipeline.md",
+      "owner": "seed",
+      "sha256": "185e9880ece768945b49f143e3539060135ba3cded6c80b86b18ca78c22aea8a"
+    },
+    "docs/development/implementation.md": {
+      "source": "docs/development/implementation.md",
+      "owner": "seed",
+      "sha256": "ee79a63eec66fd9ab865c05b0646515725d16cd38c66c0d3b897a70f49f1448e"
+    },
+    "docs/development/quality-tooling.md": {
+      "source": "docs/development/quality-tooling.md",
+      "owner": "seed",
+      "sha256": "e7cb7acd1afc5935fc5a981d231cfe08bd8e9b980534c39f2249fd016d6081e5"
+    },
+    "docs/development/testing.md": {
+      "source": "docs/development/testing.md",
+      "owner": "seed",
+      "sha256": "ca4fe79ad3c8f3f931ed770f2fb48954bca099781d75c37e059c0254eaea5808"
+    },
+    "eslint.config.mjs": {
+      "source": "eslint.config.mjs",
+      "owner": "seed",
+      "sha256": "1303b12e2d48636edd15dff4b09a7400ff36f73005f29e01dc12ade3444af6f6"
+    },
+    ".gitignore": {
+      "source": "gitignore.template",
+      "owner": "seed",
+      "sha256": "eb14df7621ca5d30f42ea680c631f384c01b66be371a4a1e373f2c106cfcfa38"
+    },
+    "knip.json": {
+      "source": "knip.json",
+      "owner": "seed",
+      "sha256": "e7967ff906278ded7fb80024119b52ca3e6a7f2dbfee0199c4fc02a139aa8a62"
+    },
+    "scripts/check-comment-ids.test.ts": {
+      "source": "scripts/check-comment-ids.test.ts",
+      "owner": "template",
+      "sha256": "bcb98dcd02142f7cf5664d73df7420d5f731c81603b64e5e92ddfa018bc829dc"
+    },
+    "scripts/check-comment-ids.ts": {
+      "source": "scripts/check-comment-ids.ts",
+      "owner": "template",
+      "sha256": "075ed51d20953bc0c965d550fecd60adccc7ee8453cc8b00c8a0ed79c9399d96"
+    },
+    "scripts/check.ts": {
+      "source": "scripts/check.ts",
+      "owner": "template",
+      "sha256": "8e8f7a2e41dc77bc318ee0cf5e42f0ce709afa265d12a4a90bfe2b030462ec5e"
+    },
+    "scripts/graph.ts": {
+      "source": "scripts/graph.ts",
+      "owner": "template",
+      "sha256": "7f49819065629b052d43ced92f4f69be2a01436c6f8632b41c688e9b6149fb34"
+    },
+    "scripts/lib/link-modules.test.ts": {
+      "source": "scripts/lib/link-modules.test.ts",
+      "owner": "template",
+      "sha256": "c4e32d88570973e5c533703ffca6308793dbfd5aace529c67c5c231c93e4cd57"
+    },
+    "scripts/lib/link-modules.ts": {
+      "source": "scripts/lib/link-modules.ts",
+      "owner": "template",
+      "sha256": "22df8dab4f6633de218b5fee709afdaba3a0429272b4cc0508ae83bb69ec7b81"
+    },
+    "scripts/lib/project-config.test.ts": {
+      "source": "scripts/lib/project-config.test.ts",
+      "owner": "template",
+      "sha256": "d45046534f05ee3731bba6d8755b36079608b71c1fec9683123939439c55a0a0"
+    },
+    "scripts/lib/project-config.ts": {
+      "source": "scripts/lib/project-config.ts",
+      "owner": "template",
+      "sha256": "84c9a5f64b4a379ec255d60d5145177df8b98705d21b0c1535ddb4a4b50b726d"
+    },
+    "scripts/lib/push-tests.test.ts": {
+      "source": "scripts/lib/push-tests.test.ts",
+      "owner": "template",
+      "sha256": "5a2899d14958252c43a54eddde1e0c4ac748c4942272a5ac79f0dbbb205963f2"
+    },
+    "scripts/lib/push-tests.ts": {
+      "source": "scripts/lib/push-tests.ts",
+      "owner": "template",
+      "sha256": "22c94174ed82e98d3095d6bdba227ceaadfc0442244b251a755f31b81cf4e829"
+    },
+    "scripts/lib/snapshot-diff.test.ts": {
+      "source": "scripts/lib/snapshot-diff.test.ts",
+      "owner": "template",
+      "sha256": "102cb1599a7e51f26b79b1d2cd68f4c28bfbc8def0039a6ecf9d3e3bef68dce5"
+    },
+    "scripts/lib/snapshot-diff.ts": {
+      "source": "scripts/lib/snapshot-diff.ts",
+      "owner": "template",
+      "sha256": "3b1fd4e05aa5808c53ff9eb6560d51f5e702a9a51580f429ad3c5a4b39412089"
+    },
+    "scripts/lib/stryker-plan.test.ts": {
+      "source": "scripts/lib/stryker-plan.test.ts",
+      "owner": "template",
+      "sha256": "f266f88df4ab599b8550aa879b4801e8bb1fc797f5b915c6ab31ea51917c7fd3"
+    },
+    "scripts/lib/stryker-plan.ts": {
+      "source": "scripts/lib/stryker-plan.ts",
+      "owner": "template",
+      "sha256": "b5954dc62b3362381108464a0cf287cef440063dbd391bb53275748f9cd50788"
+    },
+    "scripts/lib/stryker-reports.test.ts": {
+      "source": "scripts/lib/stryker-reports.test.ts",
+      "owner": "template",
+      "sha256": "604b76280275b800129b64677ea7e8f8fe06c2364e57ec75f96c947d7a35fc02"
+    },
+    "scripts/lib/stryker-reports.ts": {
+      "source": "scripts/lib/stryker-reports.ts",
+      "owner": "template",
+      "sha256": "e453eaf5d2626b2725ec9827f8527c3f6a235850553cb0b1eab72e683e5d4513"
+    },
+    "scripts/lib/stryker-score.test.ts": {
+      "source": "scripts/lib/stryker-score.test.ts",
+      "owner": "template",
+      "sha256": "cb3d58ab3e3c48a6b360a55ff4315e80891ef6a22fbaf036e0845b6a033664f4"
+    },
+    "scripts/lib/stryker-score.ts": {
+      "source": "scripts/lib/stryker-score.ts",
+      "owner": "template",
+      "sha256": "43f23809960f162010f17b9d5a88d2c408d9bdc8342797a4fb7a4b2ec33e4b44"
+    },
+    "scripts/lib/stryker-timing.test.ts": {
+      "source": "scripts/lib/stryker-timing.test.ts",
+      "owner": "template",
+      "sha256": "503eaeeb6aaa41c53c54e86485346607245f56c757229ae088cc79644d13c607"
+    },
+    "scripts/lib/stryker-timing.ts": {
+      "source": "scripts/lib/stryker-timing.ts",
+      "owner": "template",
+      "sha256": "5dcd812a59441300428581b8253352e3290bec9835094478d88ab63aafc537d7"
+    },
+    "scripts/pre-push.ts": {
+      "source": "scripts/pre-push.ts",
+      "owner": "template",
+      "sha256": "5d771d690bd75026bdcc5739d45c8035692fac80179f7d5d65bb0ac962729669"
+    },
+    "scripts/push-reporter.test.ts": {
+      "source": "scripts/push-reporter.test.ts",
+      "owner": "template",
+      "sha256": "ae0618485484c407dc388e489ac60ea2ceada1006c92c302bb7ee09f5676cf47"
+    },
+    "scripts/push-reporter.ts": {
+      "source": "scripts/push-reporter.ts",
+      "owner": "template",
+      "sha256": "9aa65a52e1c13ab302f42f37bfba5a5293f4c53bf478f5b7607d6a82e3378f03"
+    },
+    "scripts/stryker-changed.test.ts": {
+      "source": "scripts/stryker-changed.test.ts",
+      "owner": "template",
+      "sha256": "f8fde1ebcded5ebac10058295cf83d925fe6af16550cbb491275416e3eac0c66"
+    },
+    "scripts/stryker-changed.ts": {
+      "source": "scripts/stryker-changed.ts",
+      "owner": "template",
+      "sha256": "5b89aee0ea0ff346506b2ea77ef89a9172ba6f10e11f3452ead7613637cfb743"
+    },
+    "scripts/stryker-run.mjs": {
+      "source": "scripts/stryker-run.mjs",
+      "owner": "template",
+      "sha256": "1f1479cfd9c774b251c00f5a5a0e0004b764af29e6788740dc3694afdb2a7e08"
+    },
+    "scripts/stryker-summary.ts": {
+      "source": "scripts/stryker-summary.ts",
+      "owner": "template",
+      "sha256": "7456461aa49bff1f88320bece45f94a4afe814bfc7bc6582a699bab94a2a97ed"
+    },
+    "scripts/trend.test.ts": {
+      "source": "scripts/trend.test.ts",
+      "owner": "template",
+      "sha256": "5112a85d44d7a7da6793b83f02a829cb8037178f089759e504c8aac33da17946"
+    },
+    "scripts/trend.ts": {
+      "source": "scripts/trend.ts",
+      "owner": "template",
+      "sha256": "28119aad510709b8ae1b55185914f13dd85a95271d8314478f07d24244b3091c"
+    },
+    "scripts/worktree.test.ts": {
+      "source": "scripts/worktree.test.ts",
+      "owner": "template",
+      "sha256": "eb1bb35d08597cc55a6419e55a1c4e144586c0077c8fcd74c962a7cdc67f3f89"
+    },
+    "scripts/worktree.ts": {
+      "source": "scripts/worktree.ts",
+      "owner": "template",
+      "sha256": "c61e9fec3193414b5962cc6359c20374366170345359c140e4f1a1ea63d3f3ba"
+    },
+    "tooling/dependency-cruiser/dependency-cruiser-graph.cjs": {
+      "source": "tooling/dependency-cruiser/dependency-cruiser-graph.cjs",
+      "owner": "template",
+      "sha256": "27e59919dcbbc91716006587828a2f7da8a21719486a7e2a4d57fe40852d64fc"
+    },
+    "tooling/dependency-cruiser/dependency-cruiser.cjs": {
+      "source": "tooling/dependency-cruiser/dependency-cruiser.cjs",
+      "owner": "seed",
+      "sha256": "91b52413f8738d095a0106a5a48c35a6a4e8408db85a2791fc561e3e842923eb"
+    },
+    "tooling/mutation-waivers.json": {
+      "source": "tooling/mutation-waivers.json",
+      "owner": "seed",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "tooling/project.config.ts": {
+      "source": "tooling/project.config.ts",
+      "owner": "seed",
+      "sha256": "27320aa684c53462d37f80e3316b8c97456fee7f3fd556c8e0406b1c1d184ef8"
+    },
+    "tooling/security/gitleaks.toml": {
+      "source": "tooling/security/gitleaks.toml",
+      "owner": "seed",
+      "sha256": "308d285fdbb23a6db9c2c62a50de4cbb350575eac0f3544d8bb59ce8ee80c092"
+    },
+    "tooling/security/osv-scanner.toml": {
+      "source": "tooling/security/osv-scanner.toml",
+      "owner": "seed",
+      "sha256": "c499e32075e07cb2d89dd2ed479a891091ef96c44a0f027841ce7e85f6e14fe1"
+    },
+    "tooling/stryker/stryker.config.json": {
+      "source": "tooling/stryker/stryker.config.json",
+      "owner": "seed",
+      "sha256": "95ce35bb9198076dc7aeb14732bb02f0383e06800b9c2b9c9ad42355ff247c8a"
+    },
+    "tooling/stryker/stryker.group.config.mjs": {
+      "source": "tooling/stryker/stryker.group.config.mjs",
+      "owner": "template",
+      "sha256": "ba2aa532132ea76fa186bd4dfcf961e3acad9752e03acf92cf375fb08188358f"
+    },
+    "tooling/tsconfig.scripts.json": {
+      "source": "tooling/tsconfig.scripts.json",
+      "owner": "template",
+      "sha256": "48331b90f51bb9c15db7c3e95e4977d87d443697ae1d6914101e425cf8d28547"
+    },
+    "tooling/vitest/vitest.mutation.config.ts": {
+      "source": "tooling/vitest/vitest.mutation.config.ts",
+      "owner": "template",
+      "sha256": "d328f7382b28d8463cf0cc21d910b0fbbe88d315182755948cc68397a71c4374"
+    },
+    "vitest.app.config.ts": {
+      "source": "vitest.app.config.ts",
+      "owner": "seed",
+      "sha256": "cafc37ebefa97e742fd1e16bc3a722fc40215ffe5eb766dda4f47627bd95d2f5"
+    },
+    "vitest.config.ts": {
+      "source": "vitest.config.ts",
+      "owner": "seed",
+      "sha256": "262f195d4cdd674ae14a6a858917db62ab3e433660e3e3e8f853d531049f4048"
+    },
+    "vitest.projects.ts": {
+      "source": "vitest.projects.ts",
+      "owner": "seed",
+      "sha256": "69e48dd5a0af1c3cb29a3d9e4a699107ca76880e5bc339ea5d387336a02f7fc3"
+    }
+  }
+}
