@@ -54,6 +54,20 @@ export function keepTimeRangeTogether(text: string): string {
 }
 
 /**
+ * The text without its HTML tags. It repeats until nothing changes, because removing one tag can join the
+ * two halves of another ("<scr<b>ipt>"). The result is still plain text to escape, not safe markup.
+ */
+export function withoutTags(html: string): string {
+  let text = html;
+  let previous: string;
+  do {
+    previous = text;
+    text = previous.replace(/<[^<>]+>/g, '');
+  } while (text !== previous);
+  return text;
+}
+
+/**
  * Escapes text for an HTML attribute value or element text. Client scripts build markup from values
  * that can come from localStorage, so every such value goes through this first.
  */

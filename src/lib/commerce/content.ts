@@ -7,6 +7,7 @@
 
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { withoutTags } from '../text';
 import { type FilledVariant, fillCodes } from './codes';
 import type {
   Collection,
@@ -42,10 +43,10 @@ function imageOf(image: ImageData): ProductImage {
 
 /** Markdown → plain text, good enough for meta descriptions and the search index. */
 function plainText(markdown: string): string {
-  return markdown
+  const withoutLinks = markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  return withoutTags(withoutLinks)
     .replace(/[*_`#>~]/g, '')
     .replace(/\s+/g, ' ')
     .trim();

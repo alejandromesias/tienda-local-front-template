@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
+import { withoutTags } from '../../lib/text';
 import SectionHeading from './SectionHeading.astro';
 
 // Built from parts so Tailwind's source scan does not find the utility in this file.
@@ -19,11 +20,6 @@ function openingTag(html: string, pattern: RegExp): string {
   return tag;
 }
 
-/** The text a reader sees: every tag removed. */
-function textOf(html: string): string {
-  return html.replace(/<[^>]*>/g, '');
-}
-
 describe('SectionHeading', () => {
   it('shows the number, eyebrow, heading, lead and link as text, in reading order', async () => {
     const html = await render({
@@ -33,7 +29,9 @@ describe('SectionHeading', () => {
       number: '01',
       link: { href: '/tienda/', label: 'Ver todos' },
     });
-    expect(textOf(html)).toBe('01TiendaUn punto finalTexto de apoyoVer todos');
+    expect(withoutTags(html)).toBe(
+      '01TiendaUn punto finalTexto de apoyoVer todos',
+    );
   });
 
   it('draws the phrase between asterisks as an emphasis in the primary color', async () => {
@@ -45,7 +43,7 @@ describe('SectionHeading', () => {
 
   it('omits the number, the lead and the link when they are not given', async () => {
     const html = await render({ eyebrow: 'E', title: 'T' });
-    expect(textOf(html)).toBe('ET');
+    expect(withoutTags(html)).toBe('ET');
     expect(html).not.toContain('<span');
     expect(html).not.toContain('max-w-[560px]');
     expect(html).not.toContain('<a ');

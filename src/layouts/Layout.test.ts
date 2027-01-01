@@ -133,7 +133,7 @@ describe('Layout head', () => {
     const head = await renderHead();
     const site = await getSettings('site');
     const image = tagWith(head, 'property="og:image"').get('content') ?? '';
-    expect(image.startsWith(SITE)).toBe(true);
+    expect(new URL(image).origin).toBe(SITE);
     expect(image).toContain('share-image');
     expect(tagWith(head, 'property="og:image:width"').get('content')).toBe(
       '1200',

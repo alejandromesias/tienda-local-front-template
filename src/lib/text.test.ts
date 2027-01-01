@@ -6,7 +6,22 @@ import {
   isText,
   keepTimeRangeTogether,
   parseEmphasis,
+  withoutTags,
 } from './text';
+
+describe('withoutTags', () => {
+  it('removes every tag and keeps the text', () => {
+    expect(withoutTags('<p>Un <b class="x">café</b></p>')).toBe('Un café');
+  });
+
+  it('removes a tag that only appears once another is gone', () => {
+    expect(withoutTags('a<scr<b>ipt>b')).toBe('ab');
+  });
+
+  it('keeps a lone angle bracket', () => {
+    expect(withoutTags('menos de < 5 g')).toBe('menos de < 5 g');
+  });
+});
 
 describe('fill', () => {
   it('replaces each {name} placeholder with its value', () => {
