@@ -1,0 +1,121 @@
+{
+  "$schema": "https://raw.githubusercontent.com/alezias/AnangkeCMS/main/docs/anangke.schema.json",
+  "version": 1,
+  "collections": {
+    "products": {
+      "label": {
+        "one": "Producto",
+        "many": "Productos",
+        "new": "Nuevo producto"
+      },
+      "newEntryFormat": "md",
+      "body": "shown",
+      "permalink": "/producto/{id}/"
+    },
+    "categories": {
+      "label": {
+        "one": "Categoría",
+        "many": "Categorías",
+        "new": "Nueva categoría"
+      },
+      "newEntryFormat": "yaml",
+      "body": "hidden",
+      "permalink": "/tienda/{id}/"
+    },
+    "info": {
+      "label": {
+        "one": "Página de información",
+        "many": "Páginas de información",
+        "new": "Nueva página"
+      },
+      "newEntryFormat": "md",
+      "body": "shown",
+      "permalink": "/info/{id}/"
+    },
+    "pages": { "label": "Páginas", "fixed": true, "body": "hidden" },
+    "settings": { "label": "Ajustes", "fixed": true, "shared": true },
+    "data:src/data/settings": { "readOnly": true }
+  },
+  "pages": {
+    "/": "pages/home",
+    "/tienda/": "pages/collection",
+    "/tienda/combos/": "pages/collection",
+    "/buscar/": "pages/search",
+    "/nosotros/": "pages/about",
+    "/contacto/": "pages/contacts"
+  },
+  "reload": ["/buscar/"],
+  "placeholders": {
+    "store": {
+      "from": "settings/site#name",
+      "label": "Nombre de la tienda"
+    },
+    "city": {
+      "from": "settings/store#city",
+      "label": "Ciudad"
+    },
+    "threshold": {
+      "from": "settings/store#freeShippingThreshold",
+      "label": "Envío gratis desde"
+    },
+    "surcharge": {
+      "from": "settings/store#cardSurchargePct",
+      "label": "Recargo con tarjeta (%)"
+    }
+  },
+  "uiHints": {
+    "products.body": { "label": "Descripción" },
+    "products.id": { "hidden": true },
+    "products.catalogPage": { "hidden": true },
+    "products.reviewNote": { "hidden": true },
+    "products.variants[].id": { "hidden": true },
+    "products.variants[].price.currency": { "hidden": true },
+    "products.compareAtPrice.currency": { "hidden": true },
+    "categories.id": { "hidden": true },
+    "pages.breadcrumbLabel": { "hidden": true },
+    "pages.categoriesLabel": { "hidden": true },
+    "pages.unavailableLabel": { "hidden": true },
+    "pages.benefitsTitle": { "hidden": true },
+    "pages.quantityLabel": { "hidden": true },
+    "pages.quantityDecrease": { "hidden": true },
+    "pages.quantityIncrease": { "hidden": true },
+    "pages.mobileBar": { "hidden": true },
+    "pages.imageZoom": { "hidden": true },
+    "pages.zoomInLabel": { "hidden": true },
+    "pages.zoomOutLabel": { "hidden": true },
+    "pages.photoButtonLabel": { "hidden": true },
+    "settings.skipLabel": { "hidden": true },
+    "settings.aria": { "hidden": true },
+    "settings.theme": { "hidden": true },
+    "settings.ariaDrawer": { "hidden": true },
+    "settings.ariaNav": { "hidden": true },
+    "settings.ariaClose": { "hidden": true },
+    "settings.ariaClear": { "hidden": true },
+    "settings.ariaRemove": { "hidden": true },
+    "settings.ariaDecrease": { "hidden": true },
+    "settings.ariaIncrease": { "hidden": true },
+    "settings.ariaOrderStatus": { "hidden": true },
+    "settings.ariaAdd": { "hidden": true },
+    "settings.ariaChoose": { "hidden": true },
+    "settings.ariaSoldOut": { "hidden": true },
+    "settings.openLabel": { "hidden": true },
+    "settings.closeLabel": { "hidden": true },
+    "settings.inputLabel": { "hidden": true },
+    "settings.resultsLabel": { "hidden": true },
+    "settings.newTabHint": { "hidden": true },
+    "settings.checkoutPreparing": { "hidden": true },
+    "settings.checkoutFailedPrefix": { "hidden": true },
+    "settings.checkoutUnavailable": { "hidden": true },
+    "settings.missingPhoneMessage": { "hidden": true },
+    "settings.orderRefTemplate": { "hidden": true },
+    "settings.lineTemplate": { "hidden": true },
+    "settings.lineTemplateNoVariant": { "hidden": true },
+    "settings.totalTemplate": { "hidden": true },
+    "settings.escHint": { "hidden": true },
+    "settings.viewAllBaseLabel": { "hidden": true },
+    "settings.titleSeparator": { "hidden": true },
+    "settings.mapEmbedUrl": { "hidden": true },
+    "settings.consentRequired": { "hidden": true }
+  },
+  "buildTimeFields": { "data:src/data/settings/sku.json": ["*"] }
+}

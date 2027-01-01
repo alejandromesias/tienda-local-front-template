@@ -1,0 +1,92 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import CategoryChips from '../../components/shop/CategoryChips.astro';
+import CategoryHeader from '../../components/shop/CategoryHeader.astro';
+import ProductListing from '../../components/shop/ProductListing.astro';
+import SearchBox from '../../components/site/SearchBox.astro';
+import { listedCategories } from '../../lib/catalog/listed-categories';
+import { comboProducts, hasCombos } from '../../lib/catalog/listing';
+import { freeShippingBadge } from '../../lib/checkout/shipping';
+import { commerce } from '../../lib/commerce';
+import { getPage } from '../../lib/pages';
+import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../../lib/routes';
+import { getStore } from '../../lib/settings';
+
+const T = await getPage('collection');
+
+export async function getStaticPaths() {
+  // The collision check counts a hidden category too: it would take the combos address once shown.
+  const all = await commerce.listCollections({ drafts: true });
+  const collisions = comboSegmentCollisions(all.map((c) => c.handle));
+  if (collisions.length > 0) {
+    throw new Error(
+      `Category handles collide with the combos page /tienda/${COMBOS_SEGMENT}/: ${collisions.join(', ')}`,
+    );
+  }
+  // A CMS preview also has the page of a hidden category, so an editor sees it while preparing it.
+  const drafts = Boolean(import.meta.env.CMS_PREVIEW);
+  const handles = all.filter((c) => drafts || !c.draft).map((c) => c.handle);
+  // The combos page is built only when the catalog has a combo; without one it would be an empty list.
+  const comboPaths = hasCombos(await commerce.listProducts()) ? [COMBOS_SEGMENT] : [];
+  return [...handles, ...comboPaths].map((categoria) => ({ params: { categoria } }));
+}
+
+// Read by handle at render time (not via getStaticPaths props) so a CMS preview
+// that overlays draft content renders the draft.
+const combos = Astro.params.categoria === COMBOS_SEGMENT;
+const collection = combos
+  ? { handle: COMBOS_SEGMENT, title: T.combosLabel, description: '' }
+  : await commerce.getCollection(Astro.params.categoria!, {
+      drafts: Boolean(import.meta.env.CMS_PREVIEW),
+    });
+if (!collection) return Astro.redirect('/404');
+const shown = await commerce.listProducts();
+const products = combos
+  ? comboProducts(shown)
+  : await commerce.listProducts({ collection: collection.handle });
+const categories = listedCategories(await commerce.listCollections(), shown).filter(
+  (c) => c.handle !== 'frontpage',
+);
+const withCombos = hasCombos(shown);
+const store = await getStore();
+const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
+const active = combos
+  ? { kind: 'combos' as const }
+  : { kind: 'category' as const, handle: collection.handle };
+---
+
+<Layout title={collection.title} description={collection.description}>
+  <section class="page-container pt-4">
+    <Breadcrumb
+      ariaLabel={T.breadcrumbLabel}
+      phoneTrail
+      items={[
+        { label: T.homeLabel, href: routes.home() },
+        { label: T.shopLabel, href: routes.shop() },
+        { label: collection.title },
+      ]}
+    />
+    <CategoryHeader
+      class="mt-4"
+      title={collection.title}
+      description={collection.description}
+      badge={badge}
+    >
+      <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
+    </CategoryHeader>
+    <div class="mt-4">
+      <CategoryChips
+        categories={categories}
+        labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
+        active={active}
+        count={products.length}
+        withCombos={withCombos}
+      />
+    </div>
+  </section>
+
+  <section class="page-container pb-12 pt-4 sm:pb-20">
+    <ProductListing products={products} copy={T} reveal keepPlace />
+  </section>
+</Layout>

@@ -1,0 +1,41 @@
+---
+/**
+ * Ofertas por WhatsApp: one button that opens WhatsApp to the store with the offers message
+ * already written. No number is asked: the store sees the sender's number when the message
+ * arrives, and nothing is sent to the site or stored. Without a store number the button is off.
+ */
+import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import type { SectionProps } from '../../lib/pages/sections';
+import { getWhatsApp } from '../../lib/settings';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+type Props = SectionProps<'offers'>;
+
+const { copy } = Astro.props;
+const whatsapp = await getWhatsApp();
+const offersHref = whatsappPhone(whatsapp.phone)
+  ? whatsappTextUrl(whatsapp.phone, whatsapp.offersTemplate)
+  : undefined;
+---
+
+<section id={copy.anchor} class="page-container scroll-mt-24">
+  <div data-grow class="grid gap-8 rounded-card bg-primary-soft p-6 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+    <div class="flex flex-col gap-3">
+      <Button
+        variant="whatsapp"
+        size="lg"
+        block
+        external
+        icon="whatsapp"
+        href={offersHref}
+        disabled={!offersHref}
+        class="max-sm:h-auto max-sm:min-h-14 max-sm:whitespace-normal max-sm:px-5 max-sm:py-2 max-sm:text-center"
+      >
+        {copy.buttonLabel}
+      </Button>
+      <p class="text-note leading-5 text-ink-muted">{copy.helper}</p>
+    </div>
+  </div>
+</section>

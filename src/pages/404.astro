@@ -1,0 +1,45 @@
+---
+import Button from '../components/ui/Button.astro';
+import CategoryChips from '../components/shop/CategoryChips.astro';
+import SearchBox from '../components/site/SearchBox.astro';
+import Layout from '../layouts/Layout.astro';
+import { commerce } from '../lib/commerce';
+import { listedCategories } from '../lib/catalog/listed-categories';
+import { firstCategories } from '../lib/catalog/listing';
+import { getPage } from '../lib/pages';
+import { fillStore, getStoreValues } from '../lib/settings';
+
+const T = await getPage('not-found');
+const listing = await getPage('collection');
+const values = await getStoreValues();
+const collections = await commerce.listCollections({ drafts: true });
+const categories = firstCategories(
+  listedCategories(collections, await commerce.listProducts()),
+  4,
+);
+---
+
+<Layout noindex title={fillStore(T.meta.title ?? '', values)}>
+  <section class="page-container py-24">
+    <div class="mx-auto max-w-2xl text-center">
+      <div data-grow="1">
+        <h1 class="font-heading text-h1-phone font-title heading-style leading-10 tracking-[-0.01em] text-ink md:text-h1 md:leading-(--text-h1--line-height)">{T.title}</h1>
+        <p class="mt-4 text-lead leading-7 text-ink-muted">{T.text}</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <Button href={T.ctaPrimary.href}>{T.ctaPrimary.label}</Button>
+          <Button href={T.ctaSecondary.href} variant="secondary">{T.ctaSecondary.label}</Button>
+        </div>
+      </div>
+      <div data-grow class="mt-10 text-left">
+        <SearchBox mode="inline" idPrefix="not-found" />
+        <div class="mt-6">
+          <CategoryChips
+            categories={categories}
+            labels={{ all: listing.allLabel, combos: listing.combosLabel, ariaLabel: listing.categoriesLabel }}
+            shopChips={false}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

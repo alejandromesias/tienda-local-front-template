@@ -1,0 +1,153 @@
+template: "home"
+meta: {}
+sections:
+  - type: "hero"
+    variant: "lifestyle"
+    eyebrow: "Tienda de demostración"
+    headline: "El café que *madruga* contigo"
+    lead: "Diez cafés de muestra, en 250 g, 500 g y 1 kg. Elige y pide por WhatsApp."
+    primaryButton:
+      label: "Ver cafés"
+      href: "/tienda/"
+    whatsappButtonLabel: "Consultar por WhatsApp"
+    whatsappButtonShortLabel: "Consultar"
+    chips:
+      - "Envío gratis desde {threshold}"
+      - "Pedido por WhatsApp"
+    image:
+      src: "../../assets/site/hero-lifestyle.jpg"
+      alt: "Tres bolsas de café Madrugal junto a una taza humeante sobre una mesa"
+  - type: "categories"
+    eyebrow: "Categorías"
+    title: "Explora la *tienda*"
+    link:
+      label: "Ver toda la tienda"
+      href: "/tienda/"
+    handles:
+      - "origenes"
+      - "mezclas"
+      - "accesorios"
+  - type: "featured"
+    eyebrow: "Destacados"
+    title: "Los más *pedidos*"
+    link:
+      label: "Ver todos"
+      href: "/tienda/"
+    products:
+      - "cafe-loja"
+      - "cafe-pacto"
+      - "cafe-madrugada"
+      - "cafe-siesta"
+      - "cafe-zaruma"
+      - "gotero-y-jarra"
+      - "lata-intag"
+      - "molinillo-manual"
+  - type: "social"
+    eyebrow: "Redes"
+    title: "Síguenos en *redes*"
+    lead: "Aquí van las cuentas de tu tienda. En esta demostración se ven las de TikTok e Instagram."
+    instagram:
+      name: "Instagram"
+      followLabel: "Seguir"
+      profileLabel: "Ver perfil en Instagram"
+      posts:
+        - image:
+            src: "../../assets/instagram/insta-1.jpg"
+            alt: "Vaso de café helado con crema, hielo y una rodaja de naranja, frente al mar"
+        - image:
+            src: "../../assets/instagram/insta-2.jpg"
+            alt: "Cafetera moka azul sobre la estufa, con una taza de café al lado"
+        - image:
+            src: "../../assets/instagram/insta-3.jpg"
+            alt: "Bolsas de café Madrugal Zaruma, Intag y Madrugada sobre una repisa"
+        - image:
+            src: "../../assets/instagram/insta-4.jpg"
+            alt: "Bolsa de café Madrugal Loja, junto a la bolsa de Pacto"
+        - image:
+            src: "../../assets/instagram/insta-5.jpg"
+            alt: "Agua vertida sobre café molido en un filtro de cerámica azul"
+        - image:
+            src: "../../assets/instagram/insta-6.jpg"
+            alt: "Taza de café sobre un plato de madera, junto a una bolsa de Intag"
+    tiktok:
+      name: "TikTok"
+      followLabel: "Seguir"
+      fallbackLabel: "Ver perfil en TikTok"
+      snapshots:
+        mobile:
+          src: "../../assets/site/tiktok/widget-mobile.png"
+          alt: "Vista previa del perfil de TikTok"
+        desktop:
+          src: "../../assets/site/tiktok/widget-desktop.png"
+          alt: "Vista previa del perfil de TikTok"
+  - type: "goals"
+    eyebrow: "A tu manera"
+    title: "¿Cómo lo *tomas*?"
+    lead: "Tres formas de prepararlo y un café para cada una."
+    items:
+      - number: "01"
+        title: "Corto e intenso"
+        text: "Madrugada, en moka o máquina."
+        image:
+          src: "../../assets/site/goal-espresso.jpg"
+          alt: "Cafetera moka en la estufa junto a una taza de espresso y una bolsa de Madrugada"
+        link:
+          label: "Ver Madrugada"
+          href: "/producto/cafe-madrugada/"
+      - number: "02"
+        title: "Limpio y floral"
+        text: "Intag o Pacto, en filtro."
+        image:
+          src: "../../assets/site/goal-filtro.jpg"
+          alt: "Agua que cae sobre un gotero con café, junto a una bolsa de Intag"
+        link:
+          label: "Ver orígenes"
+          href: "/tienda/origenes/"
+      - number: "03"
+        title: "Frío y largo"
+        text: "Brisa, doce horas en agua."
+        image:
+          src: "../../assets/site/goal-cafe-frio.jpg"
+          alt: "Vaso de café frío con hielo y naranja junto a una bolsa de Brisa"
+        link:
+          label: "Ver Brisa"
+          href: "/producto/cafe-brisa/"
+  - type: "combos"
+    eyebrow: "Combos"
+    title: "Combos *listos*"
+    lead: "Cafés y accesorios juntos, por menos que comprarlos por separado."
+    link:
+      label: "Ver todos los combos"
+      href: "/tienda/combos/"
+  - type: "howToOrder"
+    eyebrow: "Cómo pedir"
+    title: "Tres pasos y *listo*"
+    steps:
+      - number: "01"
+        title: "Elige tu café"
+        text: "Escoge la presentación y agrégalo al carrito."
+      - number: "02"
+        title: "Envía tu pedido"
+        text: "Se abre WhatsApp con el mensaje escrito. Nada sale hasta que tú lo envías."
+      - number: "03"
+        title: "Ahí termina la demostración"
+        text: "Es una tienda inventada: no se cobra ni se entrega nada."
+    button:
+      label: "Ver cafés"
+  - type: "faq"
+    anchor: "preguntas"
+    eyebrow: "Preguntas frecuentes"
+    title: "Lo que más nos *preguntan*"
+    lead: "Pagos, entregas y envío gratis."
+    askLabel: "Preguntar por WhatsApp"
+    askMessage: "¡Hola {store}! Tengo una pregunta."
+    items:
+      - anchor: "faq-pagos"
+        question: "¿Qué medios de pago reciben?"
+        answer: "Efectivo, transferencia o tarjeta ({surcharge}% adicional). Es una tienda de demostración: no se cobra nada."
+      - anchor: "faq-demora"
+        question: "¿Cuánto demora el envío?"
+        answer: "Es una tienda de demostración: no se envía nada."
+      - anchor: "faq-envios"
+        question: "¿Cuál es el valor del envío?"
+        answer: "Desde {threshold} el envío es gratis."

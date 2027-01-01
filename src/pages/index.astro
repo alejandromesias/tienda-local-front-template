@@ -1,17 +1,27 @@
 ---
-// A placeholder page: it proves that the build and the checks work before the store's code arrives.
+// The home page: the sections listed in src/content/pages/home.yaml, in list order.
+import Layout from '../layouts/Layout.astro';
+import SectionList from '../components/sections/SectionList.astro';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { shownSections } from '../lib/pages/sections';
+import { fillStore, getStore, getStoreValues } from '../lib/settings';
+
+const home = await getPage('home');
+const values = await getStoreValues();
+const store = await getStore();
+const products = await commerce.listProducts();
+const sections = await shownSections(
+  home.sections,
+  {
+    products,
+    getProduct: commerce.getProduct,
+    getCollection: commerce.getCollection,
+  },
+  store,
+);
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="robots" content="noindex" />
-    <title>Tienda de ejemplo</title>
-  </head>
-  <body>
-    <h1>Tienda de ejemplo</h1>
-  </body>
-</html>
+<Layout localBusiness title={fillStore(home.meta.title ?? '', values)} description={fillStore(home.meta.description ?? '', values)}>
+  <SectionList sections={sections} />
+</Layout>

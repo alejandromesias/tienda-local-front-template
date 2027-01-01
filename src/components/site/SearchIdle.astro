@@ -1,0 +1,65 @@
+---
+/**
+ * The popular terms and the categories that a search offers while it has no text: the two sections
+ * under the field of the header panel and the inline bar, and under the empty message of the results
+ * page. `terms="buttons"` gives buttons that the box's script fills the field with (data-search-term).
+ * `terms="links"` gives links to the results page for the term, for a page with no field to fill.
+ */
+import { listedCategories } from '../../lib/catalog/listed-categories';
+import { commerce } from '../../lib/commerce';
+import { routes } from '../../lib/routes';
+import { getSettings } from '../../lib/settings';
+import Chip from '../ui/Chip.astro';
+
+interface Props {
+  terms: 'buttons' | 'links';
+}
+
+const { terms } = Astro.props;
+const search = await getSettings('search');
+const categories = listedCategories(
+  await commerce.listCollections(),
+  await commerce.listProducts(),
+).filter((c) => c.handle !== 'frontpage');
+
+const HEADING = 'mb-2 text-note font-bold uppercase leading-4 tracking-[0.04em] text-ink-muted';
+---
+
+{
+  search.popular.length > 0 && (
+    <section>
+      <h2 class={HEADING}>{search.popularLabel}</h2>
+      <ul class="flex flex-wrap gap-2">
+        {search.popular.map((term) => (
+          <li>
+            {terms === 'links' ? (
+              <Chip href={routes.search(term)} data-press="chip">
+                {term}
+              </Chip>
+            ) : (
+              <Chip data-search-term={term}>
+                {term}
+              </Chip>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+{
+  categories.length > 0 && (
+    <section>
+      <h2 class={HEADING}>{search.categoriesLabel}</h2>
+      <ul class="flex flex-wrap gap-2">
+        {categories.map((category) => (
+          <li>
+            <Chip href={routes.category(category.handle)} data-press="chip">
+              {category.title}
+            </Chip>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

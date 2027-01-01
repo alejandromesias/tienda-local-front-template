@@ -72,6 +72,51 @@ module.exports = {
       from: { path: '^src/components/' },
       to: { path: '^src/pages/' },
     },
+    {
+      name: 'browser-safe',
+      comment:
+        'Modules that ship to the browser must not import astro:*, data files, settings readers or server-only commerce modules. Type-only imports are allowed: they are erased at build and add nothing to the bundle.',
+      severity: 'error',
+      from: {
+        path: '^src/lib/(analytics/|cart\\.ts$|checkout/|catalog/|contact/|home/|locale\\.ts$|money\\.ts$|shopify/(checkout|env)\\.ts$|text\\.ts$|ui/)',
+        pathNot: TESTS,
+      },
+      to: {
+        path: '^(astro:|src/data/|src/lib/settings/|src/lib/commerce/(index|content|sku-check-loader|sources)\\.ts$|src/lib/shopify/(api|loader|source)\\.ts$)',
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      name: 'shopify-is-removable',
+      comment:
+        'The Shopify module can be taken out (docs/catalog-sources.md): outside its folder, only the two registration points import it.',
+      severity: 'error',
+      from: {
+        pathNot:
+          '^src/lib/(shopify/|commerce/sources\\.ts$|ui/hosted-checkouts\\.ts$)',
+      },
+      to: { path: '^src/lib/shopify/' },
+    },
+    {
+      name: 'content-language-server-only',
+      comment:
+        'The content language (CMS_LANGUAGE) is read once, at build or sync, by the content config, and handed to the schemas. No other module may import the reader, so the setting never reaches a browser bundle.',
+      severity: 'error',
+      from: {
+        pathNot: ['^src/content\\.config\\.ts$', TESTS],
+      },
+      to: { path: '^src/lib/content-language\\.ts$' },
+    },
+    {
+      name: 'settings-access',
+      comment:
+        'Only build-time config, commerce modules and scripts read data settings (sku.json); everything else reads the settings collection through src/lib/settings during render.',
+      severity: 'error',
+      from: {
+        pathNot: '^(src/content\\.config\\.ts$|src/lib/commerce/|scripts/)',
+      },
+      to: { path: '^src/data/settings/' },
+    },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

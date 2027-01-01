@@ -1,0 +1,32 @@
+---
+// Contacto: the sections listed in src/content/pages/contacts.yaml, in list order.
+import Layout from '../layouts/Layout.astro';
+import SectionList from '../components/sections/SectionList.astro';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { contactSpaceAbove } from '../lib/pages/contact-spacing';
+import { shownSections } from '../lib/pages/sections';
+import { fillStore, getStore, getStoreValues } from '../lib/settings';
+
+const contacts = await getPage('contacts');
+const values = await getStoreValues();
+const store = await getStore();
+const products = await commerce.listProducts();
+const sections = await shownSections(
+  contacts.sections,
+  {
+    products,
+    getProduct: commerce.getProduct,
+    getCollection: commerce.getCollection,
+  },
+  store,
+);
+// The heading brings its own space under the header. Any other section moved to the top takes the space from the column.
+const ownTop = sections[0]?.type === 'heading';
+const GAP = '[--column-gap:calc(var(--spacing)*8)]';
+const column = ownTop ? GAP : `${GAP} pt-8 sm:pt-14`;
+---
+
+<Layout localBusiness title={fillStore(contacts.meta.title ?? '', values)} description={fillStore(contacts.meta.description ?? '', values)}>
+  <SectionList sections={sections} class={column} spaceAbove={contactSpaceAbove} />
+</Layout>

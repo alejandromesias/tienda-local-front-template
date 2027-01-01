@@ -16,6 +16,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test:shopify": "node src/lib/shopify/test/build.mjs",
+    "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
     "format": "biome format --write",
     "check:astro": "astro check",
@@ -27,14 +29,20 @@
     "knip": "knip",
     "depcruise": "depcruise src --config tooling/dependency-cruiser/dependency-cruiser.cjs",
     "check:comments": "node scripts/check-comment-ids.ts",
+    "content-model": "node scripts/content-model.ts",
     "audit": "osv-scanner scan source -L package-lock.json --config tooling/security/osv-scanner.toml",
     "graph": "node scripts/graph.ts",
+    "lighthouse": "node scripts/lighthouse.ts",
     "worktree": "node scripts/worktree.ts",
     "typecheck:scripts": "tsc -p tooling/tsconfig.scripts.json",
     "typecheck": "astro sync && tsc --noEmit && tsc -p tooling/tsconfig.scripts.json"
   },
   "dependencies": {
-    "astro": "^7.5.8"
+    "@nanostores/persistent": "^0.10.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^7.5.8",
+    "nanostores": "^0.11.0",
+    "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -46,10 +54,12 @@
     "@typescript-eslint/parser": "^8.76.0",
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "18.9.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "happy-dom": "^21.0.4",
+    "js-yaml": "^4.3.3",
     "knip": "6.50.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

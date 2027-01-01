@@ -1,0 +1,53 @@
+---
+/**
+ * The brands the shop carries, as chips. Each chip is a link to the search results of its brand, so
+ * "Hierbaviva" lists the Hierbaviva products. On a phone only the first ones show, with a button that opens
+ * the rest; without scripts, and on wider screens, all of them show.
+ */
+import { cmsMark } from '../../lib/cms-mark';
+import type { SectionProps } from '../../lib/pages/sections';
+import { routes } from '../../lib/routes';
+import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+type Props = SectionProps<'brands'>;
+
+/** How many brands a phone shows before the button. */
+const FIRST = 10;
+
+const { copy, brands } = Astro.props;
+const { eyebrow, title, moreLabel } = copy;
+---
+
+<section id={copy.anchor} class:list={['page-container group/brands', copy.anchor && 'scroll-mt-24']} data-brands>
+  <div data-grow class="grid gap-8 rounded-card bg-surface-tint p-6 sm:p-10 md:grid-cols-2 md:items-center">
+    <SectionHeading eyebrow={eyebrow} title={title} />
+    <div>
+    <ul class="flex flex-wrap gap-2 sm:gap-2.5">
+      {
+        brands.map((brand, index) => (
+          <li class={index < FIRST ? undefined : '[@media(width<40rem)_and_(scripting:enabled)]:group-not-data-open/brands:hidden'}>
+            <Chip {...cmsMark('none')} href={routes.search(brand)} data-press="chip" class="hover:text-primary">
+              {brand}
+            </Chip>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      brands.length > FIRST && (
+        <div data-brands-more class="mt-4 hidden [@media(width<40rem)_and_(scripting:enabled)]:group-not-data-open/brands:block">
+          <Button variant="secondary">{moreLabel}</Button>
+        </div>
+      )
+    }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initBrands } from '../../lib/ui/brands';
+
+  initBrands();
+</script>

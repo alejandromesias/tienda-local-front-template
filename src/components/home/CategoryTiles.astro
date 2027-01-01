@@ -1,0 +1,82 @@
+---
+/**
+ * The category tiles of the home page (two to twelve). Four to a row on a computer, two on the phone. Two
+ * or three tiles fill one row on a computer instead. On the phone an odd last tile takes the full row. Each
+ * tile shows the category's icon, name, product count and an arrow; its accent colors come from the category.
+ */
+import type { SectionProps } from '../../lib/pages/sections';
+import { countLabel } from '../../lib/catalog/card';
+import { cmsMark } from '../../lib/cms-mark';
+import type { Accent } from '../../lib/home/catalog';
+import { getSettings } from '../../lib/settings';
+import Icon from '../icons/Icon.astro';
+import ArrowLink from '../ui/ArrowLink.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+type Props = SectionProps<'categories'>;
+
+const { copy, tiles } = Astro.props;
+const { counts } = await getSettings('product-card');
+
+const TILE: Record<Accent, string> = {
+  default: 'border-line bg-surface-raised hover:border-primary hover:bg-primary-tint-strong',
+  'accent-1': 'border-transparent bg-cat-accent-1-soft hover:bg-primary-tint-strong',
+  'accent-2': 'border-transparent bg-cat-accent-2-soft hover:bg-primary-tint-strong',
+  'accent-3': 'border-transparent bg-cat-accent-3-soft hover:bg-primary-tint-strong',
+};
+
+// On hover the tile takes the tint, so the primary-soft disc turns white to stay visible; the accent discs are white already.
+const ICON_BOX: Record<Accent, string> = {
+  default: 'bg-primary-soft text-primary group-hover:bg-surface-raised',
+  'accent-1': 'bg-surface-raised text-cat-accent-1',
+  'accent-2': 'bg-surface-raised text-cat-accent-2',
+  'accent-3': 'bg-surface-raised text-cat-accent-3',
+};
+
+// Muted ink falls under 4.5:1 on the pink and blue tile grounds and on the hover tint, so those tiles use full ink for the count.
+const COUNT: Record<Accent, string> = {
+  default: 'text-ink-muted group-hover:text-ink',
+  'accent-1': 'text-ink',
+  'accent-2': 'text-ink',
+  'accent-3': 'text-ink',
+};
+
+// A row of two or three tiles fills the computer's width; four or more keep four to a row.
+const COLUMNS =
+  tiles.length === 2 ? 'md:grid-cols-2' : tiles.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4';
+// On the phone an odd count leaves one tile alone in the last row; it takes both columns. The computer's grid gives it its own column back.
+const LAST_ALONE = tiles.length % 2 === 1 ? 'last:col-span-2 md:last:col-auto' : '';
+---
+
+<section id={copy.anchor} class="page-container scroll-mt-24">
+  <div data-grow class="flex flex-wrap items-end justify-between gap-4">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+    <ArrowLink href={copy.link.href} label={copy.link.label} class="-mb-2" />
+  </div>
+  <ul data-grow class:list={['mt-8 grid grid-cols-2 gap-3', COLUMNS]}>
+    {
+      tiles.map((tile) => (
+        <li class:list={[LAST_ALONE]}>
+          <a
+            data-press="card"
+            href={tile.href}
+            class:list={[
+              'group flex min-h-[76px] items-center gap-2 rounded-card border p-2.5 pr-3 shadow-card md:gap-3 md:p-3 md:pr-4',
+              'hover:shadow-lift focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)] motion-safe:transition motion-safe:duration-200',
+              TILE[tile.accent],
+            ]}
+          >
+            <span class:list={['flex size-9 shrink-0 items-center justify-center rounded-pill motion-safe:transition-colors motion-safe:duration-200 md:size-11', ICON_BOX[tile.accent]]}>
+              <Icon name={tile.icon} size={20} class="md:size-[22px]" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span {...cmsMark(`categories/${tile.handle}#title`)} class="block text-body font-bold leading-5 text-ink">{tile.title}</span>
+              <span {...cmsMark('none')} class:list={['mt-0.5 block whitespace-nowrap text-note leading-4 motion-safe:transition-colors motion-safe:duration-200', COUNT[tile.accent]]}>{countLabel(tile.count, counts.product)}</span>
+            </span>
+            <Icon name="arrow" size={18} class="hidden text-ink-muted motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-soft motion-safe:group-hover:translate-x-1 md:block" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
