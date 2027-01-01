@@ -1,4 +1,4 @@
-# The repository is public and its code comes from a real store. This check refuses that store's private data in the
+# The repository is public. This check refuses the private names and phone numbers of a list kept outside it, in the
 # whole tree and in each commit of a pull request, also in one that a later commit undoes. The names are in the secret
 # PRIVATE_NAMES, set for Actions and for Dependabot; without it the check fails. Required.
 # docs/development.md, "Private names", explains it.

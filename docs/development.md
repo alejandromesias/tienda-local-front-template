@@ -27,7 +27,7 @@ Node 26 (`.node-version`) and git.
 
 ### Private names
 
-This repository is public and its code comes from a real store. `scripts/check-private-names.ts` refuses that store's name, address, brands and phone numbers, and every Ecuadorian mobile number except the fake one, `0990000000` (`593990000000`). It reads every kind of text file and every file path. It cannot look inside a picture: check those by eye.
+This repository is public. `scripts/check-private-names.ts` refuses the names, addresses, brands and phone numbers of a private list, and every Ecuadorian mobile number except the fake one, `0990000000` (`593990000000`). It reads every kind of text file and every file path. It cannot look inside a picture: check those by eye.
 
 - The list of names is private, so it is not in the repository. Each clone needs it once, in `info/private-names` of its git folder (`git rev-parse --git-common-dir`); worktrees share it. The owner keeps the original.
 - Without the list the check fails, and so does the commit.

@@ -10,7 +10,7 @@ export function darkLogoIn(modules: LogoModules): ImageMetadata | undefined {
 
 /**
  * The store's dark-mode logo, `src/assets/site/logo-dark.png`, when the store has one. A store without it
- * shows its one logo in both themes. Madrugal's picture is in its demo/ folder.
+ * shows its one logo in both themes.
  */
 export const DARK_LOGO = darkLogoIn(
   import.meta.glob<{ default: ImageMetadata }>(
