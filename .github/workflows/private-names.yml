@@ -1,0 +1,41 @@
+# The repository is public and its code comes from a real store. This check refuses that store's private data in the
+# whole tree and in each commit of a pull request, also in one that a later commit undoes. The names are in the secret
+# PRIVATE_NAMES, set for Actions and for Dependabot; without it the check fails. Required.
+# docs/development.md, "Private names", explains it.
+name: Private names
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-names-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  private-names:
+    name: private names
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # The script imports only Node built-ins, so nothing is installed.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Every tracked file
+        run: node scripts/check-private-names.ts
+      - name: Each commit of the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-private-names.ts --range "$BASE_SHA..$HEAD_SHA"

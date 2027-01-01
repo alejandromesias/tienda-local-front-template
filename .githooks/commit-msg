@@ -1,0 +1,3 @@
+#!/bin/sh
+# A commit message is public as soon as it is pushed: no private data of the store this code comes from in it.
+exec node scripts/check-private-names.ts --message "$1"
