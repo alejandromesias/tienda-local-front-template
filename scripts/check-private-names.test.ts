@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   findPrivate,
   holdsRealMobile,
   linesOfFile,
   linesOfPatch,
+  linesToScan,
   parseList,
 } from './check-private-names.ts';
 
@@ -24,6 +29,8 @@ describe('holdsRealMobile', () => {
     `+593 (0)${REAL.join(' ')}`,
     `wa.me/593${joined}?text=x`,
     `phone:"593${joined}"`,
+    `?phone=%2B593${joined}`,
+    `Tel:\\n0${joined}`,
   ])('finds %s', (text) => {
     expect(holdsRealMobile(text)).toBe(true);
   });
@@ -65,6 +72,14 @@ describe('parseList', () => {
   );
 });
 
+describe('parseList, on a broken pattern', () => {
+  it('names the line and does not repeat the pattern', () => {
+    expect(() => parseList('fine\nacme(')).toThrow(
+      /^line 2 of the private list is not a valid regular expression\.$/,
+    );
+  });
+});
+
 describe('findPrivate', () => {
   const rules = parseList('acme');
 
@@ -93,7 +108,14 @@ describe('linesOfFile', () => {
     ]);
   });
 
-  it('gives the path alone for a binary file', () => {
+  it('reports another file with a zero byte, which could hide a name', () => {
+    const lines = linesOfFile('notes.txt', Buffer.from('acme', 'utf16le'));
+    expect(findPrivate(lines, parseList('acme'))).toEqual([
+      'notes.txt (path): not plain text, so it cannot be checked',
+    ]);
+  });
+
+  it('gives the path alone for a picture', () => {
     expect(linesOfFile('acme.png', Buffer.from([137, 0, 1]))).toEqual([
       { place: 'acme.png (path)', text: 'acme.png' },
     ]);
@@ -135,7 +157,7 @@ describe('linesOfPatch', () => {
     const places = linesOfPatch(log.join('\n'));
     expect(places).toContainEqual({
       place: '0123456789ab message',
-      text: '   Rename acme',
+      text: 'Rename acme',
     });
     expect(places).toContainEqual({
       place: '0123456789ab a/acme.ts b/acme.ts',
@@ -143,7 +165,99 @@ describe('linesOfPatch', () => {
     });
     expect(places.at(-1)).toEqual({
       place: 'fedcba987654 message',
-      text: '   Undo',
+      text: 'Undo',
     });
+  });
+});
+
+describe('linesToScan, on a real repository', () => {
+  const rules = parseList('acme');
+  let repo = '';
+
+  const git = (...args: string[]): string =>
+    execFileSync(
+      'git',
+      ['-c', 'user.name=T', '-c', 'user.email=t@example.com', ...args],
+      { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+  const write = (file: string, content: string | Buffer): void => {
+    writeFileSync(path.join(repo, file), content);
+    git('add', file);
+  };
+  const commit = (message: string): void => {
+    git('commit', '--quiet', '-m', message);
+  };
+  const problems = (...argv: string[]): string[] =>
+    findPrivate(linesToScan(argv, repo), rules);
+
+  beforeEach(() => {
+    // A git hook sets these for the tests it starts, and they would point git at the project's own repository.
+    for (const name of Object.keys(process.env)) {
+      if (name.startsWith('GIT_')) vi.stubEnv(name, undefined);
+    }
+    repo = mkdtempSync(path.join(tmpdir(), 'private-names-'));
+    git('init', '--quiet', '-b', 'main');
+    write('a.txt', 'start\n');
+    commit('Start');
+    git('tag', 'base');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(repo, { recursive: true, force: true, maxRetries: 5 });
+  });
+
+  it('finds a line that one commit adds and the next removes', () => {
+    write('a.txt', 'start\nacme\n');
+    commit('Add');
+    write('a.txt', 'start\n');
+    commit('Undo');
+    expect(problems()).toEqual([]);
+    expect(problems('--range', 'base..HEAD')).toHaveLength(1);
+  });
+
+  it('finds a line that only a merge commit adds', () => {
+    git('switch', '--quiet', '-c', 'side');
+    write('b.txt', 'side\n');
+    commit('Side');
+    git('switch', '--quiet', 'main');
+    write('c.txt', 'main\n');
+    commit('Main');
+    git('merge', '--quiet', '--no-ff', '--no-commit', 'side');
+    write('d.txt', 'acme\n');
+    commit('Merge');
+    git('rm', '--quiet', 'd.txt');
+    commit('Undo');
+    expect(problems()).toEqual([]);
+    expect(problems('--range', 'base..HEAD')).toEqual([
+      expect.stringMatching(/ a\/d\.txt b\/d\.txt: line 1 /),
+    ]);
+  });
+
+  it('reads the path of a picture and not its bytes', () => {
+    write('photo.webp', Buffer.from('RIFF\0acme\nacme'));
+    expect(problems()).toEqual([]);
+    expect(problems('--staged')).toEqual([]);
+    commit('Photo');
+    expect(problems('--range', 'base..HEAD')).toEqual([]);
+    write('acme.webp', Buffer.from('RIFF\0'));
+    expect(problems('--staged')).toHaveLength(1);
+  });
+
+  it('reads a text file whose attributes hide its diff', () => {
+    write('.gitattributes', '*.txt -diff\n');
+    write('a.txt', 'acme\n');
+    expect(problems('--staged')).toHaveLength(1);
+  });
+
+  it('reads a commit message', () => {
+    writeFileSync(path.join(repo, 'message'), 'Rename\n\nfrom acme\n');
+    expect(problems('--message', 'message')).toEqual([
+      'commit message: line 1 of the private list',
+    ]);
+  });
+
+  it('refuses arguments it does not know', () => {
+    expect(() => problems('--range')).toThrow('Usage');
   });
 });

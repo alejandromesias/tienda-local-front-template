@@ -7,13 +7,15 @@
 // list fails: a check that looked for nothing must not pass. Ecuadorian mobile numbers need no list: every one except
 // the fake number is refused.
 //
-// Usage: node scripts/check-private-names.ts [--staged | --range <from>..<to>]
+// Usage: node scripts/check-private-names.ts [--staged | --message <file> | --range <from>..<to>]
 //   (none)     every tracked file, its path included
 //   --staged   the lines and paths of the staged changes (the pre-commit hook)
-//   --range    the lines, paths and message of each commit in the range (CI)
-// A finding gives the place and the number of the list's line, never the text: CI logs are public.
+//   --message  a commit message (the commit-msg hook)
+//   --range    the lines, paths and message of each commit in the range, merge commits included (CI)
+// A finding gives the place and the number of the list's line, not the text that matched: CI logs are public. A path
+// that matches is printed whole, since a reader could not find the file otherwise.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -29,6 +31,15 @@ export interface Line {
   readonly text: string;
 }
 
+/** What one file gives to the check. */
+interface FileLines {
+  readonly path: Line;
+  readonly lines: readonly Line[];
+}
+
+/** Stands for the content of a file the check cannot read. */
+const UNREADABLE = '\0';
+
 const MAX_BUFFER = 512 * 1024 * 1024;
 
 /**
@@ -41,9 +52,13 @@ const MOBILE =
 /** The national digits of the fake number, 0990000000 or 593990000000: the one that may be written. */
 const FAKE_MOBILE = '990000000';
 
+/** Characters written as an escape, in an address or a string, whose last letter would hide the number after them. */
+const readable = (text: string): string =>
+  text.replace(/%2B/gi, '+').replace(/%20|\\[nrt]/gi, ' ');
+
 /** True when the text holds an Ecuadorian mobile number other than the fake one. */
 export function holdsRealMobile(text: string): boolean {
-  return [...text.matchAll(MOBILE)].some(
+  return [...readable(text).matchAll(MOBILE)].some(
     ([number]) => number.replace(/\D/g, '').slice(-9) !== FAKE_MOBILE,
   );
 }
@@ -53,12 +68,13 @@ export function parseList(list: string): Rule[] {
   const rules = list.split(/\r?\n/).flatMap((line, index) => {
     const source = line.trim();
     if (source === '' || source.startsWith('#')) return [];
-    return [
-      {
-        name: `line ${index + 1} of the private list`,
-        pattern: new RegExp(source, 'i'),
-      },
-    ];
+    const name = `line ${index + 1} of the private list`;
+    try {
+      return [{ name, pattern: new RegExp(source, 'i') }];
+    } catch {
+      // The engine's own message holds the pattern, which must not reach a public log.
+      throw new Error(`${name} is not a valid regular expression.`);
+    }
   });
   if (rules.length === 0) throw new Error('The private list is empty.');
   return rules;
@@ -74,20 +90,36 @@ export function findPrivate(
       .filter(({ pattern }) => pattern.test(text))
       .map(({ name }) => `${place}: ${name}`),
     ...(holdsRealMobile(text) ? [`${place}: a real mobile number`] : []),
+    ...(text === UNREADABLE
+      ? [`${place}: not plain text, so it cannot be checked`]
+      : []),
   ]);
 }
 
-/** The lines of a file, its path first. A binary file (one with a zero byte) gives its path alone. */
+/** Files that are not text: pictures, fonts, video and documents. A quoted path (git quotes odd names) ends in `"`. */
+const BINARY_FILE =
+  /\.(?:avif|gif|ico|jpe?g|mp4|otf|pdf|png|ttf|webm|webp|woff2?)"?$/i;
+
+/**
+ * A zero byte means the file is not plain text. For a picture or a font that is normal, and only its path counts.
+ * Any other file could hide a name from the check (UTF-16 text does), so it is a problem of its own.
+ */
+function withoutBinary({ path: file, lines }: FileLines): Line[] {
+  if (!lines.some(({ text }) => text.includes('\0'))) return [file, ...lines];
+  return BINARY_FILE.test(file.text)
+    ? [file]
+    : [file, { place: file.place, text: UNREADABLE }];
+}
+
+/** The lines of a file, its path first. */
 export function linesOfFile(file: string, content: Buffer): Line[] {
-  const path: Line = { place: `${file} (path)`, text: file };
-  if (content.includes(0)) return [path];
-  return [
-    path,
-    ...content
+  return withoutBinary({
+    path: { place: `${file} (path)`, text: file },
+    lines: content
       .toString('utf8')
       .split('\n')
       .map((text, index) => ({ place: `${file}:${index + 1}`, text })),
-  ];
+  });
 }
 
 /**
@@ -95,38 +127,56 @@ export function linesOfFile(file: string, content: Buffer): Line[] {
  * names the place, and its message (indented by git) is read like any other line.
  */
 export function linesOfPatch(patch: string): Line[] {
-  const lines: Line[] = [];
+  const result: Line[] = [];
   let commit = '';
-  let file = '';
+  let file: { path: Line; lines: Line[] } | undefined;
   let inHunk = false;
+  const closeFile = (): void => {
+    if (file) result.push(...withoutBinary(file));
+    file = undefined;
+    inHunk = false;
+  };
   for (const text of patch.split('\n')) {
     const started = /^commit ([0-9a-f]{12})/.exec(text);
     if (started) {
+      closeFile();
       commit = `${started[1]} `;
-      file = 'message';
-      inHunk = false;
     } else if (text.startsWith('diff --git ')) {
-      file = text.slice('diff --git '.length);
-      inHunk = false;
-      lines.push({ place: `${commit}${file} (path)`, text: file });
-    } else if (text.startsWith('@@')) {
+      closeFile();
+      const name = text.slice('diff --git '.length);
+      file = {
+        path: { place: `${commit}${name} (path)`, text: name },
+        lines: [],
+      };
+    } else if (file && text.startsWith('@@')) {
       inHunk = true;
-    } else if (inHunk ? text.startsWith('+') : file === 'message') {
-      lines.push({ place: `${commit}${file}`, text: text.slice(1) });
+    } else if (file) {
+      if (inHunk && text.startsWith('+')) {
+        file.lines.push({
+          place: file.path.place.replace(/ \(path\)$/, ''),
+          text: text.slice(1),
+        });
+      }
+    } else if (commit !== '') {
+      result.push({ place: `${commit}message`, text: text.trimStart() });
     }
   }
-  return lines;
+  closeFile();
+  return result;
 }
 
-function git(...args: string[]): Buffer {
-  return execFileSync('git', args, { maxBuffer: MAX_BUFFER });
+function git(cwd: string, ...args: string[]): Buffer {
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+    cwd,
+    maxBuffer: MAX_BUFFER,
+  });
 }
 
 /** The private list: the environment variable first, then the file in the git folder. */
 function readList(): string {
   const fromEnvironment = process.env.PRIVATE_NAMES;
   if (fromEnvironment) return fromEnvironment;
-  const folder = git('rev-parse', '--git-common-dir').toString().trim();
+  const folder = git('.', 'rev-parse', '--git-common-dir').toString().trim();
   const file = path.resolve(folder, 'info', 'private-names');
   if (existsSync(file)) return readFileSync(file, 'utf8');
   throw new Error(
@@ -134,26 +184,35 @@ function readList(): string {
   );
 }
 
-function linesToScan(argv: readonly string[]): Line[] {
-  const [mode, range] = argv;
+/** The lines the arguments ask for, read in the folder `cwd` (the root of a checkout). */
+export function linesToScan(argv: readonly string[], cwd = '.'): Line[] {
+  const [mode, value] = argv;
   if (mode === undefined) {
-    return git('ls-files', '-z')
+    return git(cwd, 'ls-files', '-z')
       .toString()
       .split('\0')
-      .filter((file) => file !== '' && existsSync(file))
-      .flatMap((file) => linesOfFile(file, readFileSync(file)));
+      .filter((file) => file !== '' && existsSync(path.join(cwd, file)))
+      .flatMap((file) => linesOfFile(file, readFileSync(path.join(cwd, file))));
   }
+  if (mode === '--message' && value !== undefined) {
+    return readFileSync(path.resolve(cwd, value), 'utf8')
+      .split('\n')
+      .map((text) => ({ place: 'commit message', text }));
+  }
+  // --text: without it a `-diff` attribute would hide a text file. Binary files are left out above.
   const options = ['--unified=0', '--no-color', '--no-ext-diff', '--text'];
   if (mode === '--staged') {
-    return linesOfPatch(git('diff', '--cached', ...options).toString());
+    return linesOfPatch(git(cwd, 'diff', '--cached', ...options).toString());
   }
-  if (mode === '--range' && range?.includes('..')) {
+  if (mode === '--range' && value?.includes('..')) {
+    // By default git log shows no patch for a merge commit, and a line can be added in one.
+    const log = ['log', '--patch', '--diff-merges=first-parent'];
     return linesOfPatch(
-      git('log', '--patch', '--format=medium', ...options, range).toString(),
+      git(cwd, ...log, '--format=medium', ...options, value).toString(),
     );
   }
   throw new Error(
-    'Usage: check-private-names.ts [--staged | --range <from>..<to>]',
+    'Usage: check-private-names.ts [--staged | --message <file> | --range <from>..<to>]',
   );
 }
 
@@ -168,9 +227,10 @@ function main(argv: readonly string[]): number {
   return problems.length === 0 ? 0 : 1;
 }
 
+// The real path: through a link the two would differ, and the check would end without looking at anything.
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   try {
     process.exitCode = main(process.argv.slice(2));
