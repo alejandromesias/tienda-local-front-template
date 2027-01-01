@@ -7,6 +7,7 @@
  *   every read is optional and `process.env` is checked as well.
  * Keys are written out literally so Vite can inline them.
  */
+import { DEFAULT_CATALOG, DEFAULT_CHECKOUT } from '../../store.config.ts';
 import { processEnv } from './process-env';
 import { REMOTE_SOURCES, remoteSource } from './sources';
 
@@ -15,7 +16,7 @@ export function commerceProviderName(): string {
   const raw =
     processEnv().COMMERCE_PROVIDER ||
     import.meta.env?.COMMERCE_PROVIDER ||
-    'content';
+    DEFAULT_CATALOG;
   // Any other value is the repository's own catalog; `mock` was its name once.
   return remoteSource(raw)?.name ?? 'content';
 }
@@ -25,7 +26,8 @@ export function commerceProviderName(): string {
  *   whatsapp  a wa.me link with the order prefilled (src/content/settings/whatsapp.yaml)
  *   none      no checkout: the cart says that checkout is not available
  *   the checkout of a source in ./sources.ts, which needs that source as the catalog
- * Unset: the catalog source's own checkout if it has one, whatsapp otherwise (this store orders by WhatsApp).
+ * Unset: the catalog source's own checkout if it has one, the store config's default otherwise (this store orders
+ * by WhatsApp).
  */
 export function checkoutProviderName(): string {
   const raw =
@@ -33,7 +35,7 @@ export function checkoutProviderName(): string {
   const commerce = commerceProviderName();
   if (raw === 'whatsapp' || raw === 'none') return raw;
   const own = remoteSource(commerce)?.checkout?.name;
-  if (!raw) return own ?? 'whatsapp';
+  if (!raw) return own ?? DEFAULT_CHECKOUT;
   if (raw === own) return raw;
   const owner = REMOTE_SOURCES.find((source) => source.checkout?.name === raw);
   if (owner) {

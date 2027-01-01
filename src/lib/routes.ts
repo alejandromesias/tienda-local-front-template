@@ -1,25 +1,34 @@
 /**
  * The addresses of the site's pages, in one module. Paths end with a slash. A handle is
- * encoded as a single path segment, so a handle cannot point at another page.
+ * encoded as a single path segment, so a handle cannot point at another page. The words of the
+ * addresses are in src/store.config.ts.
  */
+import {
+  ADDRESS_WORDS,
+  FAQ_ANCHOR,
+  MAP_ANCHOR,
+  ROOT_LANGUAGE,
+  SEARCH_PARAM,
+  VARIANT_PARAM,
+} from '../store.config.ts';
+
+const WORDS = ADDRESS_WORDS[ROOT_LANGUAGE];
 
 /** The path segment of the combos page: /tienda/combos/. */
-export const COMBOS_SEGMENT = 'combos';
+export const COMBOS_SEGMENT = WORDS.combos;
 
 /**
  * The id of the map section on the contact page. The section, the footer's address link and the
  * contact card's address link all take it from here, so the link and its target cannot drift apart.
  */
-export const CONTACT_MAP_ANCHOR = 'mapa';
+export const CONTACT_MAP_ANCHOR = MAP_ANCHOR;
 
-/** The query parameter of the search page address that carries the search text: /buscar/?q=proteina. */
-export const SEARCH_PARAM = 'q';
+export { SEARCH_PARAM, VARIANT_PARAM };
 
-/** The query parameter of a product page address that names the variant it opens with: /producto/x/?sabor=id. */
-export const VARIANT_PARAM = 'sabor';
-
-const CONTACT_PATH = '/contacto/';
-const SEARCH_PATH = '/buscar/';
+const SHOP_PATH = `/${WORDS.shop}/`;
+const PRODUCT_PATH = `/${WORDS.product}/`;
+const CONTACT_PATH = `/${WORDS.contact}/`;
+const SEARCH_PATH = `/${WORDS.search}/`;
 
 const segment = (handle: string) => encodeURIComponent(handle);
 
@@ -34,12 +43,12 @@ export function comboSegmentCollisions(handles: readonly string[]): string[] {
 
 export const routes = {
   home: () => '/',
-  shop: () => '/tienda/',
-  category: (handle: string) => `/tienda/${segment(handle)}/`,
-  combos: () => `/tienda/${COMBOS_SEGMENT}/`,
+  shop: () => SHOP_PATH,
+  category: (handle: string) => `${SHOP_PATH}${segment(handle)}/`,
+  combos: () => `${SHOP_PATH}${COMBOS_SEGMENT}/`,
   /** A product's page. With a variant id, the page opens with that variant chosen. */
   product: (handle: string, variantId?: string) => {
-    const path = `/producto/${segment(handle)}/`;
+    const path = `${PRODUCT_PATH}${segment(handle)}/`;
     return variantId === undefined || variantId === ''
       ? path
       : `${path}?${VARIANT_PARAM}=${encodeURIComponent(variantId)}`;
@@ -53,13 +62,13 @@ export const routes = {
       ? SEARCH_PATH
       : `${SEARCH_PATH}?${SEARCH_PARAM}=${encodeURIComponent(query)}`,
   /** An information page, under its own prefix so it can never take the address of another page. */
-  info: (id: string) => `/info/${segment(id)}/`,
-  about: () => '/nosotros/',
+  info: (id: string) => `/${WORDS.info}/${segment(id)}/`,
+  about: () => `/${WORDS.about}/`,
   contact: () => CONTACT_PATH,
   /** The map section on the contact page. */
   contactMap: () => `${CONTACT_PATH}#${CONTACT_MAP_ANCHOR}`,
   /** The questions section on the home page. */
-  faq: () => '/#preguntas',
+  faq: () => `/#${FAQ_ANCHOR}`,
   /** The JSON file of the product search. It is a file, so unlike the pages it has no trailing slash. */
   searchIndex: () => '/search-index.json',
   /** The JSON file of today's prices and stock, which the cart checks its lines against. */
@@ -105,7 +114,7 @@ export function pageOfAddress(href: string): string {
 
 /** Addresses below a nav link's own address that the link also covers: a product page is part of the shop. */
 const SECTION_PREFIXES = new Map<string, readonly string[]>([
-  [routes.shop(), ['/producto/']],
+  [routes.shop(), [PRODUCT_PATH]],
 ]);
 
 /**

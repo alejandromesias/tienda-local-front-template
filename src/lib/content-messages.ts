@@ -4,6 +4,7 @@
  * labels (./content-text.ts). A `{name}` in a message is filled in by the check that raises it.
  */
 import type { Language } from './content-text';
+import { routes } from './routes';
 import { fill } from './text';
 
 export interface Message {
@@ -121,8 +122,8 @@ export const messages = {
     en: 'Write the full address, starting with https://.',
   },
   linkFormat: {
-    es: 'Escribe una ruta del sitio, que empiece por /, como /nosotros/, o la dirección completa, que empiece por https://.',
-    en: 'Write a path of the site, starting with /, such as /nosotros/, or the full address, starting with https://.',
+    es: `Escribe una ruta del sitio, que empiece por /, como ${routes.about()}, o la dirección completa, que empiece por https://.`,
+    en: `Write a path of the site, starting with /, such as ${routes.about()}, or the full address, starting with https://.`,
   },
   menuEmpty: {
     es: 'El menú necesita al menos un enlace: escribe uno.',

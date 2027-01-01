@@ -1,17 +1,17 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Breadcrumb from '../../components/ui/Breadcrumb.astro';
-import CategoryChips from '../../components/shop/CategoryChips.astro';
-import CategoryHeader from '../../components/shop/CategoryHeader.astro';
-import ProductListing from '../../components/shop/ProductListing.astro';
-import SearchBox from '../../components/site/SearchBox.astro';
-import { listedCategories } from '../../lib/catalog/listed-categories';
-import { comboProducts, hasCombos } from '../../lib/catalog/listing';
-import { freeShippingBadge } from '../../lib/checkout/shipping';
-import { commerce } from '../../lib/commerce';
-import { getPage } from '../../lib/pages';
-import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../../lib/routes';
-import { getStore } from '../../lib/settings';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import CategoryChips from '../components/shop/CategoryChips.astro';
+import CategoryHeader from '../components/shop/CategoryHeader.astro';
+import ProductListing from '../components/shop/ProductListing.astro';
+import SearchBox from '../components/site/SearchBox.astro';
+import { listedCategories } from '../lib/catalog/listed-categories';
+import { comboProducts, hasCombos } from '../lib/catalog/listing';
+import { freeShippingBadge } from '../lib/checkout/shipping';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { COMBOS_SEGMENT, comboSegmentCollisions, routes } from '../lib/routes';
+import { getStore } from '../lib/settings';
 
 const T = await getPage('collection');
 
@@ -21,7 +21,7 @@ export async function getStaticPaths() {
   const collisions = comboSegmentCollisions(all.map((c) => c.handle));
   if (collisions.length > 0) {
     throw new Error(
-      `Category handles collide with the combos page /tienda/${COMBOS_SEGMENT}/: ${collisions.join(', ')}`,
+      `Category handles collide with the combos page ${routes.combos()}: ${collisions.join(', ')}`,
     );
   }
   // A CMS preview also has the page of a hidden category, so an editor sees it while preparing it.

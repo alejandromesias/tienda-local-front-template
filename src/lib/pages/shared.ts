@@ -8,6 +8,7 @@ import { z } from 'astro/zod';
 import { requiredError } from '../content-messages';
 import { type FieldText, type Language, labeler, namer } from '../content-text';
 import { checkTokens, STORE_TOKENS, tokenHelp } from '../content-tokens';
+import { routes } from '../routes';
 
 /** An image field: the image's path (or Astro's image metadata) in the site, a string in tests. */
 type ImageField = z.ZodType<{ src: string } | string>;
@@ -25,9 +26,9 @@ export const LINK_LABEL_TEXT: FieldText = {
 export const LINK_HREF_TEXT: FieldText = {
   es: [
     'Enlace',
-    'Adónde lleva: una ruta del sitio (/nosotros/) o un enlace completo.',
+    `Adónde lleva: una ruta del sitio (${routes.about()}) o un enlace completo.`,
   ],
-  en: 'Where it goes: a path on the site (/nosotros/) or a full URL.',
+  en: `Where it goes: a path on the site (${routes.about()}) or a full URL.`,
 };
 
 /** Builds an image field. The site passes Astro's `image()`, which turns a file under src/assets/ into metadata. */
