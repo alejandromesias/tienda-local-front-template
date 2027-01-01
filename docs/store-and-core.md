@@ -1,0 +1,58 @@
+# Store and core
+
+A **store** made from this template changes the files below. Everything else is the **core**, shared by every store. The example store in the repository, Madrugal, is invented.
+
+## Store files
+
+| Path | What it holds |
+| --- | --- |
+| `src/content/` | The texts, in Spanish: pages, settings, categories, products, information pages (`src/content/info/`, any number). Every file of `pages/` and `settings/` must exist, or the build fails; only `settings/analytics.yaml` is optional |
+| `src/assets/` | Pictures: products, site photos, the logo `src/assets/site/logo.png`, the optional `logo-dark.png`, Instagram tiles and TikTok screenshots |
+| `src/data/settings/sku.json` | The SKU prefix and the minimum number of digits |
+| `src/styles/theme.css` | The theme ([theming.md](theming.md)) |
+| `public/` icons and `public/fonts/` | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
+| `src/lib/store-names.ts`, `src/lib/theme-key.ts` | Saved-data keys, placeholder address, project name |
+| `wrangler.jsonc` | The store's Worker |
+
+The core is the rest: components, layouts, pages, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
+
+## Change a store's names
+
+There is no setup command yet, so do this by hand. Do it before the store is published.
+
+1. **`src/lib/store-names.ts` and `src/lib/theme-key.ts`:** the four saved-data keys (the prefix `tienda-`), `SITE_PLACEHOLDER_URL` and `PROJECT_NAME`. Unit tests write the keys and the name out (`src/lib/store-names.test.ts` and others): search `src/` for `tienda-` and change them together.
+2. **Files that cannot import that module:**
+   - `package.json`: `name`, `description`, `repository`. Then run `npm install` to update the lockfile.
+   - `wrangler.jsonc`: `name`, the same as the Worker in Cloudflare.
+   - `tooling/security/gitleaks.toml`: `title`.
+   - `.github/workflows/ci.yml`, `mutation-branch.yml`, `mutation-full.yml`: the commit author.
+   - `.devtemplate.json`: name, title, description and repository.
+   - `README.md`, `docs/`, `LICENSE`.
+3. **Content** (the CMS can edit most of it):
+   - `src/content/settings/site.yaml`: `name`, titles, description, `shareImageAlt`. Texts that write `{store}` follow `name`.
+   - `src/content/settings/store.yaml`: phone, address, hours, accounts, map, free shipping, card surcharge, `orderPrefix`, notices.
+   - Search `src/content/` for the example name and for `demostración`: some prose and picture texts write them out.
+   - `src/data/settings/sku.json` and the categories' `skuCode`, then the products and their SKUs.
+4. **Look:** [theming.md](theming.md).
+5. **Take out the private-names check** (below).
+
+### The private-names check
+
+The template refuses private data of its own (see [development.md](development.md), "Private names"). It also refuses **every Ecuadorian mobile number** but the fake `0990000000`, so a store cannot commit its own phone, and its commits fail without the private list. In the store's repository:
+
+1. Delete `.github/workflows/private-names.yml`, `.githooks/commit-msg`, `scripts/check-private-names.ts` and `scripts/check-private-names.test.ts`.
+2. In `.githooks/pre-commit`, delete the line that runs the script.
+3. Delete the "Private names" section of `docs/development.md`.
+4. If the branch rules require the check `private names`, remove it from them.
+
+A store that has data to protect can keep the check instead, with its own list and without the mobile-number rule.
+
+## Another market
+
+`src/lib/locale.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The Spanish defaults of the texts a content file may leave out are in `src/lib/content-defaults.ts`. Tests of the core expect these values.
+
+## What must not change once a store is live
+
+- **The four saved-data keys.** They hold the cart, the past orders and the chosen theme in each visitor's browser; a new key opens empty. If a key must change, read the old one first and remove it after, as `LEGACY_ORDER_KEY` is handled.
+- **The SKU prefix** and written SKUs and variant ids: orders name them.
+- **Handles** (product, category and information file names): they are page addresses.
