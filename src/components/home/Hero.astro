@@ -1,0 +1,15 @@
+---
+/**
+ * Top banner of the home page. The hero section's `variant` picks the layout: lifestyle (a photo
+ * behind the copy) or producto (packshots beside the copy). Both take the section's props.
+ */
+import type { SectionProps } from '../../lib/pages/sections';
+import HeroLifestyle from './HeroLifestyle.astro';
+import HeroProducto from './HeroProducto.astro';
+
+type Props = SectionProps<'hero'>;
+
+const { copy } = Astro.props;
+---
+
+{copy.variant === 'producto' ? <HeroProducto {...Astro.props} /> : <HeroLifestyle {...Astro.props} />}

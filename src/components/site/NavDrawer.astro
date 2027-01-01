@@ -1,0 +1,133 @@
+---
+/**
+ * The navigation drawer for small screens: the logo, the theme toggle, the main links, a cart
+ * button with its count, and the WhatsApp button. It slides in from the right over a backdrop, and
+ * the menu button in the header opens it. The cart button closes it and opens the cart drawer
+ * through the header's cart button. The open and close behaviour is in src/lib/ui/drawer.ts.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/site/logo.png';
+import { hasCombos } from '../../lib/catalog/listing';
+import { commerce } from '../../lib/commerce';
+import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { getPage } from '../../lib/pages';
+import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
+import { currentNavHref, routes } from '../../lib/routes';
+import { homeAnchorsOf } from '../../lib/pages/home-anchors';
+import { isExternalLink } from '../../lib/site/address';
+import { navLinks } from '../../lib/site/links';
+import { DARK_LOGO } from '../../lib/site/logo';
+import Button from '../ui/Button.astro';
+import Icon from '../icons/Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const header = await getSettings('header');
+const navDrawer = await getSettings('nav-drawer');
+const site = await getSettings('site');
+const whatsapp = await getWhatsApp();
+const links = navLinks(header, {
+  withCombos: hasCombos(await commerce.listProducts()),
+  anchors: homeAnchorsOf(await getPage('home')),
+});
+const logoLabel = fillStore(header.aria.logo, await getStoreValues());
+const path = Astro.url.pathname;
+const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
+const currentHref = currentNavHref(
+  path,
+  links.map((link) => link.href),
+);
+---
+
+<div id="nav-backdrop" class="fixed inset-0 z-40 bg-scrim opacity-0 pointer-events-none transition-opacity duration-300 [body.nav-open_&]:pointer-events-auto [body.nav-open_&]:opacity-100" aria-hidden="true"></div>
+<aside
+  id="nav-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label={navDrawer.ariaDrawer}
+  class="fixed right-4 top-4 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-y-[calc(100%_+_4rem)] flex-col overflow-hidden rounded-menu border border-line bg-surface-raised shadow-2xl transition-[translate] duration-300 ease-soft motion-reduce:transition-none [body.nav-open_&]:translate-y-0"
+>
+  <div class="flex items-center justify-between border-b border-line px-5 py-4">
+    <a href={routes.home()} aria-label={logoLabel}>
+      {DARK_LOGO ? (
+        <>
+          <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} class="h-[42px] w-auto [.dark_&]:hidden" data-logo />
+          <Image src={DARK_LOGO} alt="" width={68} height={52} densities={[1, 2, 3]} class="hidden h-[42px] w-auto [.dark_&]:inline" data-logo-dark />
+        </>
+      ) : (
+        <Image src={logo} alt="" width={68} height={52} densities={[1, 2, 3]} class="h-[42px] w-auto" data-logo />
+      )}
+    </a>
+    <div class="flex items-center gap-1">
+      <ThemeToggle class="inline-flex -my-0.5" />
+      <button id="nav-close" type="button" aria-label={navDrawer.ariaClose} class="-my-0.5 inline-flex size-11 items-center justify-center rounded-icon-button text-ink-muted hover:text-ink">
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+  </div>
+
+  <nav aria-label={navDrawer.ariaNav} class="flex-1 overflow-y-auto px-4 py-4">
+    {links.map((link) => {
+      const current = link.href === currentHref;
+      const external = isExternalLink(link.href);
+      return (
+        <a
+          data-press="card"
+          href={link.href}
+          data-astro-prefetch={external ? undefined : 'viewport'}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener' : undefined}
+          aria-current={current ? 'page' : undefined}
+          class:list={[
+            'block rounded-md px-3 py-3 text-lead leading-6 font-semibold hover:bg-primary-soft',
+            current && 'bg-primary-soft text-primary',
+          ]}
+        >
+          {link.label}
+          {external && <span class="sr-only"> {site.newTabHint}</span>}
+        </a>
+      );
+    })}
+  </nav>
+
+  <div class="flex flex-col gap-3 border-t border-line px-5 py-4">
+    <Button variant="secondary" block id="nav-cart" icon="cart">
+      {navDrawer.cartLabel}
+      <span
+        id="nav-cart-count"
+        class="hidden min-w-5 rounded-full bg-offer px-1.5 py-0.5 text-center text-caption font-extrabold leading-none text-on-offer"
+      ></span>
+    </Button>
+    <Button variant="whatsapp" block href={whatsappHref} icon="whatsapp">{header.whatsappLabel}</Button>
+  </div>
+</aside>
+
+<script>
+  import { cartLines } from '../../lib/cart';
+  import { createDrawer } from '../../lib/ui/drawer';
+
+  const nav = createDrawer({
+    panel: document.getElementById('nav-drawer') as HTMLElement,
+    backdrop: document.getElementById('nav-backdrop'),
+    trigger: document.getElementById('nav-button'),
+    openClass: 'nav-open',
+    // Focus starts on the close button, as the cart drawer's does. Without it, focus would go to the logo link.
+    initialFocus: document.getElementById('nav-close'),
+    // Back must not show the menu open over the page: the page is stored closed in the back/forward cache.
+    closeOnLeave: true,
+  });
+  document.getElementById('nav-close')?.addEventListener('click', nav.close);
+
+  // The cart drawer is opened by the header's cart button, so this button closes the menu and presses that one.
+  document.getElementById('nav-cart')?.addEventListener('click', () => {
+    nav.close();
+    document.getElementById('cart-button')?.click();
+  });
+
+  // The same count the header badge shows: the quantities of all lines.
+  const badge = document.getElementById('nav-cart-count');
+  cartLines.subscribe((lines) => {
+    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+    badge?.classList.toggle('hidden', count === 0);
+    if (badge) badge.textContent = String(count);
+  });
+</script>

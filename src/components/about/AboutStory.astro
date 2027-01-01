@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { imageSrc, isImageMetadata } from '../../lib/pages';
+import type { SectionProps } from '../../lib/pages/sections';
+
+type Props = SectionProps<'story'> & {
+  /** True when nothing is above it: only then does it keep space above and below its own. */
+  first: boolean;
+};
+
+const { copy: story, first } = Astro.props;
+const BOX = first
+  ? 'page-container grid items-center gap-10 pb-4 pt-6 sm:pb-8 md:pt-12'
+  : 'page-container grid items-center gap-10';
+const PHOTO = 'aspect-[4/3] w-full object-cover md:aspect-[4/5]';
+---
+
+<section
+  id={story.anchor}
+  class:list={[
+    BOX,
+    story.image && 'md:grid-cols-[1.1fr_1fr]',
+    story.anchor && 'scroll-mt-24',
+  ]}
+>
+  <div data-grow="1">
+    <SectionHeading level="h1" eyebrow={story.eyebrow} title={story.headline} lead={story.paragraphs[0]} />
+    {
+      story.paragraphs.slice(1).map((paragraph) => (
+        <p class="mt-4 max-w-[560px] text-lead leading-7 text-ink-muted">{paragraph}</p>
+      ))
+    }
+    <div class="mt-8 flex flex-wrap gap-3">
+      {
+        story.buttons.map((button, i) => (
+          <Button href={button.href} variant={i === 0 ? 'primary' : 'secondary'}>
+            {button.label}
+          </Button>
+        ))
+      }
+    </div>
+  </div>
+  {
+    story.image && (
+      <div data-grow class="overflow-hidden rounded-card bg-surface-tint">
+        {
+          isImageMetadata(story.image.src) ? (
+            <Image
+              src={story.image.src}
+              alt={story.image.alt}
+              widths={[480, 640, 960]}
+              sizes="(min-width: 1024px) 510px, (min-width: 768px) 40vw, 100vw"
+              loading="eager"
+              class={PHOTO}
+            />
+          ) : (
+            <img src={imageSrc(story.image.src)} alt={story.image.alt} class={PHOTO} />
+          )
+        }
+      </div>
+    )
+  }
+</section>

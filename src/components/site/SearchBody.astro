@@ -1,0 +1,79 @@
+---
+/**
+ * What a search box shows under its field: the hint, the empty message, the popular terms and the
+ * categories, the result list with its "see all" link, and the template the script clones for each
+ * result row. Shared by the header's panel and the inline bar.
+ */
+import { routes } from '../../lib/routes';
+import { getSettings } from '../../lib/settings';
+import { cmsMark } from '../../lib/cms-mark';
+import { searchIds } from '../../lib/ui/search-box';
+import Button from '../ui/Button.astro';
+import SearchIdle from './SearchIdle.astro';
+
+interface Props {
+  idPrefix: string;
+  /** Classes for the wrapper of the sections, which the box that holds them sets. */
+  class?: string;
+}
+
+const { idPrefix, class: wrapperClass } = Astro.props;
+const search = await getSettings('search');
+const ids = searchIds(idPrefix);
+---
+
+<div class={wrapperClass}>
+  <p data-search-hint hidden class="pb-4 pt-2 text-body font-medium text-ink-muted"></p>
+  <p data-search-empty hidden class="break-words pb-4 pt-2 text-body font-medium text-ink"></p>
+
+  <div data-search-idle class="grid gap-5">
+    <SearchIdle terms="buttons" />
+  </div>
+
+
+  <div data-search-results hidden class="max-w-[640px]">
+    <div class="mb-2 flex items-center justify-between gap-3">
+      <p {...cmsMark('none')} data-search-count class="text-note font-semibold text-ink-muted"></p>
+      <Button
+        variant="outline"
+        size="card"
+        flat
+        data-search-view-top
+        data-press="chip"
+        href={routes.shop()}
+        hidden
+        class="shrink-0"
+      >{search.viewAllTopLabel ?? search.viewAllBaseLabel}</Button>
+    </div>
+    <ul id={ids.listbox} role="listbox" data-search-list aria-label={search.resultsLabel} class="grid gap-1"></ul>
+    <Button
+      variant="outline"
+      size="card"
+      flat
+      block
+      data-search-view-all
+      data-press="chip"
+      href={routes.shop()}
+      hidden
+      class="mt-3"
+    >{search.viewAllBaseLabel}</Button>
+  </div>
+</div>
+
+<template data-search-option>
+  <li role="option" aria-selected="false" class="rounded-md hover:bg-primary-soft aria-selected:bg-primary-soft">
+    <a href="/" tabindex="-1" class="flex min-h-16 items-center gap-3 rounded-md p-2 text-ink">
+      <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-plinth">
+        <img alt="" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span data-brand class="block truncate text-caption font-medium uppercase leading-4 tracking-[0.04em] text-ink-muted"></span>
+        <span data-title class="block line-clamp-2 text-body font-bold leading-5"></span>
+      </span>
+      <span class="shrink-0 text-right">
+        <span data-from class="mr-1 text-note font-medium leading-4 text-ink-muted"></span>
+        <span data-price class="font-body text-price-sm font-extrabold leading-6 tabular-nums"></span>
+      </span>
+    </a>
+  </li>
+</template>

@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import CategoryChips from '../../components/shop/CategoryChips.astro';
+import CategoryHeader from '../../components/shop/CategoryHeader.astro';
+import ProductListing from '../../components/shop/ProductListing.astro';
+import SearchBox from '../../components/site/SearchBox.astro';
+import { listedCategories } from '../../lib/catalog/listed-categories';
+import { hasCombos } from '../../lib/catalog/listing';
+import { freeShippingBadge } from '../../lib/checkout/shipping';
+import { commerce } from '../../lib/commerce';
+import { getPage } from '../../lib/pages';
+import { routes } from '../../lib/routes';
+import { getStore } from '../../lib/settings';
+
+const T = await getPage('collection');
+const [products, collections, store] = await Promise.all([
+  commerce.listProducts(),
+  commerce.listCollections(),
+  getStore(),
+]);
+const categories = listedCategories(collections, products).filter((c) => c.handle !== 'frontpage');
+const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
+---
+
+<Layout title={T.shopLabel}>
+  <section class="page-container pt-4">
+    <Breadcrumb
+      ariaLabel={T.breadcrumbLabel}
+      items={[{ label: T.homeLabel, href: routes.home() }, { label: T.shopLabel }]}
+    />
+    <CategoryHeader class="mt-4" title={T.shopLabel} badge={badge}>
+      <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
+    </CategoryHeader>
+    <div class="mt-4">
+      <CategoryChips
+        categories={categories}
+        labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
+        active={{ kind: 'all' }}
+        count={products.length}
+        withCombos={hasCombos(products)}
+      />
+    </div>
+  </section>
+
+  <section class="page-container pb-12 pt-4 sm:pb-20">
+    <ProductListing products={products} copy={T} reveal keepPlace />
+  </section>
+</Layout>

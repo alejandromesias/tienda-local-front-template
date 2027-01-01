@@ -1,0 +1,11 @@
+template: "not-found"
+meta:
+  title: "Página no encontrada"
+title: "Esta taza está vacía."
+text: "La página cambió de lugar o nunca existió. El café está a un clic."
+ctaPrimary:
+  label: "Volver al inicio"
+  href: "/"
+ctaSecondary:
+  label: "Ver los cafés"
+  href: "/tienda/"

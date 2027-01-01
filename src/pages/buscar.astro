@@ -1,0 +1,88 @@
+---
+/**
+ * The search results page, /buscar/?q=<text>. It is static: it holds every product, and the script in
+ * src/lib/ui/search-results.ts narrows the listing to the matches of the text in the address, best
+ * match first. Without scripts the page shows every product and the bar is a form that opens this page.
+ * Search engines are told not to index it, and it is not in the sitemap.
+ */
+import Layout from '../layouts/Layout.astro';
+import ProductListing from '../components/shop/ProductListing.astro';
+import SearchBox from '../components/site/SearchBox.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import SearchIdle from '../components/site/SearchIdle.astro';
+import { commerce } from '../lib/commerce';
+import { getPage } from '../lib/pages';
+import { routes } from '../lib/routes';
+import { fillStore, getStoreValues } from '../lib/settings';
+import { SEARCH_PENDING_SCRIPT, type SearchResultsCopy } from '../lib/ui/search-results';
+
+const T = await getPage('search');
+const listingCopy = await getPage('collection');
+const values = await getStoreValues();
+const products = await commerce.listProducts();
+const copy: SearchResultsCopy = {
+  allLabel: T.allLabel,
+  resultCount: T.resultCount,
+  shownLabel: T.shownLabel,
+  emptyText: T.emptyText,
+  emptyLinkLabel: T.emptyLinkLabel,
+  minCharsHint: T.minCharsHint,
+  loadErrorText: T.loadErrorText,
+  relevanceLabel: T.relevanceLabel,
+};
+---
+
+<Layout noindex title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
+  <script slot="head" is:inline set:html={SEARCH_PENDING_SCRIPT}></script>
+  <div data-search-page data-copy={JSON.stringify(copy)}>
+    <section class="page-container pt-5 md:pt-6">
+      <Breadcrumb
+        ariaLabel={T.breadcrumbLabel}
+        items={[{ label: T.homeLabel, href: routes.home() }, { label: T.pageLabel }]}
+      />
+      <div data-grow="1">
+        <SectionHeading class="mt-5" level="h1" eyebrow={T.eyebrow} title={T.title} />
+        <div class="mt-6 max-w-[640px]">
+          <SearchBox mode="inline" idPrefix="results-search" />
+        </div>
+      </div>
+    </section>
+
+    <section data-grow data-results-region class="page-container min-h-[70vh] pb-12 pt-8 sm:pb-20">
+      <ProductListing products={products} copy={listingCopy} showCount={false}>
+        <p slot="summary" data-search-summary aria-live="polite" class="min-w-0 grow break-words text-lead font-semibold leading-7 text-ink">
+          {T.allLabel}
+        </p>
+        <div slot="empty">
+          <p data-search-empty-text class="break-words text-body font-medium leading-6 text-ink">
+            <a data-search-empty-link href={routes.shop()} class="font-semibold text-primary underline underline-offset-4">{T.emptyLinkLabel}</a>
+          </p>
+          <div class="mt-6 grid gap-5">
+            <SearchIdle terms="links" />
+          </div>
+        </div>
+      </ProductListing>
+    </section>
+  </div>
+</Layout>
+
+<style is:global>
+  /* While the ranking is pending only the listing is hidden. The summary sits in the listing's row, so it
+     is made visible again: it is the live region, it stays in the accessibility tree and keeps its space,
+     but is transparent, so its text is announced and not seen. */
+  html[data-search-pending] [data-results-region] [data-listing] {
+    visibility: hidden;
+  }
+  html[data-search-pending] [data-search-summary] {
+    opacity: 0;
+    visibility: visible;
+  }
+</style>
+
+<script>
+  import { initSearchResults } from '../lib/ui/search-results';
+
+  const page = document.querySelector<HTMLElement>('[data-search-page]');
+  if (page) void initSearchResults({ page });
+</script>

@@ -1,0 +1,16 @@
+kind: "search"
+placeholder: "Buscar café o accesorio"
+popularLabel: "Populares"
+categoriesLabel: "Categorías"
+popular:
+  - "loja"
+  - "intag"
+  - "madrugada"
+  - "taza"
+emptyText: "No encontramos resultados para «{q}». Prueba con otra palabra."
+resultCount:
+  one: "{n} resultado"
+  many: "{n} resultados"
+viewAllTopLabel: "Ver todos"
+viewAllLabel: "Ver todos los resultados ({n})"
+minCharsHint: "Escribe al menos {min} letras"

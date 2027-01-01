@@ -1,0 +1,7 @@
+template: "info"
+homeLabel: "Inicio"
+askTitle: "¿Tienes otra duda?"
+askText: "Escríbenos y te respondemos."
+askLabel: "Preguntar por WhatsApp"
+askMessage: "¡Hola {store}! Tengo una pregunta."
+moreTitle: "Más ayuda"

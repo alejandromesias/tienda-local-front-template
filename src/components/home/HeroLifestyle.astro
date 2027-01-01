@@ -1,0 +1,120 @@
+---
+/**
+ * Top banner of the home page, the lifestyle variant: a full-width photo with the headline on its
+ * calm left side. From the laptop width up a product card sits on the photo; on the phone the
+ * photo is a band across the top, its face clear of any scrim, and the bottom of the band fades
+ * into the dark ground where the copy starts. The card is hidden on the phone. On the phone the copy
+ * closes up so the next section shows its first line at the foot of a 740 px screen: the lead is 15 px
+ * on 22 px and runs three lines, the copy's gaps and bottom padding are smaller, and the heading sits
+ * closer to its eyebrow. On the phone the two buttons share one row, the WhatsApp one with its short
+ * label, and the line of chips is not shown. The list leaves 64 px under each section; on the phone this
+ * hero gives back 28 px of it, so the next section starts 36 px below the hero. Only this hero changes
+ * the shared spacing, so the heading component keeps its defaults.
+ */
+import { Image } from 'astro:assets';
+import type { SectionProps } from '../../lib/pages/sections';
+import { buildImage } from '../../lib/home/catalog';
+import { cardMeta } from '../../lib/catalog/card';
+import { cmsMark } from '../../lib/cms-mark';
+import { usd } from '../../lib/money';
+import { routes } from '../../lib/routes';
+import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
+import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
+import Button from '../ui/Button.astro';
+import ProductPhoto from '../ui/ProductPhoto.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import Icon from '../icons/Icon.astro';
+
+type Props = SectionProps<'hero'>;
+
+const { copy, product } = Astro.props;
+const photo = copy.image && buildImage(copy.image.src);
+const whatsapp = await getWhatsApp();
+const values = await getStoreValues();
+// An empty number leaves the button disabled rather than linking to nothing.
+const whatsappHref = whatsappPhone(whatsapp.phone)
+  ? whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate)
+  : undefined;
+const productImage = product?.images[0];
+const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
+---
+
+<section id={copy.anchor} class="page-container scroll-mt-24 pt-4 md:pt-8 max-md:-mb-7 [--hero-band:200px]">
+  <div class="relative isolate overflow-hidden rounded-card bg-surface-inverse text-on-inverse">
+    {
+      photo && copy.image && (
+        <div class="absolute inset-x-0 top-0 -z-10 h-[var(--hero-band)] overflow-hidden md:inset-0 md:h-auto">
+          <Image
+            src={photo}
+            alt={copy.image.alt}
+            widths={[768, 1280, 1920]}
+            sizes="(min-width: 1216px) 1216px, 900px"
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+            class="absolute left-0 top-0 h-[calc(var(--hero-band)*1.8)] w-full object-cover object-[77%_top] md:size-full md:object-[72%_top]"
+          />
+        </div>
+      )
+    }
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 bg-gradient-to-r from-surface-inverse via-surface-inverse/90 to-surface-inverse/30 max-md:hidden"
+    />
+    {/* 3px past the band, so its solid end covers the band's bottom edge at fractional pixels. The stops stay at the band's own size, so the fade is unchanged. */}
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 -z-10 h-[calc(var(--hero-band)+3px)] bg-gradient-to-b from-transparent from-[calc(var(--hero-band)*0.7)] to-surface-inverse to-[length:var(--hero-band)] md:hidden"
+    />
+
+    <div data-grow="1" class="relative flex flex-col justify-end gap-2 px-6 pb-4 pt-[var(--hero-band)] md:min-h-[520px] md:justify-center md:gap-7 md:p-14">
+      {/* On phones the heading block is tighter than the shared defaults: the headline sits 8 px under the eyebrow, the lead 12 px under the headline, and the lead is 15 px on 22 px. */}
+      <SectionHeading
+        level="h1"
+        inverse
+        eyebrow={copy.eyebrow}
+        title={copy.headline}
+        lead={copy.lead}
+        class="max-w-[560px] max-md:[&_h1]:mt-2 max-md:[&_p:last-child]:mt-3 max-md:[&_p:last-child]:text-body max-md:[&_p:last-child]:leading-[22px] md:[&_p:last-child]:text-on-inverse"
+      />
+      <div class="grid grid-cols-2 gap-2 max-md:mt-3 md:flex md:flex-wrap md:gap-3">
+        {/* The phone uses the md button size so both buttons fit on one row; md and up keep lg. The phone shows the short label; the full one is the name for screen readers. */}
+        <Button variant="inverse" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-lead" href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
+        <Button variant="whatsapp" size="md" class="max-md:px-3 md:h-14 md:px-8 md:text-lead" icon="whatsapp" href={whatsappHref} disabled={!whatsappHref} ariaLabel={copy.whatsappButtonLabel}>
+          <span class="max-md:hidden">{copy.whatsappButtonLabel}</span>
+          <span class="md:hidden">{copy.whatsappButtonShortLabel || copy.whatsappButtonLabel}</span>
+        </Button>
+      </div>
+      {/* On phones the line of chips is not shown; from md it is a row of pills under the buttons. */}
+      <ul class="flex flex-wrap gap-2 max-md:hidden">
+        {
+          copy.chips.map((chip, index) => (
+            <li class="inline-flex h-9 items-center gap-2 rounded-pill border border-on-inverse/25 bg-on-inverse/10 px-3.5 text-note font-semibold text-on-inverse">
+              <Icon name={index === 0 ? 'truck' : 'check'} size={16} />
+              {fillStore(chip, values)}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {
+      product && (
+        <a
+          data-press="card"
+          data-grow
+          href={routes.product(product.handle)}
+          class="absolute bottom-14 right-14 hidden w-[360px] items-center gap-3 rounded-card bg-surface-raised p-2.5 pr-3 text-ink shadow-lift focus-visible:outline-none focus-visible:shadow-focus xl:flex"
+        >
+          <ProductPhoto image={productImage} place="thumb" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-body font-bold leading-5">{product.title}</span>
+            {productMeta && <span class="block truncate text-note leading-5 text-ink-muted">{productMeta}</span>}
+          </span>
+          <span {...cmsMark(`products/${product.handle}#variants`)} class="shrink-0 rounded-pill bg-primary px-4 py-2 text-body font-bold leading-5 text-on-primary">
+            {usd(product.price.amount)}
+          </span>
+        </a>
+      )
+    }
+  </div>
+</section>
