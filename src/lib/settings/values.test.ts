@@ -128,4 +128,13 @@ describe('literalValues', () => {
   ])('lets "%s" pass', (copy) => {
     expect(literalValues(30, 6).test(copy)).toBe(false);
   });
+
+  it('looks only for the amounts the store has', () => {
+    const copy = ['desde $30', '6% adicional', ''];
+    const found = (pattern: RegExp) =>
+      copy.filter((line) => pattern.test(line));
+    expect(found(literalValues(30, undefined))).toEqual(['desde $30']);
+    expect(found(literalValues(undefined, 6))).toEqual(['6% adicional']);
+    expect(found(literalValues(undefined, undefined))).toEqual([]);
+  });
 });

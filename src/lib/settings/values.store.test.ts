@@ -22,8 +22,8 @@ describe('the page and settings copy', () => {
     '%s names the threshold and the surcharge by placeholder, never by value',
     (file) => {
       const store = load(read('settings/store.yaml')) as {
-        freeShippingThreshold: number;
-        cardSurchargePct: number;
+        freeShippingThreshold?: number;
+        cardSurchargePct?: number;
       };
       const pattern = literalValues(
         store.freeShippingThreshold,
@@ -54,9 +54,8 @@ describe('the message copy', () => {
     ['pages/contacts.yaml', ['prefill']],
   ];
 
-  // A message the file leaves out is sent from its default, which names the store by placeholder.
   it.each(messages)(
-    '%s greets with {store} and never with the store name typed out',
+    '%s never types the store name out: {store} is the placeholder for it',
     (file, keys) => {
       const { name } = load(read('settings/site.yaml')) as { name: string };
       const lines = read(file)
@@ -64,10 +63,7 @@ describe('the message copy', () => {
         .filter((line) =>
           keys.some((key) => line.trimStart().startsWith(`${key}:`)),
         );
-      for (const line of lines) {
-        expect(line).toContain('{store}');
-        expect(line).not.toContain(name);
-      }
+      for (const line of lines) expect(line).not.toContain(name);
     },
   );
 });

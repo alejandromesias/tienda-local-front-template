@@ -62,7 +62,7 @@ Change these by hand with the word:
 
 - `anangke.json`: `pages`, `permalink` and `reload`. A store test (`src/lib/cms-addresses.store.test.ts`) names what differs.
 - The links written in `src/content/`: the build stops and lists them.
-- The section of `src/content/pages/home.yaml` whose `anchor` is the FAQ anchor, if that changes. No check names it.
+- The section of `src/content/pages/home.yaml` whose `anchor` is the FAQ anchor, if that changes. A store test (`src/lib/pages/schemas/home.store.test.ts`) names it.
 
 The tests need no change: the core's unit tests run with words of their own, and the browser suite and `scripts/lighthouse.ts` take the words from the config.
 
