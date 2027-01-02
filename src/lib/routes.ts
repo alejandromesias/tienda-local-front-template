@@ -95,9 +95,9 @@ export function routesFor(lang: SiteLanguage = ROOT_LANGUAGE) {
     /** The questions section on the home page. */
     faq: () => `${home}#${FAQ_ANCHOR}`,
     /** The JSON file of the product search. It is a file, so unlike the pages it has no trailing slash. */
-    searchIndex: () => '/search-index.json',
+    searchIndex: () => `${home}search-index.json`,
     /** The JSON file of today's prices and stock, which the cart checks its lines against. */
-    cartPrices: () => '/cart-prices.json',
+    cartPrices: () => `${home}cart-prices.json`,
   };
 }
 

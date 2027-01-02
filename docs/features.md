@@ -12,7 +12,7 @@ Each page is a view in `src/views/`. `src/integrations/store-pages.ts` puts it a
 
 - The cart lives in the visitor's browser (`src/lib/cart.ts`, key in `src/store.config.ts`). The drawer is `src/components/site/CartDrawer.astro`; its script and markup are `src/lib/ui/cart-drawer.ts` and `cart-view.ts`.
 - Its copy and switches are `src/content/settings/cart.yaml`. They reach the script through `data-*` attributes. `showSubtotal` and `showPaymentNote` are switches.
-- When the drawer opens, saved lines are checked against `/cart-prices.json`, which the build writes (`src/lib/cart-refresh.ts`). A new price replaces the saved one and a sold-out or removed variant leaves the cart, each with a note. A list that cannot be read changes nothing, so ordering is never blocked. WhatsApp checkout only.
+- When the drawer opens, saved lines are checked against `/cart-prices.json` (`/<code>/cart-prices.json` on the pages of [another language](store-and-core.md#another-language), which also renames the lines in it), which the build writes (`src/lib/cart-refresh.ts`). A new price replaces the saved one and a sold-out or removed variant leaves the cart, each with a note. A list that cannot be read changes nothing, so ordering is never blocked. WhatsApp checkout only.
 - Free shipping threshold and card surcharge are in `store.yaml`. Both are optional. Without a threshold there is no bar, badge or shipping line, and a text that still names `{threshold}` or `{surcharge}` without a value stops the build.
 - An empty cart shows a button to the shop and the first four categories. "Pedidos anteriores" stays under it.
 
@@ -46,7 +46,7 @@ The browser keeps at most 4 orders, each for 24 hours. "Pedidos anteriores" list
 
 - `src/lib/catalog/search.ts` ranks matches: title first, then brand, category names and tags. Descriptions are not searched.
 - A query needs 2 characters. The header panel shows up to 6 results. The results page is `/buscar/`, not indexed and not in the sitemap.
-- The index is `/search-index.json`, built with the site. The CMS preview does not refresh it until the next build.
+- The index is `/search-index.json` (`/<code>/search-index.json` for another language), built with the site. The CMS preview does not refresh it until the next build.
 
 ## Search engines and sharing
 

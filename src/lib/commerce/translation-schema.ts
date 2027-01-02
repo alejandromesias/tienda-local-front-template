@@ -70,6 +70,13 @@ export function translationSchemas(language: Language = DEFAULT_LANGUAGE) {
       ],
       en: 'Text of the offer in this language. Left empty, it is not shown.',
     }),
+    imageAlts: list({
+      es: [
+        'Descripción de las fotos',
+        'En el orden de las fotos del producto principal. Una foto sin texto usa el nombre en este idioma.',
+      ],
+      en: 'In the order of the photos of the main product. A photo with no text uses the name in this language.',
+    }),
   });
 
   const category = z.strictObject({

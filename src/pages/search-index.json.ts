@@ -1,11 +1,13 @@
-// The product search index: one entry per product with a small thumbnail, from the same catalog as the pages.
+// The product search index: one entry per product with a small thumbnail, from the same catalog as the pages, in
+// the language of the file's own address.
 import type { APIRoute } from 'astro';
 import { getImage } from 'astro:assets';
 import {
   buildSearchIndex,
   SEARCH_THUMBNAIL_WIDTH,
 } from '../lib/catalog/search';
-import { commerce, type Product } from '../lib/commerce';
+import { commerceFor, type Product } from '../lib/commerce';
+import { langOf } from '../lib/routes';
 
 /** The thumbnail address of a product: a local photo resized at build time, a remote one as it is, null without a photo. */
 async function thumbnailUrl(product: Product): Promise<string | null> {
@@ -20,7 +22,9 @@ async function thumbnailUrl(product: Product): Promise<string | null> {
   return thumbnail.src;
 }
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ url }) => {
+  const lang = langOf(url.pathname);
+  const commerce = commerceFor(lang);
   const [products, collections] = await Promise.all([
     commerce.listProducts(),
     commerce.listCollections(),
@@ -37,6 +41,7 @@ export const GET: APIRoute = async () => {
     products,
     collections,
     (product) => thumbnails.get(product.handle) ?? null,
+    lang,
   );
   return new Response(JSON.stringify({ entries }), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },

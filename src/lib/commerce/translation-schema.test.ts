@@ -11,6 +11,7 @@ describe('the schema of a translated product', () => {
       benefits: ['Sturdy'],
       includes: ['A saucer'],
       promo: 'New',
+      imageAlts: ['A red cup'],
     };
 
     expect(product.parse(texts)).toEqual(texts);

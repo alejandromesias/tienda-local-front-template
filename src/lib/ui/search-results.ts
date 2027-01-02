@@ -23,7 +23,7 @@ import {
   searchEntries,
   searchFromQuery,
 } from '../catalog/search';
-import { routes, SEARCH_PARAM } from '../routes';
+import { langOf, routesFor, SEARCH_PARAM } from '../routes';
 import { fill, isRecord, isText } from '../text';
 import {
   LISTING_COUNT_EVENT,
@@ -352,7 +352,9 @@ export async function initSearchResults(
     (options.now ?? Date.now)(),
     options.timeoutMs ?? SEARCH_PENDING_TIMEOUT_MS,
   );
-  const load = options.load ?? sharedIndexLoader(routes.searchIndex());
+  const load =
+    options.load ??
+    sharedIndexLoader(routesFor(langOf(location.pathname)).searchIndex());
   if (remaining === 0) {
     showLoadError();
     release();
