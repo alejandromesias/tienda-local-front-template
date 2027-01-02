@@ -9,5 +9,11 @@
     "LEGACY_ORDER_KEY": "madrugal-last-order",
     "THEME_KEY": "madrugal-theme"
   },
-  "exampleTexts": ["Madrugal"]
+  "exampleTexts": [
+    "Madrugal",
+    "Calle de muestra 123",
+    "@tiktok",
+    "@instagram",
+    "example.com"
+  ]
 }

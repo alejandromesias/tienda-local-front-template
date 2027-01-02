@@ -66,6 +66,6 @@
     ],
     "example": ["examples/"]
   },
-  "storeWrites": ["README.md", "package-lock.json", "package.json"],
+  "storeWrites": ["LICENSE", "README.md", "package-lock.json", "package.json"],
   "nameAllowed": {}
 }

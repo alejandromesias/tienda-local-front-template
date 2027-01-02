@@ -64,7 +64,7 @@ describe('contentLeftovers', () => {
   it('passes texts that only look alike, and files that are not text', () => {
     write(
       'src/content/a.md',
-      'desde ejemplos\nhttps://example.com\ncasa.examples\n59322000000\n',
+      'desde ejemplos\nhojas de ejemplos\nhttps://example.com\ncasa.examples\n59322000000\n',
     );
     write('src/content/b.png', 'de ejemplo');
     expect(leftovers()).toEqual([]);
@@ -100,13 +100,15 @@ describe('exampleDataIntegration', () => {
     '- src/content/settings/site.yaml:1: the example text "Casa Muestra"';
 
   const HELD = 'This store still holds example data:';
+  const HOW =
+    "\nReplace each one. An example text that is the store's own words comes out of exampleTexts in template.json.";
 
   it('stops a production build of a store and names each leftover', () => {
     writeRecord('store');
     leftOver();
     expect(build({ branch: 'main', site: 'https://casa.example' }).run).toThrow(
       new Error(
-        `${HELD}\n- https://casa.example: a placeholder .example address (SITE_URL, or SITE_PLACEHOLDER_URL in src/store.config.ts)\n${LINE}`,
+        `${HELD}\n- https://casa.example: a placeholder .example address (SITE_URL, or SITE_PLACEHOLDER_URL in src/store.config.ts)\n${LINE}${HOW}`,
       ),
     );
   });
@@ -122,7 +124,7 @@ describe('exampleDataIntegration', () => {
     leftOver();
     const { run, warn } = build({ branch });
     run();
-    expect(warn.mock.calls).toEqual([[`${HELD}\n${LINE}`]]);
+    expect(warn.mock.calls).toEqual([[`${HELD}\n${LINE}${HOW}`]]);
   });
 
   it.each([

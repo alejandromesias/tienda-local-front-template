@@ -39,6 +39,7 @@ import {
   yamlText,
 } from './lib/setup-edits.ts';
 import { coreFilesNaming } from './check-layers.ts';
+import { githubName, originName, sameRepository } from './lib/repository.ts';
 
 /** The checks of the answers (src/lib/setup-answers.ts), which the schemas hold. */
 export interface Rules {
@@ -78,7 +79,7 @@ const QUESTIONS: Readonly<Record<AnswerKey, string>> = {
   worker: "Name of the Cloudflare Worker (it must match the dashboard's)",
   repository: 'GitHub repository (owner/name)',
   skuPrefix: 'SKU prefix (1 to 6 capitals or digits)',
-  orderPrefix: 'Order code prefix (1 to 6 capitals or digits, or empty)',
+  orderPrefix: 'Order code prefix (1 to 6 capitals or digits, or - for none)',
   phone: "The store's phone (digits only, country code first)",
   city: 'City line (for example: Cuenca, Ecuador)',
   demo: 'Is it a demo store, which may keep example data (y/n)',
@@ -155,21 +156,17 @@ See [LICENSE](LICENSE).
 `;
 }
 
-/** The repository as owner/name, from a GitHub address; empty for another one. */
-const githubName = (url: string): string =>
-  /github\.com[:/]+([^/]+\/[^/]+?)(?:\.git)?\/?$/i.exec(url.trim())?.[1] ?? '';
-
-/** The commit of the checkout, when it is a clone of the template itself; empty otherwise. */
+/** The commit of the checkout, when the template itself has it (a branch or tag of it holds it); empty otherwise. */
 function templateCommit(root: string, repository: string): string {
-  try {
-    const origin = githubName(git(root, 'remote', 'get-url', 'origin'));
-    return origin.toLowerCase() === repository.toLowerCase()
-      ? git(root, 'rev-parse', 'HEAD').trim()
-      : '';
-  } catch {
-    // No origin: a copy with a history of its own.
-    return '';
-  }
+  if (!sameRepository(originName(root), repository)) return '';
+  const holders = git(
+    root,
+    'for-each-ref',
+    '--contains=HEAD',
+    'refs/remotes/origin',
+    'refs/tags',
+  );
+  return holders === '' ? '' : git(root, 'rev-parse', 'HEAD').trim();
 }
 
 const packageRepository = (root: string): string => {
@@ -213,7 +210,7 @@ export function planSetup(
     );
   }
 
-  if (answers.repository.toLowerCase() === record.repository.toLowerCase()) {
+  if (sameRepository(answers.repository, record.repository)) {
     throw new Refusal(
       `${record.repository} is the template's repository: give the store's own.`,
     );
@@ -441,6 +438,7 @@ function leftByHand(setup: Setup, answers: SetupAnswers): string {
       : []),
     '- Logo and icons: src/assets/site/logo.png and the icons in public/.',
     '- Theme: src/theme/ (docs/theming.md).',
+    `- Git: point \`origin\` at ${answers.repository} before the first push.`,
     '- Address, opening hours, accounts and map: src/content/settings/store.yaml.',
     '- CMS: connect AnangkeCMS to the repository (docs/publishing.md).',
     `- Cloudflare: a Worker named ${answers.worker}, connected to ${answers.repository}, with the build variables SITE_URL and TEST_WHATSAPP_PHONE (docs/publishing.md).`,
@@ -492,6 +490,8 @@ async function askAnswers(
     for (;;) {
       const typed = (await setup.ask(question)).trim();
       let value: unknown = typed === '' ? (kept ?? '') : typed;
+      // An empty line keeps the value, so no prefix needs a sign of its own.
+      if (key === 'orderPrefix' && typed === '-') value = '';
       if (key === 'demo' && typeof value === 'string') {
         value = { y: true, n: false }[value.toLowerCase()] ?? value;
       }

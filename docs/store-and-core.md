@@ -69,12 +69,14 @@ npm run setup -- --answers ../answers.json --yes
 
 A name that already stands in files of the core is warned about before the question: the [layer check](#the-layer-check) refuses those files until each is listed under `nameAllowed`. The repository is the store's own, not the template's.
 
+The first time, an empty line leaves the order prefix out; later it keeps the value, and `-` takes it out.
+
 It refuses a working tree with changes, so `git diff` shows its work and `git restore .` undoes it. It changes these files and no other:
 
 | Files | What it writes |
 | --- | --- |
 | `src/store.config.ts` | Project name, public address (`SITE_PLACEHOLDER_URL`) and, the first time, the four saved-data keys |
-| `template.json` | Store or demo, the keys, and the template's commit when the checkout's `origin` is still the template's repository |
+| `template.json` | Store or demo, the keys, and the template's commit when the checkout is a clone of the template and the commit is one of the template's |
 | `package.json`, `package-lock.json` | Name; also the description and repository |
 | `wrangler.jsonc` | The Worker's name |
 | `README.md` | The store's own, written the first time; later only its name and city lines |
@@ -92,6 +94,7 @@ The setup ends with this list:
 - **Look:** the theme and the icons in `public/` ([theming.md](theming.md)).
 - **Store data:** address, opening hours, social accounts and map, in `src/content/settings/store.yaml`.
 - **Services:** the CMS, and Cloudflare with its build variables `SITE_URL` and `TEST_WHATSAPP_PHONE` ([publishing.md](publishing.md)).
+- **Git:** `origin` must point at the store's own repository before the first push. While it is the template's, which is public, the private-names check is as strict as there.
 - **GitHub:** the required checks of the branch ([ci-pipeline.md](development/ci-pipeline.md)).
 - **`LICENSE`.**
 
@@ -103,7 +106,7 @@ A **production build** of a store that was set up, which is Cloudflare building 
 
 - the fake phone number, in `src/content/`;
 - a `.example` address, as the public address or in `src/content/`;
-- a text of `exampleTexts` in `template.json` (the example store's name, "de ejemplo"), in `src/content/`.
+- a text of `exampleTexts` in `template.json` (the example store's name, "de ejemplo", its address and accounts), in `src/content/`. Whole words only. A text that is the store's own words can be taken out of that list.
 
 Every other build warns with the same list and goes on: one made by hand, one in GitHub's CI, a preview of another branch, and the CMS's own, which is not told the branch. So an editor can replace the example data in the CMS. A demo store only warns about this list, on `main` too, but a build of `main` still refuses the example phone number ([publishing.md](publishing.md#publish-on-cloudflare)). Pictures are not checked.
 
@@ -111,7 +114,7 @@ Every other build warns with the same list and goes on: one made by hand, one in
 
 Nothing of the core is taken out. These read `template.json` and, in a store that was set up, say so in one line:
 
-- **Private names** ([development.md](development.md), "Private names"): with no list of its own it passes. With a list it checks the list. The rule that refuses real mobile numbers is off, since a store writes its own phone.
+- **Private names** ([development.md](development.md), "Private names"): with no list of its own it passes. With a list it checks the list. The rule that refuses real mobile numbers is off, since a store writes its own phone. None of this holds while the repository (`origin`, or the one GitHub runs the check in) is still the template's.
 - **`check:example`** and the workflow `second store`: with no `examples/` there is nothing to check.
 - **The layer check:** the `example` layer may be empty.
 

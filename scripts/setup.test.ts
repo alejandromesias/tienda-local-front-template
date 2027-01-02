@@ -106,7 +106,7 @@ export const DEFAULT_CATALOG: string = 'content';
   'src/content/pages/home.yaml': 'eyebrow: "Tienda de ejemplo"\n',
   'src/data/settings/sku.json': '{\n  "prefix": "EJE",\n  "minDigits": 3\n}\n',
   'src/content/products/bag.md':
-    '---\n# EJE-BOL-001 in a comment\nsku: "EJE-BOL-001"\nvariants:\n  - id: "eje-bol-001"\n    sku: EJE-BOL-001-AZU\n---\n\nsku: EJEX-1\n',
+    '---\n# EJE-BOL-001 in a comment\nsku: "EJE-BOL-001"\nvariants:\n  - id: "eje-bol-001"\n    sku: EJE-BOL-001-AZU\n  - { id: "eje-2", sku: "EJE-BOL-002" }\n---\n\nsku: EJEX-1\n',
   'examples/other/README.md': 'how',
   'examples/other/src/content/settings/site.yaml': 'name: Other',
 };
@@ -213,7 +213,7 @@ export const DEFAULT_CATALOG: string = 'content';
       '{\n  "prefix": "CP",\n  "minDigits": 3\n}\n',
     );
     expect(read('src/content/products/bag.md')).toBe(
-      '---\n# EJE-BOL-001 in a comment\nsku: "CP-BOL-001"\nvariants:\n  - id: "eje-bol-001"\n    sku: CP-BOL-001-AZU\n---\n\nsku: EJEX-1\n',
+      '---\n# EJE-BOL-001 in a comment\nsku: "CP-BOL-001"\nvariants:\n  - id: "eje-bol-001"\n    sku: CP-BOL-001-AZU\n  - { id: "eje-2", sku: "CP-BOL-002" }\n---\n\nsku: EJEX-1\n',
     );
     expect(JSON.parse(read('package.json'))).toEqual({
       name: 'casa-prueba',
@@ -270,8 +270,23 @@ export const DEFAULT_CATALOG: string = 'content';
   ])('records the commit of a clone of the template: %s', async (origin) => {
     git('remote', 'add', 'origin', origin);
     const head = git('rev-parse', 'HEAD').trim();
+    git('update-ref', 'refs/remotes/origin/main', head);
     await setUp();
     expect(JSON.parse(read('template.json')).commit).toBe(head);
+  });
+
+  it('records the commit of a clone at a tag, and not one made after it', async () => {
+    git('remote', 'add', 'origin', 'https://github.com/someone/the-template');
+    const head = git('rev-parse', 'HEAD').trim();
+    git('tag', 'v1.2.0');
+    await setUp();
+    expect(JSON.parse(read('template.json')).commit).toBe(head);
+
+    git('restore', '.');
+    write('notes.md', 'mine');
+    commit();
+    await setUp();
+    expect(JSON.parse(read('template.json')).commit).toBe('');
   });
 
   it('records no commit of a copy whose origin is another repository', async () => {
@@ -349,6 +364,20 @@ describe('a refused setup changes nothing', () => {
     write('template.json', '{');
     commit();
     expect(await setUp()).toBe(1);
+    unchanged();
+  });
+
+  it.each([
+    'name: >-\n  Casa\n  Muestra\n',
+    'name: Casa\n  Muestra\n',
+    '"name": "Casa Muestra"\n',
+  ])('names a value it cannot write in place: %j', async (text) => {
+    write('src/content/settings/site.yaml', text);
+    commit();
+    expect(await setUp()).toBe(2);
+    expect(printed.at(-1)).toBe(
+      'setup: src/content/settings/site.yaml: "name" was not found. Change it by hand.',
+    );
     unchanged();
   });
 
@@ -443,6 +472,14 @@ describe('a later setup', () => {
     expect(printed).toContain("The store's name [Casa Prueba]: ");
     expect(read('src/content/settings/store.yaml')).toContain(
       `phone: "${phone}"`,
+    );
+  });
+
+  it('takes the order prefix out with a hyphen', async () => {
+    const lines = ['', '', '', '', '', '', '-', '', '', '', 'y'];
+    expect(await runSetup([], setupWith(lines))).toBe(0);
+    expect(read('src/content/settings/store.yaml')).toContain(
+      'orderPrefix: ""',
     );
   });
 

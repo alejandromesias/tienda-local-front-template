@@ -358,11 +358,15 @@ describe('linesToScan, on a real repository', () => {
 
   describe('in a checkout with a template record', () => {
     const script = path.resolve(import.meta.dirname, 'check-private-names.ts');
-    const run = (list: string | undefined) =>
+    const run = (list: string | undefined, repository?: string) =>
       spawnSync(process.execPath, [script], {
         cwd: repo,
         encoding: 'utf8',
-        env: { ...process.env, PRIVATE_NAMES: list },
+        env: {
+          ...process.env,
+          PRIVATE_NAMES: list,
+          GITHUB_REPOSITORY: repository,
+        },
       });
     // Put together so that no real-looking number is written here.
     const mobile = ['09', '8765', '4321'].join('');
@@ -417,6 +421,31 @@ describe('linesToScan, on a real repository', () => {
       },
       60_000,
     );
+
+    it.each([
+      ['origin', 'https://github.com/Someone/Template.git', undefined],
+      ['GITHUB_REPOSITORY', undefined, 'someone/template'],
+    ])(
+      'stays strict in a store whose %s is still the template',
+      (_, origin, repository) => {
+        write('template.json', record('store'));
+        write('b.txt', `${mobile}\n`);
+        if (origin) git('remote', 'add', 'origin', origin);
+        expect(run(undefined, repository).status).toBe(2);
+        const result = run('acme', repository);
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('b.txt:1: a real mobile number\n');
+        expect(result.stderr).toContain("still the template's");
+      },
+      60_000,
+    );
+
+    it('is quiet in a store with a repository of its own', () => {
+      write('template.json', record('store'));
+      write('b.txt', `${mobile}\n`);
+      git('remote', 'add', 'origin', 'git@github.com:someone/casa.git');
+      expect(run(undefined, 'someone/casa').status).toBe(0);
+    }, 60_000);
   });
 
   it('refuses arguments it does not know', () => {

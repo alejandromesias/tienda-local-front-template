@@ -9,5 +9,12 @@
     "LEGACY_ORDER_KEY": "tienda-last-order",
     "THEME_KEY": "tienda-theme"
   },
-  "exampleTexts": ["Tienda Ejemplo", "de ejemplo"]
+  "exampleTexts": [
+    "Tienda Ejemplo",
+    "de ejemplo",
+    "Calle de muestra 123",
+    "@tiktok",
+    "@instagram",
+    "example.com"
+  ]
 }

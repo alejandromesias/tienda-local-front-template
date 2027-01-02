@@ -36,8 +36,14 @@ export function setYamlText(
   const next = line.test(text)
     ? text.replace(line, (_, comment = '') => `${written}${comment}`)
     : `${text.replace(/\n?$/, '\n')}${written}\n`;
-  // A value written over several lines would leave its other lines behind.
-  if (yamlValue(next, key) !== value) throw byHand(key, file);
+  // A value over several lines would leave its other lines behind, and a key in quotes would be there twice.
+  let held: unknown;
+  try {
+    held = yamlValue(next, key);
+  } catch {
+    throw byHand(key, file);
+  }
+  if (held !== value) throw byHand(key, file);
   return next;
 }
 
@@ -97,10 +103,13 @@ export function setConstantText(
   });
 }
 
-/** A product file with every SKU that starts with the prefix `from` starting with `to`. */
+/** A product file with every SKU that starts with the prefix `from` starting with `to`, in `{ sku: … }` too. */
 export function setSkuPrefix(text: string, from: string, to: string): string {
   return text.replace(
-    new RegExp(`^([ \\t]*(?:- )?sku:[ \\t]*["']?)${escapeRegExp(from)}-`, 'gm'),
+    new RegExp(
+      `((?:^[ \\t]*(?:- )?|[{,][ \\t]*)sku:[ \\t]*["']?)${escapeRegExp(from)}-`,
+      'gm',
+    ),
     (_, start: string) => `${start}${to}-`,
   );
 }

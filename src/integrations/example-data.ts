@@ -1,6 +1,6 @@
 /**
- * Stops the production build of a store that would publish the example's data: the fake phone, a placeholder .example address or
- * a text of the example store. template.json says which texts those are, and whether this is a store that was set up
+ * Stops the production build of a store that would publish the example's data: the fake phone, a placeholder .example
+ * address or a text of the example store. template.json says which texts those are, and whether this is a store that was set up
  * (docs/store-and-core.md). Every other build warns, as a demo store's does: one by hand, one in CI, a preview and the
  * CMS's own, so that the example data can still be replaced there. The template itself builds with no word.
  */
@@ -29,13 +29,16 @@ const FAKE_NUMBERS = [
   `${PHONE_TRUNK}${FAKE_WHATSAPP_PHONE.slice(PHONE_CODE.length)}`,
 ];
 
-/** A text in any case, with any space or Markdown emphasis between its words. */
+/** A text as whole words, in any case, with any space or Markdown emphasis between them. */
 function wording(text: string): RegExp {
   const words = text
     .trim()
     .split(/\s+/)
     .map((word) => word.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&'));
-  return new RegExp(`(?<![\\p{L}\\p{N}])${words.join('[\\s*_]+')}`, 'giu');
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}])${words.join('[\\s*_]+')}(?![\\p{L}\\p{N}])`,
+    'giu',
+  );
 }
 
 const lineOf = (text: string, index: number): number =>
@@ -137,7 +140,7 @@ export function exampleDataIntegration(
           ...contentLeftovers(root, record),
         ];
         if (leftovers.length === 0) return;
-        const message = `This store still holds example data:\n${leftovers.map((leftover) => `- ${leftover}`).join('\n')}`;
+        const message = `This store still holds example data:\n${leftovers.map((leftover) => `- ${leftover}`).join('\n')}\nReplace each one. An example text that is the store's own words comes out of exampleTexts in ${RECORD_FILE}.`;
         // A demo store shows the example on purpose.
         if (record.setup === 'demo') logger.warn(message);
         else refuse(message);

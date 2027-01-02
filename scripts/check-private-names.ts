@@ -8,7 +8,8 @@
 // the fake number is refused.
 //
 // A store that was set up (template.json) has no data of the template to keep out and writes its own phone: the
-// mobile-number rule is off there, and with no list of its own the check says so and passes.
+// mobile-number rule is off there, and with no list of its own the check says so and passes. Not while the checkout
+// still belongs to the template's repository: what it pushes would be public there.
 //
 // Usage: node scripts/check-private-names.ts [--staged | --message <file> | --range <from>..<to>]
 //   (none)     every tracked file, its path included
@@ -22,6 +23,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readTemplateRecord, wasSetUp } from '../src/lib/template-record.ts';
+import { originName, sameRepository } from './lib/repository.ts';
 
 /** One pattern to look for, and how a finding names it. */
 export interface Rule {
@@ -270,7 +272,18 @@ function main(argv: readonly string[]): number {
   const list = readList();
   // The root of the checkout: from a subfolder git would list that folder alone.
   const root = git('.', 'rev-parse', '--show-toplevel').toString().trim();
-  const store = wasSetUp(readTemplateRecord(root));
+  const record = readTemplateRecord(root);
+  const template =
+    record !== undefined &&
+    [process.env.GITHUB_REPOSITORY ?? '', originName(root)].some((name) =>
+      sameRepository(name, record.repository),
+    );
+  const store = wasSetUp(record) && !template;
+  if (wasSetUp(record) && template) {
+    console.error(
+      "private names: this store was set up, but its repository is still the template's, which is public, so the check is as strict as there. Point `origin` at the store's own repository (docs/store-and-core.md).",
+    );
+  }
   if (list === undefined) {
     if (store) {
       console.log(
