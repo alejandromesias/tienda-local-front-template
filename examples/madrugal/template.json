@@ -1,0 +1,13 @@
+{
+  "repository": "alejandromesias/tienda-local-front-template",
+  "version": "0.1.0",
+  "commit": "",
+  "setup": "none",
+  "savedDataKeys": {
+    "CART_KEY": "madrugal-cart",
+    "ORDERS_KEY": "madrugal-orders",
+    "LEGACY_ORDER_KEY": "madrugal-last-order",
+    "THEME_KEY": "madrugal-theme"
+  },
+  "exampleTexts": ["Madrugal"]
+}
