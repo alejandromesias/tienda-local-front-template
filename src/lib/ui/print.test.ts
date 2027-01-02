@@ -6,10 +6,16 @@ import { describe, expect, it } from 'vitest';
  * The print rules of the stylesheet. The files are read as text: Tailwind compiles it at build time, so a unit
  * test cannot load the compiled rules.
  */
-const CSS = ['theme', 'base', 'buy-bar', 'motion']
+const CSS = [
+  'theme/theme',
+  'styles/base',
+  'styles/buy-bar',
+  'styles/motion',
+  'theme/custom',
+]
   .map((name) =>
     readFileSync(
-      fileURLToPath(new URL(`../../styles/${name}.css`, import.meta.url)),
+      fileURLToPath(new URL(`../../${name}.css`, import.meta.url)),
       'utf8',
     ),
   )

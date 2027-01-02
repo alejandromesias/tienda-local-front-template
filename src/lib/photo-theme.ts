@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 // From the project root, where the build and the tests run: a bundled module has no useful path of its own.
 // A plain read, because a CSS import comes back empty in the unit tests.
-const THEME_FILE = 'src/styles/theme.css';
+const THEME_FILE = 'src/theme/theme.css';
 
 /** `cutout`: a packshot on a plinth. `fill`: the photo covers its frame edge to edge. */
 export type PhotoStyle = 'cutout' | 'fill';

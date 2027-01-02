@@ -119,6 +119,59 @@ module.exports = {
       },
       to: { path: '^src/data/settings/' },
     },
+
+    // The theme layer (src/theme/, docs/theming.md). dependency-cruiser reads no .astro or .css file, so
+    // src/lib/theme-boundaries.test.ts applies every rule named theme-* to the imports of those files.
+    {
+      name: 'theme-through-section-list',
+      comment:
+        'Core code reaches the theme only through its entry files, so a store can swap the folder whole: SectionList is the one for the code. The modules that read theme.css as text while the site is built (src/lib/photo-theme.ts, src/lib/theme-fonts.ts, src/lib/seo/brand.ts) are the named exception: they read the file and import nothing.',
+      severity: 'error',
+      from: {
+        path: SRC,
+        pathNot: [
+          '^src/theme/',
+          '^src/components/sections/SectionList\\.astro$',
+          TESTS,
+        ],
+      },
+      to: { path: '^src/theme/', pathNot: '\\.css$' },
+    },
+    {
+      name: 'theme-section-list-takes-the-list',
+      comment:
+        'SectionList takes sections.ts and no other theme file: what a theme replaces is what its list says.',
+      severity: 'error',
+      from: { path: '^src/components/sections/SectionList\\.astro$' },
+      to: { path: '^src/theme/', pathNot: '^src/theme/sections\\.ts$' },
+    },
+    {
+      name: 'theme-css-through-global-css',
+      comment:
+        "The theme's CSS is loaded by global.css only, which keeps the cascade order in one place.",
+      severity: 'error',
+      from: {
+        path: SRC,
+        pathNot: ['^src/theme/', '^src/styles/global\\.css$', TESTS],
+      },
+      to: { path: '^src/theme/.*\\.css$' },
+    },
+    {
+      name: 'theme-takes-ui-and-pure-helpers',
+      comment:
+        "A theme component draws from its props, so it works with any store's content and survives core updates: it may import types, the ui parts, the icons and the helpers that read no content or setting, but no content file, reader or other core component.",
+      severity: 'error',
+      from: { path: '^src/theme/' },
+      to: {
+        path: '^(src/|astro:content$)',
+        pathNot: [
+          '^src/theme/',
+          '^src/components/(ui|icons)/',
+          '^src/lib/((cms-mark|locale|money|routes|text)\\.ts$|(catalog|contact|home|ui)/)',
+        ],
+        dependencyTypesNot: ['type-only'],
+      },
+    },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

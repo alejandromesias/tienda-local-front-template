@@ -1,13 +1,22 @@
 # Theming
 
-The look of the store is tokens in `src/styles/theme.css`: colors, font names, sizes, corners and shadows. A store edits that file, not the components. Page code (`src/components`, `src/layouts`, `src/pages`, `src/views`) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`.
+The look of a store is one folder, `src/theme/`, which can be swapped whole:
+
+| File | What it holds |
+| --- | --- |
+| `theme.css` | The fonts' `@font-face` rules and the tokens: colors, font names, sizes, corners and shadows |
+| `custom.css` | The store's own CSS, loaded last. It starts empty |
+| `sections.ts` | The page sections this theme draws itself ([Replace a section](#replace-a-section)). It starts empty |
+| Components | The replacements that `sections.ts` names |
+
+The font files stay in `public/fonts/` and the icons in `public/`. A store edits this folder, not the core's components. Page code (`src/components`, `src/layouts`, `src/pages`, `src/views`, and the theme's components) uses the tokens through Tailwind utilities such as `bg-primary` or `text-ink`.
 
 Two tests keep it that way:
 
-- `src/lib/ui/color-literals.test.ts` fails on a color literal in page code.
+- `src/lib/ui/color-literals.test.ts` fails on a color literal in page code or in `src/theme/`, `theme.css` aside. `custom.css` is checked too: a color written there would have no dark value.
 - `src/lib/ui/text-size-literals.test.ts` fails on a literal text size anywhere in `src/`.
 
-`src/styles/global.css` imports the four style files in cascade order: `theme.css` (fonts and tokens), `base.css` (element rules, focus, the container, print), `buy-bar.css` (the compact buy bar) and `motion.css` (motion).
+`src/styles/global.css` imports the style files in cascade order: `theme.css`, then the core's `base.css` (element rules, focus, the container, print), `buy-bar.css` (the compact buy bar) and `motion.css` (motion), then `custom.css`. A rule of `custom.css` sits in no cascade layer, so it also wins over a Tailwind utility. A component's own `<style>` still wins over a plain class there, because Astro makes its selector more specific.
 
 ## Where each value lives
 
@@ -86,9 +95,98 @@ A repeated control is written once; restyle it in its file, all under `src/compo
 
 The build reads both (`src/lib/photo-theme.ts`) and stops on a missing or misspelled value. A product with no photo shows a neutral drawing. The large pictures of the home hero do not follow these tokens.
 
+## Replace a section
+
+The home, about and contact pages are lists of sections. A theme may draw a type of section with its own component; header, cart, product page and checkout stay the core's.
+
+1. Write the component in `src/theme/`.
+2. Name it in `src/theme/sections.ts` under its section type.
+
+```ts
+import type { SectionReplacements } from '../lib/pages/sections';
+import Hero from './Hero.astro';
+
+export const SECTIONS: SectionReplacements = { hero: Hero };
+```
+
+Delete the line and the core's section is back.
+
+### An example: the hero
+
+`src/theme/Hero.astro`:
+
+```astro
+---
+// The home page's top banner, drawn by the theme: the copy, then the photo under it.
+import { Image } from 'astro:assets';
+import { cmsMark } from '../lib/cms-mark';
+import { buildImage } from '../lib/home/catalog';
+import { usd } from '../lib/money';
+import type { SectionComponentProps } from '../lib/pages/sections';
+import { routes } from '../lib/routes';
+import Button from '../components/ui/Button.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+
+type Props = SectionComponentProps<'hero'>;
+
+const { copy, product, first } = Astro.props;
+const photo = copy.image && buildImage(copy.image.src);
+---
+
+<section id={copy.anchor} class:list={['page-container scroll-mt-24', first && 'pt-6 md:pt-8']}>
+  <div data-grow="1" class="flex flex-col items-start gap-6">
+    <SectionHeading level="h1" eyebrow={copy.eyebrow} title={copy.headline} lead={copy.lead} />
+    <Button href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
+    {
+      product && (
+        <a href={routes.product(product.handle)} class="text-body font-bold text-ink">
+          {product.title} · <span {...cmsMark(`products/${product.handle}#variants`)}>{usd(product.price.amount)}</span>
+        </a>
+      )
+    }
+  </div>
+  {
+    photo && copy.image && (
+      <div data-grow class="mt-8 overflow-hidden rounded-card">
+        <Image src={photo} alt={copy.image.alt} widths={[768, 1280, 1920]} sizes="(min-width: 1216px) 1216px, 100vw" loading="eager" fetchpriority="high" class="aspect-[16/9] w-full object-cover" />
+      </div>
+    )
+  }
+</section>
+```
+
+It draws one layout for both `variant`s and no packshots.
+
+### What a replacement keeps
+
+It gets the core component's props: `type`, `copy`, the section's catalog data (`CatalogData` in `src/lib/pages/sections.ts`) and `first`. It also has to keep what the rest of the site relies on:
+
+- **The anchor.** `id={copy.anchor}`, which menu, footer and help links point at; with `scroll-mt-24` the header does not cover it. The map has no anchor of its own: its id is always `CONTACT_MAP_ANCHOR` from `src/lib/routes.ts` (`mapa`). A replaced `faq` also keeps each question's id (`<details id={item.anchor}>`) and calls `initFaqLinks()` from `src/lib/ui/faq-links.ts`.
+- **`data-cms` marks** where the core's section has them (`cmsMark()`), so the CMS preview still opens the right field on a click.
+- **`data-grow`** on the blocks that should arrive with the page's motion, `data-grow="1"` on the first one ([motion.md](motion.md)).
+- **`first`** is true for the first section on the page. Core sections add the space above only then.
+
+`test/e2e/section-anchors.spec.ts` fails when a page lacks an anchor of one of its sections, whoever draws it. Nothing checks the marks, the motion or `first`.
+
+A replacement may have its own `<script>`. The core component's script is not sent for a section that is replaced, so start again what you need from `src/lib/ui/`.
+
+### What a replacement may import
+
+Types, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers, `store.config.ts` or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, and `src/lib/theme-boundaries.test.ts` for `.astro` and `.css` files). That test reads the imports of the frontmatter, the scripts and the stylesheets. It does not see `import.meta.glob`, an `import()` in the markup or with a `${…}` path, a `<script src>`, an `@import` in a `<style>` or without quotes, or a path written from the root.
+
+So a replacement draws only what its props hold. It cannot:
+
+- fill `{store}`, `{city}`, `{threshold}` or `{surcharge}` in copy, which some texts of `faq`, `howToOrder` and the hero's chips use;
+- link to WhatsApp, since the number is a setting;
+- reuse the product card (`ProductCard.astro`) or the contact form, which are core components outside `ui/`.
+
+### What the type check covers
+
+`astro check` fails on a section type that does not exist and on a component whose `Props` do not fit its section: another section's props, a prop the section does not give, or a field of another type. It accepts a component that declares no `Props`, and one that asks, as optional, for a field that does not exist (a misspelled name) while it shares others. Plain `tsc` checks the type names only.
+
 ## Change the look for a new store
 
-1. **Colors.** Change the values of `--color-*` in `@theme` and in `.dark`. Keep the names. `--shadow-focus` follows `--color-primary`; set `--color-focus-gap` in each block to the color the ring sits on.
+1. **Colors.** In `src/theme/theme.css`, change the values of `--color-*` in `@theme` and in `.dark`. Keep the names. `--shadow-focus` follows `--color-primary`; set `--color-focus-gap` in each block to the color the ring sits on.
 2. **Fonts.** Put the files in `public/fonts/` with their licence in `public/fonts/OFL.txt`. Update the `@font-face` rules, `--font-heading`, `--font-body` and the two `--preload-font-*` tokens. Do not preload a headline face on the home page: it delays the main content. Size a stand-in instead, with `size-adjust`, `ascent-override` and `descent-override`. Do not load fonts from another host.
 3. **Type sizes.** Change the `--text-*` values and keep the names. Check 320 px and 390 px screens for wrapping, above all the header and the cart.
 4. **Logo, icons, share image.** Replace the files of the table above. Delete `logo-dark.png` if one logo serves both themes. The logo is shown at 68 by 52, so give a file at least three times that size, or change `width` and `height` in `src/components/site/Header.astro` and `NavDrawer.astro`.
@@ -99,7 +197,7 @@ The store's name and titles are content: see [store-and-core.md](store-and-core.
 
 ## What the tests do not cover
 
-- The color test reads `src/components`, `src/layouts`, `src/pages` and `src/views` only. It does not read `src/styles`, `src/content` or `public/`.
+- The color test reads `src/components`, `src/layouts`, `src/pages`, `src/views` and `src/theme` only. It does not read `src/styles`, `theme.css`, `src/content` or `public/`.
 - It catches hex colors, color functions such as `rgb(` or `oklch(`, and `[#…]` values. It does not catch named colors (`white`) or Tailwind's default palette (`bg-red-500`). Use the theme tokens.
 - It reads plain text, so a literal in a comment, or a text such as `#1234`, fails too.
 - The size test does not catch a size built at run time, the `font` shorthand, or a token name that does not exist (`text-foo` gives no CSS).

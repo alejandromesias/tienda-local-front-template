@@ -1,0 +1,11 @@
+---
+// A theme's replacement of a section, for SectionList.test.ts: it draws the anchor and writes out the
+// props it was given, and it has a script of its own.
+const { copy } = Astro.props;
+---
+
+<section id={copy.anchor} data-replacement={JSON.stringify(Astro.props)}></section>
+
+<script>
+  document.documentElement.dataset.replacement = 'started';
+</script>

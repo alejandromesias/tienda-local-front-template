@@ -1,9 +1,15 @@
 ---
 /**
  * Renders a page's sections in list order: each section type has one component, and the
- * component takes the section's props as shownSections() builds them.
+ * component takes the section's props as shownSections() builds them. A type the theme lists
+ * (src/theme/sections.ts) is drawn by the theme's component instead, with the same props.
  */
-import type { SectionType, ShownSection } from '../../lib/pages/sections';
+import type {
+  SectionComponentProps,
+  SectionType,
+  ShownSection,
+} from '../../lib/pages/sections';
+import { SECTIONS } from '../../theme/sections';
 import AboutBrands from '../about/AboutBrands.astro';
 import AboutClosing from '../about/AboutClosing.astro';
 import AboutStory from '../about/AboutStory.astro';
@@ -55,9 +61,9 @@ const COMPONENTS = {
 <div class:list={['page-column', className]}>
   {
     sections.map((section, index) => {
-      // The type of the section picks its component, and each component takes that type's props.
-      const Component = COMPONENTS[section.type] as (
-        props: ShownSection & { first: boolean },
+      // The type of the section picks its component, the theme's first, and each component takes that type's props.
+      const Component = (SECTIONS[section.type] ?? COMPONENTS[section.type]) as (
+        props: SectionComponentProps<SectionType>,
       ) => unknown;
       const previous = sections[index - 1];
       const space = previous && spaceAbove?.(previous.type, section.type);
