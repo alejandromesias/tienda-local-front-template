@@ -1,0 +1,27 @@
+---
+/**
+ * A button that opens a WhatsApp chat with the store, the message already written. It takes the text itself,
+ * or names one of the store's messages. The number is the store's; without one the button is off.
+ * Every other prop is the Button's.
+ */
+import type { ComponentProps } from 'astro/types';
+import { whatsappPhone, whatsappTextUrl } from '../lib/checkout/whatsapp';
+import { getWhatsApp } from '../lib/settings';
+import type { SiteLanguage } from '../store.config.ts';
+import Button from './ui/Button.astro';
+
+type Message = { text: string; storeMessage?: never } | { storeMessage: 'greeting' | 'offers'; text?: never };
+
+type Props = Omit<ComponentProps<typeof Button>, 'href' | 'disabled' | 'icon' | 'type'> &
+  Message & {
+    /** The language of the page. */
+    lang: SiteLanguage;
+  };
+
+const { lang, text, storeMessage, variant = 'whatsapp', ...button } = Astro.props;
+const whatsapp = await getWhatsApp(lang);
+const message = text ?? (storeMessage === 'offers' ? whatsapp.offersTemplate : whatsapp.greetingTemplate);
+const href = whatsappPhone(whatsapp.phone) ? whatsappTextUrl(whatsapp.phone, message) : undefined;
+---
+
+<Button {...button} variant={variant} icon="whatsapp" href={href} disabled={!href}><slot /></Button>

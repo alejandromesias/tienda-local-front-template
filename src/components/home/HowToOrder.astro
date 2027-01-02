@@ -5,7 +5,6 @@
  */
 import { routesFor } from '../../lib/routes';
 import type { SectionProps } from '../../lib/pages/sections';
-import { fillStore, getStoreValues } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
@@ -15,7 +14,6 @@ type Props = SectionProps<'howToOrder'> & { lang: SiteLanguage };
 
 const { copy, lang } = Astro.props;
 const routes = routesFor(lang);
-const values = await getStoreValues(lang);
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
@@ -28,7 +26,7 @@ const values = await getStoreValues(lang);
         <li class="flex flex-col gap-2 lg:px-6 lg:first:pl-0 lg:last:pr-0">
           {step.number && <span class="mb-3 font-heading text-numeral font-title heading-style leading-none text-primary">{step.number}</span>}
           <h3 class="text-lead font-bold leading-6 text-ink">{step.title}</h3>
-          <p class="text-label leading-6 text-ink-muted">{fillStore(step.text, values)}</p>
+          <p class="text-label leading-6 text-ink-muted">{step.text}</p>
         </li>
       ))
     }

@@ -102,12 +102,65 @@ const social = {
   lead: 'Texto.',
 } as unknown as PageSection;
 
+const VALUES = {
+  store: 'Marca',
+  city: 'Quito, Ecuador',
+  threshold: '$30',
+  surcharge: '6',
+};
+
 describe('shownSections', () => {
+  it("fills the store's values into every text of a section's copy", async () => {
+    const section = {
+      ...faq,
+      lead: '{store}, {city}',
+      items: [{ question: '¿{store}?', answer: '{threshold} y {surcharge}%' }],
+    };
+
+    const [shown] = await shownSections([section], catalog, STORE, VALUES);
+
+    expect(shown?.copy).toEqual({
+      ...faq,
+      lead: 'Marca, Quito, Ecuador',
+      items: [{ question: '¿Marca?', answer: '$30 y 6%' }],
+    });
+    // The page's own copy is left as it was read.
+    expect(section.lead).toBe('{store}, {city}');
+  });
+
+  it('keeps an image as the same object and reads none of its fields', async () => {
+    const read: PropertyKey[] = [];
+    const image = new Proxy(
+      { src: '/a.jpg', width: 1, height: 1, format: 'jpg' },
+      {
+        get: (target, name, receiver) => {
+          read.push(name);
+          return Reflect.get(target, name, receiver);
+        },
+      },
+    );
+    const section = {
+      ...hero,
+      lead: '{store}',
+      image: { src: image, alt: 'De {store}' },
+    } as unknown as PageSection;
+
+    const [shown] = await shownSections([section], catalog, STORE, VALUES);
+    const copy = shown?.copy as unknown as {
+      image: { src: object; alt: string };
+    };
+
+    expect(copy.image.alt).toBe('De Marca');
+    expect(copy.image.src === image).toBe(true);
+    expect(read).toEqual([]);
+  });
+
   it('keeps the list order, whatever it is', async () => {
     const shown = await shownSections(
       [faq, howToOrder, hero, featured],
       catalog,
       STORE,
+      VALUES,
     );
 
     expect(shown.map((section) => section.type)).toEqual([
@@ -124,7 +177,7 @@ describe('shownSections', () => {
       // Only `type` matters here; the rest of the copy is passed through untouched.
       const section = { ...faq, type } as unknown as PageSection;
 
-      expect(await shownSections([section], catalog, STORE)).toEqual([
+      expect(await shownSections([section], catalog, STORE, VALUES)).toEqual([
         { type, copy: section },
       ]);
     },
@@ -132,10 +185,15 @@ describe('shownSections', () => {
 
   it('gives the social section the accounts the store has', async () => {
     expect(
-      await shownSections([social], catalog, {
-        ...STORE,
-        tiktok: undefined,
-      }),
+      await shownSections(
+        [social],
+        catalog,
+        {
+          ...STORE,
+          tiktok: undefined,
+        },
+        VALUES,
+      ),
     ).toEqual([
       {
         type: 'social',
@@ -147,9 +205,14 @@ describe('shownSections', () => {
   });
 
   it('leaves out the social section when the store has no account, and its heading with it', async () => {
-    const shown = await shownSections([social, faq], catalog, {
-      city: STORE.city,
-    });
+    const shown = await shownSections(
+      [social, faq],
+      catalog,
+      {
+        city: STORE.city,
+      },
+      VALUES,
+    );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
   });
@@ -159,6 +222,7 @@ describe('shownSections', () => {
       [hero, { ...faq, hidden: true }, howToOrder],
       catalog,
       STORE,
+      VALUES,
     );
 
     expect(shown.map((section) => section.type)).toEqual([
@@ -168,7 +232,7 @@ describe('shownSections', () => {
   });
 
   it('gives the hero the product of its card and no packshots', async () => {
-    expect(await shownSections([hero], catalog, STORE)).toEqual([
+    expect(await shownSections([hero], catalog, STORE, VALUES)).toEqual([
       { type: 'hero', copy: hero, product: whey, packshots: [] },
     ]);
   });
@@ -178,13 +242,14 @@ describe('shownSections', () => {
       [{ ...hero, packshots: ['combo', 'whey'] }],
       catalog,
       STORE,
+      VALUES,
     );
 
     expect(shown?.type === 'hero' && shown.packshots).toEqual([combo, whey]);
   });
 
   it('gives the categories their tiles, with counts', async () => {
-    const [shown] = await shownSections([categories], catalog, STORE);
+    const [shown] = await shownSections([categories], catalog, STORE, VALUES);
 
     expect(shown?.type === 'categories' && shown.tiles).toEqual([
       expect.objectContaining({ handle: 'proteinas', count: 1 }),
@@ -192,7 +257,7 @@ describe('shownSections', () => {
   });
 
   it('gives the featured section the products it lists, in the order of the list', async () => {
-    expect(await shownSections([featured], catalog, STORE)).toEqual([
+    expect(await shownSections([featured], catalog, STORE, VALUES)).toEqual([
       { type: 'featured', copy: featured, products: [combo, whey] },
     ]);
   });
@@ -203,12 +268,13 @@ describe('shownSections', () => {
         [{ ...featured, products: ['whey', 'nope'] }],
         catalog,
         STORE,
+        VALUES,
       ),
     ).rejects.toThrow('no product with the handle "nope"');
   });
 
   it('gives the combos section the combos', async () => {
-    expect(await shownSections([combos], catalog, STORE)).toEqual([
+    expect(await shownSections([combos], catalog, STORE, VALUES)).toEqual([
       { type: 'combos', copy: combos, products: [combo] },
     ]);
   });
@@ -218,6 +284,7 @@ describe('shownSections', () => {
       [combos, faq],
       { ...catalog, products: [whey] },
       STORE,
+      VALUES,
     );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
@@ -225,7 +292,12 @@ describe('shownSections', () => {
 
   it('stops with the handle when a section names a product that is not in the catalog', async () => {
     await expect(
-      shownSections([{ ...hero, featuredProduct: 'nope' }], catalog, STORE),
+      shownSections(
+        [{ ...hero, featuredProduct: 'nope' }],
+        catalog,
+        STORE,
+        VALUES,
+      ),
     ).rejects.toThrow('no product with the handle "nope"');
   });
 });
@@ -237,6 +309,7 @@ describe('a section whose picks are all hidden', () => {
       [{ ...featured, products: ['whey'] }, faq],
       { ...catalog, getProduct: async () => hidden },
       STORE,
+      VALUES,
     );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
@@ -248,6 +321,7 @@ describe('a section whose picks are all hidden', () => {
       [categories, faq],
       { ...catalog, getCollection: async () => hidden },
       STORE,
+      VALUES,
     );
 
     expect(shown.map((section) => section.type)).toEqual(['faq']);
@@ -270,6 +344,7 @@ describe('the brands section', () => {
       [brands],
       { ...catalog, products },
       STORE,
+      VALUES,
     );
 
     expect(shown).toEqual({
@@ -280,7 +355,7 @@ describe('the brands section', () => {
   });
 
   it('is left out when no product has a brand', async () => {
-    expect(await shownSections([brands], catalog, STORE)).toEqual([]);
+    expect(await shownSections([brands], catalog, STORE, VALUES)).toEqual([]);
   });
 });
 
@@ -317,6 +392,7 @@ describe('the contact page: heading, contact and map', () => {
       [heading, contact, map],
       catalog,
       CONTACT_STORE,
+      VALUES,
     );
     expect(shown.map((section) => section.type)).toEqual([
       'heading',
@@ -335,6 +411,7 @@ describe('the contact page: heading, contact and map', () => {
       [heading, contact, { ...map, hidden: true }],
       catalog,
       CONTACT_STORE,
+      VALUES,
     );
     expect(shown.map((section) => section.type)).toEqual([
       'heading',
@@ -344,10 +421,15 @@ describe('the contact page: heading, contact and map', () => {
   });
 
   it('leaves the map out when the store has no map, and the address goes to the directions', async () => {
-    const shown = await shownSections([heading, contact, map], catalog, {
-      ...CONTACT_STORE,
-      mapEmbedUrl: undefined,
-    });
+    const shown = await shownSections(
+      [heading, contact, map],
+      catalog,
+      {
+        ...CONTACT_STORE,
+        mapEmbedUrl: undefined,
+      },
+      VALUES,
+    );
     expect(shown.map((section) => section.type)).toEqual([
       'heading',
       'contact',
