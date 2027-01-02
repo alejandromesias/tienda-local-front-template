@@ -151,12 +151,17 @@ describe('layerProblems', () => {
 });
 
 describe('nameProblems', () => {
-  it.each(['Casa Uno', 'casa uno', 'CASA  UNO', 'Casa\nUno', '«Nube»'])(
-    'refuses %j in a core file',
-    (text) => {
-      expect(namesFound('src/lib/a.ts', text)).toHaveLength(1);
-    },
-  );
+  it.each([
+    'Casa Uno',
+    'casa uno',
+    'CASA  UNO',
+    'Casa\nUno',
+    'casa-uno',
+    'casa_uno',
+    '«Nube»',
+  ])('refuses %j in a core file', (text) => {
+    expect(namesFound('src/lib/a.ts', text)).toHaveLength(1);
+  });
 
   it.each([
     'Casa Unos',

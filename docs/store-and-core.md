@@ -29,7 +29,7 @@ The core is the rest: components, layouts, views, pages, integrations, `src/lib/
 
 - a tracked file has no layer, or is listed twice: a new file or folder goes in one layer;
 - an entry matches no tracked file;
-- a core file holds a store's name: the `name` of `src/content/settings/site.yaml`, or that of a store in `examples/`, as whole words in any case. Write "the example store", or the folder path (`examples/<folder>/`), which is allowed.
+- a core file holds a store's name: the `name` of `src/content/settings/site.yaml`, or that of a store in `examples/`, as whole words in any case, also joined by hyphens. Write "the example store", or the folder path (`examples/<folder>/`), which is allowed.
 
 An entry that ends in `/` is a folder and any other is one file, with no wildcard, so each is also a git pathspec. Two lists go with the layers:
 

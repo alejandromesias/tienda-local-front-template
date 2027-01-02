@@ -1,6 +1,6 @@
 // Builds and unit-tests the store with an example's files in place, so that the core does not tie itself to the store
 // in place. Everything happens in a copy of the checkout in a temporary folder: its tracked files and what is not
-// committed yet, with the example's files put in as its README says (the other store's content out first). The working
+// committed yet, with the example's files in place of the store's theme and content. The working
 // tree is not touched, and the copy is deleted also after a failure. The packages are linked from this checkout's
 // node_modules, as scripts/lib/link-modules.ts does for a mutation run, or installed when it has none.
 //
@@ -12,12 +12,14 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   realpathSync,
   rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseLayers } from './check-layers.ts';
 import { findLinks, linkModules, unlinkLink } from './lib/link-modules.ts';
 
 /** What runs in the copy, one after another. The tests of scripts/ are left out: they read nothing of a store. */
@@ -84,8 +86,13 @@ function copyCheckout(root: string, copy: string): void {
 
 function placeExample(copy: string, example: string): void {
   const from = path.join(copy, 'examples', example);
-  // The other store's products and categories must not stay beside the example's.
-  rmSync(path.join(copy, 'src', 'content'), { recursive: true, force: true });
+  // The theme and content of the store in place go first: a core file tied to one of them must fail. Its config stays,
+  // since an example need not have all of it.
+  const { layers } = parseLayers(
+    readFileSync(path.join(copy, 'layers.json'), 'utf8'),
+  );
+  for (const entry of [...layers.theme, ...layers.content])
+    rmSync(path.join(copy, entry), { recursive: true, force: true });
   for (const name of readdirSync(from)) {
     if (name === 'README.md') continue;
     cpSync(path.join(from, name), path.join(copy, name), { recursive: true });
