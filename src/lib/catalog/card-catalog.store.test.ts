@@ -5,6 +5,7 @@ import { load } from 'js-yaml';
 import { describe, expect, it, vi } from 'vitest';
 import type { Product, ProductVariant } from '../commerce';
 import { lowestVariantPrice } from '../commerce/content';
+import { settingsSchema } from '../settings/schema';
 import { cardBadges } from './card';
 
 // The content module imports Astro's content API, which only exists in a build. This test needs only the price rule.
@@ -61,9 +62,10 @@ function productOf(handle: string, file: ProductFile): Product {
 
 describe('the real catalog', () => {
   it('gives the free shipping badge to exactly the products whose price reaches the store threshold', () => {
-    const store = load(
-      readFileSync(new URL('settings/store.yaml', CONTENT), 'utf8'),
-    ) as { freeShippingThreshold: number };
+    const store = settingsSchema().parse(
+      load(readFileSync(new URL('settings/store.yaml', CONTENT), 'utf8')),
+    );
+    if (store.kind !== 'store') throw new Error('store.yaml is another file');
     const threshold = store.freeShippingThreshold;
     const folder = new URL('products/', CONTENT);
     const products = readdirSync(folder)
@@ -76,7 +78,7 @@ describe('the real catalog', () => {
       );
 
     const reaching = products
-      .filter((p) => p.price.amount >= threshold)
+      .filter((p) => threshold !== undefined && p.price.amount >= threshold)
       .map((p) => p.handle);
     const badged = products
       .filter((p) => cardBadges(p, threshold).includes('envio'))

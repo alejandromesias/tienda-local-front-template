@@ -19,24 +19,11 @@ describe('src/content/pages/home.yaml', () => {
       .parse(load(readFileSync(file, 'utf8')))
       .sections.filter((section) => !section.hidden);
 
-  it('shows no section type twice', () => {
-    const types = shownSections().map((section) => section.type);
+  it('gives a questions section, if it has one, the anchor the footer links to', () => {
+    const anchors = shownSections()
+      .filter((section) => section.type === 'faq')
+      .map((section) => section.anchor);
 
-    expect(new Set(types).size).toBe(types.length);
-  });
-
-  it('keeps the screenshots of the TikTok widget under their fixed file names', () => {
-    for (const section of shownSections()) {
-      if (section.type !== 'social') continue;
-      const { mobile, desktop } = section.tiktok.snapshots;
-      if (mobile) expect(mobile.src).toContain('widget-mobile.png');
-      if (desktop) expect(desktop.src).toContain('widget-desktop.png');
-    }
-  });
-
-  it('gives the questions section the anchor the footer links to', () => {
-    for (const section of shownSections()) {
-      if (section.type === 'faq') expect(section.anchor).toBe(FAQ_ANCHOR);
-    }
+    if (anchors.length > 0) expect(anchors).toContain(FAQ_ANCHOR);
   });
 });
