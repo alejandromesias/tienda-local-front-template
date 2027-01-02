@@ -9,8 +9,9 @@
  * A query matches a product when every word of the query (a token) is the start of some word of the
  * product's title, brand, categories or tags. Descriptions and benefits are not searched.
  */
+import type { SiteLanguage } from '../../store.config.ts';
 import type { Collection, Product } from '../commerce/types';
-import { routes, SEARCH_PARAM } from '../routes';
+import { routesFor, SEARCH_PARAM } from '../routes';
 import { usd } from '../money';
 import { priceIsFrom } from './card';
 
@@ -97,11 +98,15 @@ export function categoryTitles(
   });
 }
 
-/** The index entry of one product. `categories` are the category titles (see `categoryTitles`); `image` is the thumbnail address or null. */
+/**
+ * The index entry of one product. `categories` are the category titles (see `categoryTitles`); `image` is the
+ * thumbnail address or null; `lang` is the language of the page the entry links to.
+ */
 export function buildSearchEntry(
   product: Product,
   categories: readonly string[],
   image: string | null,
+  lang?: SiteLanguage,
 ): SearchEntry {
   return {
     handle: product.handle,
@@ -111,7 +116,7 @@ export function buildSearchEntry(
     tags: [...product.tags],
     price: usd(product.price.amount),
     priceIsFrom: priceIsFrom(product),
-    url: routes.product(product.handle),
+    url: routesFor(lang).product(product.handle),
     image,
   };
 }
@@ -124,12 +129,14 @@ export function buildSearchIndex(
   products: readonly Product[],
   collections: readonly Pick<Collection, 'handle' | 'title'>[],
   imageUrlFor: (product: Product) => string | null,
+  lang?: SiteLanguage,
 ): SearchEntry[] {
   return products.map((product) =>
     buildSearchEntry(
       product,
       categoryTitles(product, collections),
       imageUrlFor(product),
+      lang,
     ),
   );
 }

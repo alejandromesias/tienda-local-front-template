@@ -1,7 +1,8 @@
 /**
  * Puts each page of the site at the address the store config names: every view of src/views/ is injected once per
  * language. It also refuses address words that would break the build or hide a page (`addressWordProblems`).
- * The files that are not pages, and the 404 page, stay in src/pages/.
+ * The files that are not pages, and the 404 page, stay in src/pages/; the data files the browser reads are
+ * injected again under the code of each language after the first.
  */
 import { readdirSync } from 'node:fs';
 import type { AstroIntegration } from 'astro';
@@ -49,6 +50,19 @@ export function storePages<Language extends string>(
 ): StorePage[] {
   return languages.flatMap((language) =>
     pagesOf(rootOf(language, languages), words[language]),
+  );
+}
+
+/** The files of src/pages/ that hold the texts of one language, which the browser asks for. */
+const DATA_FILES = ['search-index.json', 'cart-prices.json'];
+
+/** The data files of each language after the first, under its code; the first one's are the files themselves. */
+export function storeDataFiles(languages: readonly string[]) {
+  return languages.slice(1).flatMap((language) =>
+    DATA_FILES.map((file) => ({
+      pattern: `${rootOf(language, languages)}${file}`,
+      file: `${file}.ts`,
+    })),
   );
 }
 
@@ -157,6 +171,12 @@ export function storePagesIntegration(): AstroIntegration {
           injectRoute({
             pattern,
             entrypoint: new URL(`views/${view}`, config.srcDir),
+          });
+        }
+        for (const { pattern, file } of storeDataFiles(SITE_LANGUAGES)) {
+          injectRoute({
+            pattern,
+            entrypoint: new URL(`pages/${file}`, config.srcDir),
           });
         }
       },

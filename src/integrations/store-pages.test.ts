@@ -17,6 +17,7 @@ import {
 import {
   addressWordProblems,
   rootNames,
+  storeDataFiles,
   storePages,
   storePagesIntegration,
 } from './store-pages';
@@ -193,6 +194,26 @@ describe('rootNames', () => {
   });
 });
 
+describe('storeDataFiles', () => {
+  it('adds none for the first language, whose files are in src/pages/', () => {
+    expect(storeDataFiles(['es'])).toEqual([]);
+  });
+
+  it('puts the files of another language under its code', () => {
+    expect(storeDataFiles(['es', 'xx'])).toEqual([
+      { pattern: '/xx/search-index.json', file: 'search-index.json.ts' },
+      { pattern: '/xx/cart-prices.json', file: 'cart-prices.json.ts' },
+    ]);
+  });
+
+  it('names only files that exist', () => {
+    const missing = storeDataFiles(['es', 'xx']).filter(
+      ({ file }) => !existsSync(new URL(`pages/${file}`, srcDir)),
+    );
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('storePagesIntegration', () => {
   const run = async () => {
     const injectRoute = vi.fn();
@@ -213,7 +234,8 @@ describe('storePagesIntegration', () => {
       { pattern: '/tienda/', entrypoint: new URL('views/Shop.astro', srcDir) },
     ]);
     expect(injectRoute).toHaveBeenCalledTimes(
-      PAGES_PER_LANGUAGE * SITE_LANGUAGES.length,
+      PAGES_PER_LANGUAGE * SITE_LANGUAGES.length +
+        storeDataFiles(SITE_LANGUAGES).length,
     );
     expect(addWatchFile).toHaveBeenCalledWith(
       new URL('store.config.ts', srcDir),
