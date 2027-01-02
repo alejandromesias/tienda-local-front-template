@@ -20,6 +20,8 @@ Run everything from the repo root. Agents working on a feature run only the targ
 | Knip | dead code, unused exports and dependencies | `knip.json` | gate (prints nothing) | local, CI `fast` |
 | dependency-cruiser | import rules: cycles, tests kept out of production code, the project's layer rules | `tooling/dependency-cruiser/dependency-cruiser.cjs` | gate | pre-commit, local, CI `fast` |
 | Comment ids | no task ids or internal document names in code comments | `scripts/check-comment-ids.ts`, `comments` in `tooling/project.config.ts` | gate | local, CI `fast` |
+| Layers | every tracked file has one layer of `layers.json`, and no core file names a store ([store-and-core.md](../store-and-core.md#the-layer-check)) | `layers.json`, `scripts/check-layers.ts` | gate | local, CI `fast` |
+| Second store | the core works with another store's files: the core and store tests and the build, on a copy of the repository | `scripts/check-example.ts`, `examples/` | gate | local (`npm run check:example`, not part of `npm run check`), CI `second-store.yml` |
 | Module graph | nothing: diagrams for people, an edge list for agents | `tooling/dependency-cruiser/dependency-cruiser-graph.cjs`, `scripts/graph.ts` | neither (a view) | local |
 | End-to-end and browser suites | what only a real build and browser show | `check.e2e` in `tooling/project.config.ts` | gate once they exist | local `--e2e`, CI `e2e` |
 | Stryker | whether the tests catch changes to the code | `tooling/stryker/stryker.config.json`, `mutation` in `tooling/project.config.ts`, `tooling/mutation-waivers.json` | gate (75 changed set, 80 per changed file) | CI `mutation-diff`, `mutation-full`, `mutation-branch`; local only as an exception |
@@ -44,6 +46,7 @@ npm run check                 # the fast gates (check.fast)
 npm run check -- --e2e        # the fast gates, then the e2e and browser suites (check.e2e)
 npm run check -- --mutation   # Stryker on the files the branch changed (commit first)
 npm run check -- --all        # all of it
+npm run check:example         # the core and store tests and the build with the example store, on a copy
 npm run graph                 # reports/graph/modules.html (people) and deps.txt (agents)
 npx vitest run <file>         # one test file: what an agent runs
 ```

@@ -1,0 +1,32 @@
+# The core must work for any store, not only the one in place. This job puts the files of examples/ over a copy of the
+# repository and runs the core and store tests and the build there (scripts/check-example.ts). Required.
+# A store that deletes examples/ deletes this file too (docs/store-and-core.md).
+name: Second store
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: second-store-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  second-store:
+    name: second store
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Core and store tests and build with the example store
+        run: npm run check:example
