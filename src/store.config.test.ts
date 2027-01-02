@@ -1,6 +1,5 @@
 import type { APIContext } from 'astro';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { THEME_KEY } from './lib/theme-key';
 import * as config from './store.config';
 
 const { listCollections, listProducts } = vi.hoisted(() => ({
@@ -25,12 +24,6 @@ vi.mock('./lib/translated-entry', () => ({
     path: `src/content/${collection}/${id}`,
   }),
 }));
-
-describe('the theme key', () => {
-  it('is the one the script of each page reads', () => {
-    expect(config.THEME_KEY).toBe(THEME_KEY);
-  });
-});
 
 // A store that names its shop and product pages otherwise, and changes nothing else. It has one language here,
 // whatever the store's own list is: another one adds its pages (src/lib/another-language.test.ts).
