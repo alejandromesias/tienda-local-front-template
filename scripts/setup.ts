@@ -38,6 +38,7 @@ import {
   setYamlText,
   yamlText,
 } from './lib/setup-edits.ts';
+import { coreFilesNaming } from './check-layers.ts';
 
 /** The checks of the answers (src/lib/setup-answers.ts), which the schemas hold. */
 export interface Rules {
@@ -96,6 +97,8 @@ interface Plan {
   /** The example's files, deleted by the first setup. */
   readonly remove: readonly string[];
   readonly contentModel: boolean;
+  /** The core files that already hold the new name, which the layer check will refuse. */
+  readonly named: readonly string[];
 }
 
 const git = (root: string, ...args: string[]): string =>
@@ -140,6 +143,7 @@ Node 26 (\`.node-version\`) and git are needed. Run \`npm install\` first.
 
 - [docs/README.md](docs/README.md): the index
 - [docs/store-and-core.md](docs/store-and-core.md): the store's files and the core
+- [docs/publishing.md](docs/publishing.md): the CMS and Cloudflare
 - [docs/content-model.md](docs/content-model.md): every editable field
 - [docs/theming.md](docs/theming.md): the look
 - [docs/features.md](docs/features.md): how the features work
@@ -206,6 +210,12 @@ export function planSetup(
   if (!first && answers.skuPrefix !== old.skuPrefix) {
     throw new Refusal(
       `The SKU prefix of a store that was set up stays "${old.skuPrefix}": the orders name the SKUs.`,
+    );
+  }
+
+  if (answers.repository.toLowerCase() === record.repository.toLowerCase()) {
+    throw new Refusal(
+      `${record.repository} is the template's repository: give the store's own.`,
     );
   }
 
@@ -361,6 +371,7 @@ export function planSetup(
           .filter((file) => file !== '')
       : [],
     contentModel: newPrefix,
+    named: coreFilesNaming(root, answers.name),
   };
 }
 
@@ -408,6 +419,14 @@ function showPlan(setup: Setup, plan: Plan): void {
   if (plan.remove.length > 0) {
     setup.print(`  examples/\n    deleted (${plan.remove.length} files)`);
   }
+  if (plan.named.length > 0) {
+    setup.print(
+      [
+        'Warning: these core files already hold the name, and `npm run check:layers` will refuse them until each is listed under nameAllowed in layers.json with a reason:',
+        ...plan.named.map((file) => `  ${file}`),
+      ].join('\n'),
+    );
+  }
 }
 
 /** The list that ends a setup: what no answer can fill in. */
@@ -423,8 +442,8 @@ function leftByHand(setup: Setup, answers: SetupAnswers): string {
     '- Logo and icons: src/assets/site/logo.png and the icons in public/.',
     '- Theme: src/theme/ (docs/theming.md).',
     '- Address, opening hours, accounts and map: src/content/settings/store.yaml.',
-    '- CMS: connect AnangkeCMS to the repository.',
-    `- Cloudflare: a Worker named ${answers.worker}, connected to ${answers.repository}, with the build variables SITE_URL and TEST_WHATSAPP_PHONE.`,
+    '- CMS: connect AnangkeCMS to the repository (docs/publishing.md).',
+    `- Cloudflare: a Worker named ${answers.worker}, connected to ${answers.repository}, with the build variables SITE_URL and TEST_WHATSAPP_PHONE (docs/publishing.md).`,
     '- LICENSE: it still names the owner of the template.',
     '- GitHub: the required checks of the main branch (docs/development/ci-pipeline.md).',
   ].join('\n');

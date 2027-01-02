@@ -1,4 +1,5 @@
 // The store's own names and page addresses are usable, whatever they are.
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { addressWordProblems, rootNames } from './integrations/store-pages';
@@ -44,6 +45,21 @@ describe('the store config', () => {
       LEGACY_ORDER_KEY,
       THEME_KEY,
     });
+  });
+
+  // The checks of the template are quiet in a store, so the record of the template must not say it is one.
+  it('says set up in template.json exactly when the repository is not the template', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const record = readTemplateRecord(root);
+    const manifest = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { repository?: { url?: string } };
+    const own = manifest.repository?.url?.toLowerCase().replace(/\.git$/, '');
+    const isTemplate = own?.endsWith(
+      `github.com/${record?.repository.toLowerCase()}`,
+    );
+    expect(record?.setup).toBeDefined();
+    expect(record?.setup === 'none').toBe(isTemplate === true);
   });
 
   it('puts the root language first', () => {

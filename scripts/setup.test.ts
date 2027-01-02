@@ -88,6 +88,17 @@ export const DEFAULT_CATALOG: string = 'content';
 }
 `,
   'README.md': '# The template\n',
+  'layers.json': JSON.stringify({
+    layers: {
+      core: ['README.md', 'docs/', 'layers.json', 'package.json'],
+      theme: [],
+      content: ['src/content/'],
+      config: ['src/store.config.ts', 'template.json'],
+      example: ['examples/'],
+    },
+    storeWrites: ['README.md', 'package.json'],
+    nameAllowed: {},
+  }),
   'src/content/settings/site.yaml':
     '# The site.\nkind: "site"\nname: "Casa Muestra" # shown everywhere\ndefaultTitle: "{store}"\n',
   'src/content/settings/store.yaml':
@@ -234,6 +245,20 @@ export const DEFAULT_CATALOG: string = 'content';
     );
   });
 
+  it('warns of the core files that already hold the name, and goes on', async () => {
+    write('docs/a.md', 'As casa-prueba does.\n');
+    commit();
+    expect(await setUp()).toBe(0);
+    expect(printed).toContain(
+      'Warning: these core files already hold the name, and `npm run check:layers` will refuse them until each is listed under nameAllowed in layers.json with a reason:\n  docs/a.md',
+    );
+  });
+
+  it('says nothing of a name no core file holds', async () => {
+    await setUp();
+    expect(printed.join('\n')).not.toContain('Warning:');
+  });
+
   it('records a demo', async () => {
     await setUp({ demo: true });
     expect(JSON.parse(read('template.json')).setup).toBe('demo');
@@ -272,6 +297,10 @@ describe('a refused setup changes nothing', () => {
   };
 
   it.each([
+    [
+      { repository: 'Someone/The-Template' },
+      "someone/the-template is the template's repository",
+    ],
     [{ phone: '0990000000' }, 'phone: '],
     [{ project: 'Casa Prueba' }, 'project: '],
     [{ orderPrefix: 'casa' }, 'orderPrefix: '],

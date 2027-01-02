@@ -67,6 +67,8 @@ npm run setup -- --answers ../answers.json --yes
 }
 ```
 
+A name that already stands in files of the core is warned about before the question: the [layer check](#the-layer-check) refuses those files until each is listed under `nameAllowed`. The repository is the store's own, not the template's.
+
 It refuses a working tree with changes, so `git diff` shows its work and `git restore .` undoes it. It changes these files and no other:
 
 | Files | What it writes |
@@ -89,7 +91,7 @@ The setup ends with this list:
 - **Content:** `src/content/` and `src/assets/`, the logo `src/assets/site/logo.png` included. Some prose and picture texts write the example out. The categories' `skuCode` and the products' SKUs follow the store's catalog.
 - **Look:** the theme and the icons in `public/` ([theming.md](theming.md)).
 - **Store data:** address, opening hours, social accounts and map, in `src/content/settings/store.yaml`.
-- **Services:** the CMS; Cloudflare and its build variables `SITE_URL` and `TEST_WHATSAPP_PHONE`.
+- **Services:** the CMS, and Cloudflare with its build variables `SITE_URL` and `TEST_WHATSAPP_PHONE` ([publishing.md](publishing.md)).
 - **GitHub:** the required checks of the branch ([ci-pipeline.md](development/ci-pipeline.md)).
 - **`LICENSE`.**
 
@@ -97,13 +99,13 @@ Some files keep the template's project name, which nothing reads in a store: `.d
 
 ### Example data
 
-A production build (`npm run build`) of a store that was set up **stops** while example data is left, and names each place:
+A **production build** of a store that was set up, which is Cloudflare building `main`, **stops** while example data is left, and names each place:
 
 - the fake phone number, in `src/content/`;
 - a `.example` address, as the public address or in `src/content/`;
 - a text of `exampleTexts` in `template.json` (the example store's name, "de ejemplo"), in `src/content/`.
 
-A preview (a Cloudflare build of a branch other than `main`) and a demo store only warn. A build made by hand, CI's included, counts as production, so the check `e2e and browser` fails until the example data is replaced. Pictures are not checked.
+Every other build warns with the same list and goes on: one made by hand, one in GitHub's CI, a preview of another branch, and the CMS's own, which is not told the branch. So an editor can replace the example data in the CMS. A demo store only warns about this list, on `main` too, but a build of `main` still refuses the example phone number ([publishing.md](publishing.md#publish-on-cloudflare)). Pictures are not checked.
 
 ### The template's own checks in a store
 
@@ -113,7 +115,7 @@ Nothing of the core is taken out. These read `template.json` and, in a store tha
 - **`check:example`** and the workflow `second store`: with no `examples/` there is nothing to check.
 - **The layer check:** the `example` layer may be empty.
 
-A `template.json` that is missing or broken counts as the template, where these are strictest; a broken one also stops the build.
+A `template.json` that is missing or broken counts as the template, where these are strictest; a broken one also stops a production build and warns in any other.
 
 ## Page addresses
 

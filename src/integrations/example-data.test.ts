@@ -99,20 +99,21 @@ describe('exampleDataIntegration', () => {
   const LINE =
     '- src/content/settings/site.yaml:1: the example text "Casa Muestra"';
 
-  it.each([undefined, 'main'])(
-    'stops a production build of a store (branch %o) and names each leftover',
-    (branch) => {
-      writeRecord('store');
-      leftOver();
-      expect(build({ branch, site: 'https://casa.example' }).run).toThrow(
-        new Error(
-          `This store still holds example data, so it cannot be published:\n- https://casa.example: a placeholder .example address (SITE_URL, or SITE_PLACEHOLDER_URL in src/store.config.ts)\n${LINE}`,
-        ),
-      );
-    },
-  );
+  const HELD = 'This store still holds example data:';
+
+  it('stops a production build of a store and names each leftover', () => {
+    writeRecord('store');
+    leftOver();
+    expect(build({ branch: 'main', site: 'https://casa.example' }).run).toThrow(
+      new Error(
+        `${HELD}\n- https://casa.example: a placeholder .example address (SITE_URL, or SITE_PLACEHOLDER_URL in src/store.config.ts)\n${LINE}`,
+      ),
+    );
+  });
 
   it.each([
+    ['store', undefined],
+    ['store', ''],
     ['store', 'staging'],
     ['demo', undefined],
     ['demo', 'main'],
@@ -121,9 +122,7 @@ describe('exampleDataIntegration', () => {
     leftOver();
     const { run, warn } = build({ branch });
     run();
-    expect(warn.mock.calls).toEqual([
-      [`This store still holds example data:\n${LINE}`],
-    ]);
+    expect(warn.mock.calls).toEqual([[`${HELD}\n${LINE}`]]);
   });
 
   it.each([
@@ -145,14 +144,28 @@ describe('exampleDataIntegration', () => {
     ]);
   });
 
-  it('stops on a record it cannot read, and passes a copy with none', () => {
-    leftOver();
-    expect(build().run).not.toThrow();
+  const UNREADABLE =
+    'template.json cannot be read: restore it from git (docs/store-and-core.md).';
+
+  it('stops a production build on a record it cannot read', () => {
     write('template.json', '{');
-    expect(build().run).toThrow(
-      new Error(
-        'template.json cannot be read: restore it from git (docs/store-and-core.md).',
-      ),
-    );
+    expect(build({ branch: 'main' }).run).toThrow(new Error(UNREADABLE));
+  });
+
+  it.each([undefined, 'staging'])(
+    'only warns of such a record on branch %o',
+    (branch) => {
+      write('template.json', '{');
+      const { run, warn } = build({ branch });
+      run();
+      expect(warn.mock.calls).toEqual([[UNREADABLE]]);
+    },
+  );
+
+  it('passes a copy with no record', () => {
+    leftOver();
+    const { run, warn } = build({ branch: 'main' });
+    run();
+    expect(warn).not.toHaveBeenCalled();
   });
 });

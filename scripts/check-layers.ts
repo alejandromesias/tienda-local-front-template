@@ -251,14 +251,11 @@ export function nameProblems(
   return [...found, ...unused];
 }
 
-/**
- * Every problem of the checkout at `root`, how many tracked files it holds, and whether it is a store with its example
- * deleted, whose example layer is then not checked.
- */
-export function checkLayers(root: string): {
-  files: number;
-  problems: string[];
-  noExample: boolean;
+/** The tracked files of the checkout at `root`, how to read one, and its layers. */
+function checkout(root: string): {
+  files: string[];
+  read: Read;
+  map: LayerMap;
 } {
   const files = execFileSync('git', ['ls-files', '-z'], {
     cwd: root,
@@ -274,6 +271,36 @@ export function checkLayers(root: string): {
     return text.includes('\0') ? undefined : text;
   };
   const map = parseLayers(readFileSync(path.join(root, 'layers.json'), 'utf8'));
+  return { files, read, map };
+}
+
+/**
+ * The core files the check would refuse for holding `name`, were it the store's and the examples gone, as the setup
+ * leaves a store. It names them before it writes. The files of `storeWrites` and `nameAllowed` may hold it.
+ */
+export function coreFilesNaming(root: string, name: string): string[] {
+  const { files, read, map } = checkout(root);
+  return files.filter(
+    (file) =>
+      entriesOf(map, file).some(({ layer }) => layer === 'core') &&
+      !map.storeWrites.includes(file) &&
+      !map.nameAllowed.has(file) &&
+      [file, read(file) ?? ''].some(
+        (text) => mentions(text, [name], []).length > 0,
+      ),
+  );
+}
+
+/**
+ * Every problem of the checkout at `root`, how many tracked files it holds, and whether it is a store with its example
+ * deleted, whose example layer is then not checked.
+ */
+export function checkLayers(root: string): {
+  files: number;
+  problems: string[];
+  noExample: boolean;
+} {
+  const { files, read, map } = checkout(root);
   const noExample =
     wasSetUp(readTemplateRecord(root)) &&
     !files.some((file) =>

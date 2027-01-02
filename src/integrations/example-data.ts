@@ -1,13 +1,14 @@
 /**
- * Stops the build of a store that would publish the example's data: the fake phone, a placeholder .example address or
+ * Stops the production build of a store that would publish the example's data: the fake phone, a placeholder .example address or
  * a text of the example store. template.json says which texts those are, and whether this is a store that was set up
- * (docs/store-and-core.md). A preview and a demo store only warn, and the template itself builds with no word.
+ * (docs/store-and-core.md). Every other build warns, as a demo store's does: one by hand, one in CI, a preview and the
+ * CMS's own, so that the example data can still be replaced there. The template itself builds with no word.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
-import { isPreviewBuild } from '../lib/seo/preview.ts';
+import { isProductionBuild } from '../lib/seo/preview.ts';
 import { FAKE_WHATSAPP_PHONE } from '../lib/settings/whatsapp-phone.ts';
 import {
   RECORD_FILE,
@@ -104,7 +105,7 @@ function addressLeftover(site: string | undefined): string[] {
  * the config as for a build (Knip does, through the Vitest config), and must not stop there.
  */
 export function exampleDataIntegration(
-  env?: Parameters<typeof isPreviewBuild>[0],
+  env?: Parameters<typeof isProductionBuild>[0],
 ): AstroIntegration {
   let root = '';
   let site: string | undefined;
@@ -116,12 +117,19 @@ export function exampleDataIntegration(
         site = config.site;
       },
       'astro:build:start': ({ logger }) => {
+        /** Stops a production build with the message; any other build warns. */
+        const refuse = (message: string): void => {
+          if (isProductionBuild(env)) throw new Error(message);
+          logger.warn(message);
+        };
         const record = readTemplateRecord(root);
         if (!record) {
-          if (!existsSync(path.join(root, RECORD_FILE))) return;
-          throw new Error(
-            `${RECORD_FILE} cannot be read: restore it from git (docs/store-and-core.md).`,
-          );
+          if (existsSync(path.join(root, RECORD_FILE))) {
+            refuse(
+              `${RECORD_FILE} cannot be read: restore it from git (docs/store-and-core.md).`,
+            );
+          }
+          return;
         }
         if (record.setup === 'none') return;
         const leftovers = [
@@ -129,14 +137,10 @@ export function exampleDataIntegration(
           ...contentLeftovers(root, record),
         ];
         if (leftovers.length === 0) return;
-        const list = leftovers.map((leftover) => `- ${leftover}`).join('\n');
-        if (record.setup === 'demo' || isPreviewBuild(env)) {
-          logger.warn(`This store still holds example data:\n${list}`);
-          return;
-        }
-        throw new Error(
-          `This store still holds example data, so it cannot be published:\n${list}`,
-        );
+        const message = `This store still holds example data:\n${leftovers.map((leftover) => `- ${leftover}`).join('\n')}`;
+        // A demo store shows the example on purpose.
+        if (record.setup === 'demo') logger.warn(message);
+        else refuse(message);
       },
     },
   };

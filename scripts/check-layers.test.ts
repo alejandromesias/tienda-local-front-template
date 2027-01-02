@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   checkLayers,
+  coreFilesNaming,
   type LayerMap,
   layerProblems,
   nameProblems,
@@ -341,4 +342,36 @@ describe('checkLayers with the example deleted', () => {
     },
     60_000,
   );
+});
+
+describe('coreFilesNaming', () => {
+  it('names the core files that hold a name, and no file that may hold it', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+    const write = (file: string, text: string): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+    };
+    try {
+      execFileSync('git', ['init'], { cwd: root });
+      write(
+        'layers.json',
+        JSON.stringify(
+          layersFile({ nameAllowed: { 'src/lib/allowed.ts': 'why' } }),
+        ),
+      );
+      write('README.md', 'Nube Roja');
+      write('src/lib/a.ts', 'the nube-roja key');
+      write('src/lib/allowed.ts', 'Nube Roja');
+      write('src/lib/nube_roja.ts', '');
+      write('src/lib/other.ts', 'Nube Rojas, examples/nube');
+      write('src/content/a.md', 'Nube Roja');
+      execFileSync('git', ['add', '-A'], { cwd: root });
+      expect(coreFilesNaming(root, 'Nube Roja')).toEqual([
+        'src/lib/a.ts',
+        'src/lib/nube_roja.ts',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 60_000);
 });
