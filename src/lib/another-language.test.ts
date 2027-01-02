@@ -265,6 +265,7 @@ describe('the readers in the other language', () => {
       title: 'Xcup',
       description: 'A xcup.',
       descriptionHtml: undefined,
+      benefits: undefined,
       variants: [
         { ...main?.variants[0], title: 'Xred' },
         { ...main?.variants[1] },
@@ -282,6 +283,36 @@ describe('the readers in the other language', () => {
         ['TDA-CUP-001-B', 12, true],
       ],
     ]);
+  });
+
+  it('shows no text of the main product that its translation leaves out', async () => {
+    put('products', 'kit', {
+      data: {
+        title: 'Juego',
+        sku: 'TDA-KIT-001',
+        images: [image],
+        price: usd(20),
+        variants: [],
+        tags: [],
+        categories: ['cups'],
+        benefits: ['Ahorra'],
+        includes: ['2 tazas'],
+        promo: 'Lleva 2',
+      },
+      body: 'Un juego.',
+      rendered: { html: '<p>Un juego.</p>' },
+    });
+    put('productsXx', 'kit', { data: { title: 'Xkit', variants: [] } });
+
+    expect(await commerceFor(XX).getProduct('kit')).toMatchObject({
+      title: 'Xkit',
+      description: '',
+      descriptionHtml: undefined,
+      benefits: undefined,
+      includes: undefined,
+      promo: undefined,
+      price: usd(20),
+    });
   });
 
   it('gives the whole main product when it is not translated', async () => {

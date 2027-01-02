@@ -32,12 +32,14 @@ describe('the theme key', () => {
   });
 });
 
-// A store that names its shop and product pages otherwise, and changes nothing else.
+// A store that names its shop and product pages otherwise, and changes nothing else. It has one language here,
+// whatever the store's own list is: another one adds its pages (src/lib/another-language.test.ts).
 describe('with other address words', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.doMock('./store.config.ts', () => ({
       ...config,
+      SITE_LANGUAGES: [config.ROOT_LANGUAGE],
       ADDRESS_WORDS: {
         es: {
           ...config.ADDRESS_WORDS.es,

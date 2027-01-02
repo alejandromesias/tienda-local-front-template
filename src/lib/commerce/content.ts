@@ -187,7 +187,11 @@ interface ProductTexts {
   promo?: string;
 }
 
-/** The product with the texts of its translation. Prices, SKUs, stock and photos stay those of the main one. */
+/**
+ * The product with the texts of its translation. Prices, SKUs, stock and photos stay those of the main one. A text
+ * the translation leaves out is not shown, so a page never mixes two languages; only a variant keeps its main
+ * name, since a customer must be able to choose it.
+ */
 function productIn(
   entry: ProductEntry,
   translation: ProductEntry | undefined,
@@ -196,21 +200,18 @@ function productIn(
   if (!translation) return product;
   const texts = translation.data as unknown as ProductTexts;
   const names = new Map(texts.variants.map((v) => [v.id, v.title]));
-  const body = translation.body?.trim() ? translation.body : undefined;
   return {
     ...product,
     title: texts.title,
-    ...(body !== undefined && {
-      description: plainText(body),
-      descriptionHtml: translation.rendered?.html || undefined,
-    }),
+    description: plainText(translation.body ?? ''),
+    descriptionHtml: translation.rendered?.html || undefined,
     variants: product.variants.map((variant) => ({
       ...variant,
       title: names.get(variant.id) ?? variant.title,
     })),
-    ...(texts.benefits && { benefits: filled(texts.benefits) }),
-    ...(texts.includes && { includes: filled(texts.includes) }),
-    ...(texts.promo && { promo: texts.promo }),
+    benefits: texts.benefits && filled(texts.benefits),
+    includes: texts.includes && filled(texts.includes),
+    promo: texts.promo || undefined,
   };
 }
 

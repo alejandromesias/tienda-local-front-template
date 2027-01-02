@@ -73,6 +73,7 @@ async function renderPage(
   });
   return container.renderToString(Layout, {
     props: {
+      lang: LANGUAGE,
       title: 'Página de prueba',
       description: 'Descripción de prueba',
       ...props,

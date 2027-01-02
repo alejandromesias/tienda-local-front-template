@@ -24,7 +24,7 @@ import {
 } from '../lib/settings';
 import { ogLocale } from '../lib/locale';
 import { textDefaults } from '../lib/translations';
-import { ROOT_LANGUAGE, type SiteLanguage } from '../store.config.ts';
+import type { SiteLanguage } from '../store.config.ts';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/site/share-image.jpg';
@@ -53,7 +53,7 @@ interface Props {
   localBusiness?: boolean;
 }
 
-const { localBusiness = false, lang = ROOT_LANGUAGE } = Astro.props;
+const { localBusiness = false, lang } = Astro.props;
 // A preview build (staging, a pull request) is never indexed, whatever the page asks.
 const noindex = Astro.props.noindex === true || isPreviewBuild();
 const site = await getSettings('site', lang);

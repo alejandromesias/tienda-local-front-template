@@ -50,16 +50,25 @@ export function translationSchemas(language: Language = DEFAULT_LANGUAGE) {
       en: 'Names of the variants. One not listed keeps the name of the main product.',
     }),
     benefits: list({
-      es: ['Beneficios', 'Beneficios en este idioma.'],
-      en: 'Benefits in this language.',
+      es: [
+        'Beneficios',
+        'Beneficios en este idioma. Si no pones ninguno, no se muestran.',
+      ],
+      en: 'Benefits in this language. With none, the page shows none.',
     }),
     includes: list({
-      es: ['Incluye', 'Lo que trae el combo, en este idioma.'],
-      en: 'What the combo holds, in this language.',
+      es: [
+        'Incluye',
+        'Lo que trae el combo, en este idioma. Si no pones nada, no se muestra.',
+      ],
+      en: 'What the combo holds, in this language. With none, the page shows none.',
     }),
     promo: t(string().optional(), {
-      es: ['Promoción', 'Texto de la promoción en este idioma.'],
-      en: 'Text of the offer in this language.',
+      es: [
+        'Promoción',
+        'Texto de la promoción en este idioma. Si lo dejas vacío, no se muestra.',
+      ],
+      en: 'Text of the offer in this language. Left empty, it is not shown.',
     }),
   });
 

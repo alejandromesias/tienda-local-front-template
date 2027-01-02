@@ -25,6 +25,12 @@ vi.mock('../translated-entry', () => ({
   }),
 }));
 
+// One language, whatever the store has: src/lib/another-language.test.ts has the sitemap of two.
+vi.mock('../../store.config.ts', async (importOriginal) => {
+  const config = await importOriginal<typeof import('../../store.config.ts')>();
+  return { ...config, SITE_LANGUAGES: [config.ROOT_LANGUAGE] };
+});
+
 /** The route context with only the site address, which is all the endpoint reads. */
 function contextFor(site: URL | undefined): APIContext {
   return { site } as unknown as APIContext;

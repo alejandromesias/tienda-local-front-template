@@ -21,6 +21,9 @@ import {
   storePagesIntegration,
 } from './store-pages';
 
+/** The pages of one language: the home page and one per view. */
+const PAGES_PER_LANGUAGE = 8;
+
 const words = (changed: Partial<AddressWords> = {}): AddressWords => ({
   shop: 'tienda',
   product: 'producto',
@@ -37,7 +40,9 @@ const publicDir = new URL('../../public/', import.meta.url);
 
 describe('storePages', () => {
   it('names each view once, at the address of the store config', () => {
-    expect(storePages(SITE_LANGUAGES, ADDRESS_WORDS)).toEqual([
+    const [first] = SITE_LANGUAGES;
+
+    expect(storePages([first], ADDRESS_WORDS)).toEqual([
       { pattern: '/', view: 'Home.astro' },
       { pattern: '/tienda/', view: 'Shop.astro' },
       { pattern: '/tienda/[categoria]/', view: 'Category.astro' },
@@ -207,7 +212,9 @@ describe('storePagesIntegration', () => {
     expect(injectRoute.mock.calls[1]).toEqual([
       { pattern: '/tienda/', entrypoint: new URL('views/Shop.astro', srcDir) },
     ]);
-    expect(injectRoute).toHaveBeenCalledTimes(8);
+    expect(injectRoute).toHaveBeenCalledTimes(
+      PAGES_PER_LANGUAGE * SITE_LANGUAGES.length,
+    );
     expect(addWatchFile).toHaveBeenCalledWith(
       new URL('store.config.ts', srcDir),
     );
@@ -218,6 +225,7 @@ describe('storePagesIntegration', () => {
     const config = await import('../store.config');
     vi.doMock('../store.config.ts', () => ({
       ...config,
+      SITE_LANGUAGES: ['es'],
       ADDRESS_WORDS: { es: words({ shop: 'fonts', about: 'sobre mí' }) },
     }));
     const fresh = await import('./store-pages');
