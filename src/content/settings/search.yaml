@@ -1,12 +1,12 @@
 kind: "search"
-placeholder: "Buscar café o accesorio"
+placeholder: "Buscar productos"
 popularLabel: "Populares"
 categoriesLabel: "Categorías"
 popular:
-  - "loja"
-  - "intag"
-  - "madrugada"
   - "taza"
+  - "cuaderno"
+  - "mochila"
+  - "lámpara"
 emptyText: "No encontramos resultados para «{q}». Prueba con otra palabra."
 resultCount:
   one: "{n} resultado"

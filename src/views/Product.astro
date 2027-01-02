@@ -21,7 +21,9 @@ const routes = routesFor(lang);
 const catalog = commerceFor(lang);
 const T = await getPage('product', lang);
 const values = await getStoreValues(lang);
+// The layout already preloads the body font, so a theme with one font for both adds nothing here.
 const headingFont = themeFontFile('heading');
+const preloadHeading = headingFont !== themeFontFile('body');
 
 export async function getStaticPaths() {
   // A CMS preview also has the page of a hidden product, so an editor sees it while preparing it.
@@ -55,7 +57,7 @@ const zoom = resolveZoom(T.imageZoom, product.images[0] !== undefined, {
   ogImage={product.images[0]?.src}
   ogImageAlt={product.images[0]?.alt}
 >
-  <link slot="head" rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+  {preloadHeading && <link slot="head" rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />}
   <script
     slot="head"
     is:inline

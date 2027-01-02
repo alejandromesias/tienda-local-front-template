@@ -10,7 +10,9 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 describe('themeFontFile', () => {
   it('names the two files the pages preload', () => {
     expect(themeFontFile('body')).toBe('/fonts/Manrope-Latin-Variable.woff2');
-    expect(themeFontFile('heading')).toBe('/fonts/Fraunces-SemiBold.woff2');
+    expect(themeFontFile('heading')).toBe(
+      '/fonts/Manrope-Latin-Variable.woff2',
+    );
   });
 
   // A preload of a file that no @font-face declares would download a font the page never uses.

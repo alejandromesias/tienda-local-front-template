@@ -134,7 +134,7 @@ const bodyFont = themeFontFile('body');
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImageUrl} />
     {shareImageAlt && <meta name="twitter:image:alt" content={shareImageAlt} />}
-    {/* Manrope is self-hosted in public/fonts/ (declared in theme.css, which names its file) and preloaded, so the body text does not wait for it. Fraunces is not preloaded here: on the home page a preload delayed LCP, so the stand-in serif is sized to Fraunces instead (theme.css). A page whose title is set in Fraunces preloads that face through its head slot. */}
+    {/* The body font is self-hosted in public/fonts/ (declared in theme.css, which names its file) and preloaded, so the body text does not wait for it. The headline font is not preloaded here: on the home page a preload delayed LCP, so a stand-in face is sized to it instead (theme.css). A page whose title needs the headline font at once preloads it through its head slot. */}
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     {/* Restores the stored theme before the first paint; see src/lib/ui/theme.ts. */}
     <script is:inline set:html={THEME_RESTORE_SCRIPT} />

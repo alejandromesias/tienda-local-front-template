@@ -2,7 +2,7 @@
 
 A white-label online store for Ecuadorian businesses. Astro and Tailwind, static, in Spanish, prices in USD. Visitors browse, fill a cart and send the order by WhatsApp: there is no backend and no payment on the site. The content is edited in files or in AnangkeCMS.
 
-It ships with an example store, **Madrugal**, an invented coffee shop with a fake phone number. To make a real store from it, read [docs/store-and-core.md](docs/store-and-core.md).
+It ships with an example store, **Tienda Ejemplo**, an invented general store with a fake phone number. To make a real store from it, read [docs/store-and-core.md](docs/store-and-core.md). A second example with a look of its own, the coffee shop Madrugal, is kept whole in [examples/madrugal/](examples/madrugal/README.md).
 
 ## Requirements
 

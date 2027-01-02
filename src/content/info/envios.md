@@ -1,16 +1,16 @@
 ---
 title: "Envíos y *entregas*"
-summary: "Envío gratis desde {threshold}. Es una tienda de demostración: no se envía nada."
+summary: "Envío gratis desde {threshold}. El tiempo y el valor se confirman por WhatsApp."
 order: 1
 ---
 
 ## ¿Cuánto demora el envío?
 
-Es una tienda de demostración: no se envía nada.
+Depende de tu ciudad. Te confirmamos el tiempo de entrega por WhatsApp.
 
-## ¿Cuál es el valor del envío?
+## ¿Cuánto cuesta el envío?
 
-Cuando tu pedido llega al monto de envío gratis, el envío es gratis.
+Cuando tu pedido llega al monto de envío gratis, no pagas envío. Si es menor, te confirmamos el valor por WhatsApp.
 
 ## ¿Qué medios de pago reciben?
 
@@ -18,4 +18,6 @@ Cuando tu pedido llega al monto de envío gratis, el envío es gratis.
 - Transferencia
 - Tarjeta, con un recargo adicional
 
-**Es una tienda de demostración: no se cobra nada.** Mira los [medios de pago](/#faq-pagos).
+Mira los [medios de pago](/#faq-pagos).
+
+**Es una tienda de ejemplo: no se cobra ni se entrega nada.**
