@@ -34,7 +34,7 @@ const linePartIds = ['cart-shipping', 'cart-totals', 'cart-checkout'];
 /** Saves one sent order in the browser's storage, as a real send does, and reloads so the page reads it. */
 async function seedPastOrder(page: Page, ref: string): Promise<void> {
   await page.evaluate(
-    ({ key, orderRef }) => {
+    ({ key, orderRef, currency }) => {
       const order = {
         ref: orderRef,
         createdAt: Date.now(),
@@ -44,14 +44,14 @@ async function seedPastOrder(page: Page, ref: string): Promise<void> {
             productHandle: 'p',
             title: 'Producto',
             variantTitle: 'Default Title',
-            price: { amount: 10, currency: CURRENCY },
+            price: { amount: 10, currency },
             quantity: 1,
           },
         ],
       };
       localStorage.setItem(key, JSON.stringify([order]));
     },
-    { key: ORDERS_KEY, orderRef: ref },
+    { key: ORDERS_KEY, orderRef: ref, currency: CURRENCY },
   );
   await page.reload();
 }
