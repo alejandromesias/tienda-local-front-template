@@ -31,7 +31,9 @@ const RULES = (
 /** The code of an .astro file: its frontmatter and its scripts. */
 function astroCode(text: string): string[] {
   const frontmatter = /^---\r?\n([\s\S]*?)^---/m.exec(text)?.[1] ?? '';
-  const scripts = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
+  const scripts = [
+    ...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi),
+  ];
   return [frontmatter, ...scripts.map((found) => found[1] as string)];
 }
 
