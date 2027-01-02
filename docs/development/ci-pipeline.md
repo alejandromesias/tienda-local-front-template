@@ -7,7 +7,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | Workflow | Trigger | Job | What it runs | Limit |
 | --- | --- | --- | --- | --- |
 | `ci.yml` | push to `main`, pull request, by hand | `fast` | actionlint, gitleaks, then `npm run check -- --fast` (check.fast in `tooling/project.config.ts`) | 25 min |
-| | | `e2e` | `node scripts/check.ts --e2e-only` (check.e2e); passes at once while the list is empty | 40 min |
+| | | `e2e` | `node scripts/check.ts --e2e-only`: the steps of check.e2e (the build, the browser suite, the Shopify build) | 40 min |
 | | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement ("Mutation testing" below); pull requests and manual starts only, not a push to `main`; ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
 | `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet; runs even when `mutation.level` is `off` (someone asked for it) | 240 min |
