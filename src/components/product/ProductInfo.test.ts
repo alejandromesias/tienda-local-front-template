@@ -26,9 +26,12 @@ const WHATSAPP: WhatsAppSettings = {
   missingPhoneMessage: 'Missing phone',
 };
 
+const SOLD_OUT = 'None left';
+
 vi.mock('../../lib/settings', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/settings')>()),
   getWhatsApp: async () => WHATSAPP,
+  getSettings: async () => ({ badges: { agotado: SOLD_OUT } }),
 }));
 
 // The copy keys the component draws.
@@ -111,6 +114,38 @@ describe('ProductInfo order buttons', () => {
     expect(link?.getAttribute('href')).toBe(
       whatsappCheckoutUrl([productCartLine(order, first, 1)], WHATSAPP),
     );
+  });
+});
+
+describe('ProductInfo of a product with nothing to sell', () => {
+  const soldOut = (...left: string[]): Product => {
+    const product = makeProduct();
+    return {
+      ...product,
+      variants: product.variants.map((v) => ({
+        ...v,
+        available: left.includes(v.id),
+      })),
+    };
+  };
+  const badge = async (product: Product) =>
+    (await renderInfo(undefined, product))
+      .querySelector('[data-product-price]')
+      ?.parentElement?.textContent?.includes(SOLD_OUT);
+
+  it('shows the sold-out badge beside the price, and keeps the WhatsApp button', async () => {
+    expect(await badge(soldOut())).toBe(true);
+    const doc = await renderInfo(undefined, soldOut());
+    expect(
+      doc.querySelector('[data-add-to-cart] button')?.hasAttribute('disabled'),
+    ).toBe(true);
+    expect(
+      doc.querySelector('[data-order-whatsapp] a')?.getAttribute('href'),
+    ).toContain('https://wa.me/');
+  });
+
+  it('shows no badge while one variant can be bought', async () => {
+    expect(await badge(soldOut('v2'))).toBe(false);
   });
 });
 

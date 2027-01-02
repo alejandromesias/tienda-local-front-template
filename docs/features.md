@@ -38,6 +38,7 @@ The browser keeps at most 4 orders, each for 24 hours. "Pedidos anteriores" list
 
 - On a phone the order bar is sticky. `mobileBar` in `src/content/pages/product.yaml` picks `compact` (the default, see [motion.md](motion.md)) or `labeled`.
 - With other products or another variant in the cart, the WhatsApp button first asks: add it to the cart, order it alone, or cancel (`src/lib/ui/product-order.ts`).
+- A product with nothing left to buy shows the sold-out badge beside its price and its cart button is off. The WhatsApp button stays, so a customer can ask for it.
 - Two or more photos make a row that snaps, with dots on a phone and small photos from `md` (`src/lib/ui/photo-row.ts`).
 - A photo zoom is on unless `imageZoom` is off (`src/lib/ui/photo-zoom.ts`).
 - The CMS preview patches the page without loading scripts; `src/components/site/PreviewScripts.astro` starts them again there. A normal build loads nothing for it.
