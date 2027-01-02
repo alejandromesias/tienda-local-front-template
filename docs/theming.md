@@ -159,7 +159,7 @@ It draws one layout for both `variant`s and no packshots.
 
 ### What a replacement keeps
 
-It gets the core component's props: `type`, `copy`, the section's catalog data (`CatalogData` in `src/lib/pages/sections.ts`), `lang` and `first`. It also has to keep what the rest of the site relies on:
+It gets the core component's props: `type`, `copy`, the section's catalog data (`CatalogData` in `src/lib/pages/sections.ts`), `lang` and `first`. The copy arrives with `{store}`, `{city}`, `{threshold}` and `{surcharge}` already filled in, in the language of the page. It also has to keep what the rest of the site relies on:
 
 - **The anchor.** `id={copy.anchor}`, which menu, footer and help links point at; with `scroll-mt-24` the header does not cover it. The map has no anchor of its own: its id is always `CONTACT_MAP_ANCHOR` from `src/lib/routes.ts` (`mapa`). A replaced `faq` also keeps each question's id (`<details id={item.anchor}>`) and calls `initFaqLinks()` from `src/lib/ui/faq-links.ts`.
 - **`data-cms` marks** where the core's section has them (`cmsMark()`), so the CMS preview still opens the right field on a click.
@@ -171,15 +171,27 @@ It gets the core component's props: `type`, `copy`, the section's catalog data (
 
 A replacement may have its own `<script>`. The core component's script is not sent for a section that is replaced, so start again what you need from `src/lib/ui/`.
 
+### Core parts a theme may use
+
+Each one reads the settings itself, so the theme hands it what its own props hold. The paths are under `src/components/`.
+
+| Part | What it draws |
+| --- | --- |
+| `ProductCard.astro` | The card of one product, with its add button: `lang`, `product`, optional `headingLevel`. The grid around it is the theme's |
+| `WhatsAppButton.astro` | A button that opens WhatsApp to the store: `lang`, and either `text` or `storeMessage` (`greeting` or `offers`). It takes the `Button` props, and is off while the store has no number |
+| `contact/ContactCards.astro` | The contact cards: `lang`, `copy={copy.cards}`, `addressLink` |
+| `contact/ContactForm.astro` | The form that writes the message in WhatsApp: `lang`, `copy={copy.form}` |
+
+```astro
+<ProductCard lang={lang} product={product} />
+<WhatsAppButton lang={lang} storeMessage="offers" external>{copy.buttonLabel}</WhatsAppButton>
+```
+
+A part is added by naming it in `THEME_PARTS` of `tooling/dependency-cruiser/dependency-cruiser.cjs` and in this table.
+
 ### What a replacement may import
 
-Types, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers, `store.config.ts` or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, and `src/lib/theme-boundaries.test.ts` for `.astro` and `.css` files). That test reads the imports of the frontmatter, the scripts and the stylesheets. It does not see `import.meta.glob`, an `import()` in the markup or with a `${…}` path, a `<script src>`, an `@import` in a `<style>` or without quotes, or a path written from the root.
-
-So a replacement draws only what its props hold. It cannot:
-
-- fill `{store}`, `{city}`, `{threshold}` or `{surcharge}` in copy, which some texts of `faq`, `howToOrder` and the hero's chips use;
-- link to WhatsApp, since the number is a setting;
-- reuse the product card (`ProductCard.astro`) or the contact form, which are core components outside `ui/`.
+Types, the parts above, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers, `store.config.ts` or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, and `src/lib/theme-boundaries.test.ts` for what that check does not read). In `src/theme/`, write the path of an `import()`, an `import.meta.glob` or a `<script src>` as plain text: one built as the code runs cannot be checked, so the test refuses it.
 
 ### What the type check covers
 

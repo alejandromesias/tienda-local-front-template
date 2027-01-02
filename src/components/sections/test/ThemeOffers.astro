@@ -1,0 +1,16 @@
+---
+// Stands in for a theme's offers section, for SectionList.test.ts: its own layout, and the core's WhatsApp
+// button with the store's offers message.
+import type { SectionComponentProps } from '../../../lib/pages/sections';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import WhatsAppButton from '../../WhatsAppButton.astro';
+
+type Props = SectionComponentProps<'offers'>;
+
+const { copy, lang } = Astro.props;
+---
+
+<section id={copy.anchor} data-theme="offers" class="page-container scroll-mt-24 text-center">
+  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+  <WhatsAppButton lang={lang} storeMessage="offers" external>{copy.buttonLabel}</WhatsAppButton>
+</section>

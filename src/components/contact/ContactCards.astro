@@ -13,7 +13,7 @@
 import { formatPhoneDisplay, whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { cmsMark } from '../../lib/cms-mark';
 import type { SectionProps } from '../../lib/pages/sections';
-import { fillStore, getSettings, getStore, getStoreValues, getWhatsApp } from '../../lib/settings';
+import { getSettings, getStore, getWhatsApp } from '../../lib/settings';
 import { whatsAppPhoneField } from '../../lib/settings/whatsapp-phone';
 import { isExternalLink } from '../../lib/site/address';
 import { socialAccount } from '../../lib/site/links';
@@ -64,7 +64,6 @@ const { copy, lang, addressLink } = Astro.props;
 const store = await getStore(lang);
 const { newTabHint } = await getSettings('site', lang);
 const whatsapp = await getWhatsApp(lang);
-const values = await getStoreValues(lang);
 // The WhatsApp card and its link use the resolved order number; the phone card shows the business phone.
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
@@ -93,7 +92,7 @@ const primaryCard: ContactCard = {
   mark: whatsAppPhoneField(await getSettings('whatsapp', lang)),
   helper: copy.whatsapp.helper,
   // Without digits the card has no link, so it reads as unavailable.
-  href: hasPhone ? whatsappTextUrl(phone, fillStore(copy.whatsapp.prefill, values)) : undefined,
+  href: hasPhone ? whatsappTextUrl(phone, copy.whatsapp.prefill) : undefined,
   external: true,
   highlight: true,
   disabled: !hasPhone,

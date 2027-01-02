@@ -7,6 +7,14 @@
 //   - a package that is imported for types only uses `import type` (dependencyTypesNot: ['type-only']).
 const SRC = '^src/';
 const TESTS = '(\\.test\\.tsx?$|/test/|/tests/)';
+// The core components under src/components/ that a theme may draw with, beside ui/ and icons/. Each reads the
+// settings itself, so the theme reads none. docs/theming.md lists the same ones, and a test holds the two equal.
+const THEME_PARTS = [
+  'ProductCard',
+  'WhatsAppButton',
+  'contact/ContactCards',
+  'contact/ContactForm',
+];
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -121,7 +129,8 @@ module.exports = {
     },
 
     // The theme layer (src/theme/, docs/theming.md). dependency-cruiser reads no .astro or .css file, so
-    // src/lib/theme-boundaries.test.ts applies every rule named theme-* to the imports of those files.
+    // src/lib/theme-boundaries.test.ts applies these rules, and the ones above, to the imports of those files, and
+    // to the imports no module graph shows (such as import.meta.glob).
     {
       name: 'theme-through-section-list',
       comment:
@@ -159,7 +168,7 @@ module.exports = {
     {
       name: 'theme-takes-ui-and-pure-helpers',
       comment:
-        "A theme component draws from its props, so it works with any store's content and survives core updates: it may import types, the ui parts, the icons and the helpers that read no content or setting, but no content file, reader or other core component.",
+        "A theme component draws from its props, so it works with any store's content and survives core updates: it may import types, the ui parts, the icons, the core parts listed above and the helpers that read no content or setting, but no content file, reader or other core component.",
       severity: 'error',
       from: { path: '^src/theme/' },
       to: {
@@ -167,6 +176,7 @@ module.exports = {
         pathNot: [
           '^src/theme/',
           '^src/components/(ui|icons)/',
+          `^src/components/(${THEME_PARTS.join('|')})\\.astro$`,
           '^src/lib/((cms-mark|locale|money|routes|text)\\.ts$|(catalog|contact|home|ui)/)',
         ],
         dependencyTypesNot: ['type-only'],

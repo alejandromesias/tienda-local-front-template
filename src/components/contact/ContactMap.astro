@@ -11,15 +11,13 @@
 import { cmsMark } from '../../lib/cms-mark';
 import type { SectionProps } from '../../lib/pages/sections';
 import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
-import { fillStore, getStoreValues } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
 import type { SiteLanguage } from '../../store.config.ts';
 
 type Props = SectionProps<'map'> & { lang: SiteLanguage };
 
-const { copy, src, href, lang } = Astro.props;
-const values = await getStoreValues(lang);
+const { copy, src, href } = Astro.props;
 ---
 
 {
@@ -31,7 +29,7 @@ const values = await getStoreValues(lang);
             <span class="flex size-12 items-center justify-center rounded-pill bg-primary text-on-primary">
               <Icon name="map-pin" size={22} />
             </span>
-            <p class="rounded-pill bg-surface-raised px-4 py-2 text-label leading-5 font-semibold text-ink">{fillStore(copy.fallback, values)}</p>
+            <p class="rounded-pill bg-surface-raised px-4 py-2 text-label leading-5 font-semibold text-ink">{copy.fallback}</p>
           </div>
           <iframe
             {...cmsMark('settings/store#location')}

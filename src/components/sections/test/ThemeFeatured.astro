@@ -1,0 +1,17 @@
+---
+// Stands in for a theme's featured section, for SectionList.test.ts: the core's product card in its own layout.
+import type { SectionComponentProps } from '../../../lib/pages/sections';
+import ProductCard from '../../ProductCard.astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+
+type Props = SectionComponentProps<'featured'>;
+
+const { copy, products, lang } = Astro.props;
+---
+
+<section id={copy.anchor} data-theme="featured" class="page-container scroll-mt-24">
+  <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+  <ul class="grid gap-4 md:grid-cols-3">
+    {products.map((product) => <li><ProductCard lang={lang} product={product} /></li>)}
+  </ul>
+</section>
