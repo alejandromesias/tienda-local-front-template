@@ -47,12 +47,19 @@ export async function addProduct(
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
   }
   // On a phone the quantity picker shows only where the buy bar is in its own place in the page.
-  if (more > 0)
+  if (more > 0) {
     await page
       .locator('[data-product-bar] + *')
       .evaluate((after) =>
         after.scrollIntoView({ block: 'center', behavior: 'instant' }),
       );
+    // The bar takes its place a moment after the scroll and then moves into it. A press before that misses, and
+    // the retry scrolls the bar out of its place again.
+    await expect(page.locator('[data-quantity]')).not.toHaveAttribute('inert');
+    await page.evaluate(() =>
+      Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+    );
+  }
   for (let i = 0; i < more; i += 1)
     await page.getByRole('button', { name: copy.quantityIncrease }).click();
   // By its place, not its name: stuck with more than one, the button says how many it adds.
