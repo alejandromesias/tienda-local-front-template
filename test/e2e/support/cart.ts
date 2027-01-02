@@ -8,6 +8,7 @@ import {
   productPageCopy,
   type Variant,
 } from './content';
+import { settledBox } from './layout';
 
 /** The cart drawer, found by its role and name. */
 export const cartDrawer = (page: Page): Locator =>
@@ -46,15 +47,22 @@ export async function addProduct(
     await chip.click();
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
   }
-  // On a phone the quantity picker shows only where the buy bar is in its own place in the page.
-  if (more > 0)
+  const increase = page.getByRole('button', { name: copy.quantityIncrease });
+  if (more > 0) {
+    // On a phone the quantity picker shows only where the buy bar is in its own place in the page. It has to be
+    // there and at rest before the click: a click on a moving button scrolls the page to try again, and the bar
+    // then hides the picker for good.
     await page
       .locator('[data-product-bar] + *')
       .evaluate((after) =>
         after.scrollIntoView({ block: 'center', behavior: 'instant' }),
       );
-  for (let i = 0; i < more; i += 1)
-    await page.getByRole('button', { name: copy.quantityIncrease }).click();
+    await expect(
+      page.locator('[data-quantity]').filter({ has: increase }),
+    ).not.toHaveAttribute('inert');
+    await settledBox(increase);
+  }
+  for (let i = 0; i < more; i += 1) await increase.click();
   // By its place, not its name: stuck with more than one, the button says how many it adds.
   await page.locator('[data-add-to-cart] button').click();
   await expectCartOpen(page);
