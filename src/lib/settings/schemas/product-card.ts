@@ -108,8 +108,11 @@ export const productCardSchema = (language: Language = DEFAULT_LANGUAGE) => {
           en: 'Badge of a product with free shipping.',
         }),
         agotado: text({
-          es: ['Insignia: agotado', 'Insignia de un producto agotado.'],
-          en: 'Badge of a sold-out product.',
+          es: [
+            'Insignia: agotado',
+            'Insignia de un producto agotado, en su tarjeta y junto al precio en su página.',
+          ],
+          en: 'Badge of a sold-out product, on its card and beside the price on its page.',
         }),
       }),
       {

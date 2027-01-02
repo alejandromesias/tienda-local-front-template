@@ -14,8 +14,9 @@ import { textDefaults } from '../../lib/translations';
 import type { SiteLanguage } from '../../store.config.ts';
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
-import { getWhatsApp } from '../../lib/settings';
+import { getSettings, getWhatsApp } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
+import Badge from '../ui/Badge.astro';
 import BenefitList from '../ui/BenefitList.astro';
 import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
@@ -41,6 +42,10 @@ if (!selected) throw new Error(`Product ${product.handle} has no variant to orde
 
 // The CMS finds a variant by its stored id, so with a made-up one its mark names the whole list.
 const priceMark = `products/${product.handle}#variants${product.variants.some((v) => v.idFilled) ? '' : `[id=${selected.id}].price.amount`}`;
+
+// The badge of the product's card, when no variant can be bought. A single sold-out one is struck through below.
+const { badges } = await getSettings('product-card', lang);
+const soldOut = !order.variants.some((variant) => variant.available);
 
 const legend = product.variantKind === 'option' ? copy.optionLegend : copy.flavorLegend;
 const hasChoice = order.variants.length > 1;
@@ -93,6 +98,7 @@ const VARIANT_CHIP =
       <span data-product-price {...cmsMark(priceMark)} class="font-body text-price-detail font-extrabold leading-10 tracking-[-0.01em] tabular-nums text-ink md:text-price-lg">
         {formatMoney(selected.price.amount, selected.price.currency)}
       </span>
+      {soldOut && <Badge kind="agotado" label={badges.agotado} mark="settings/product-card#badges.agotado" class="self-center" />}
       {facts && <span class="text-label font-medium text-ink-muted">{facts}</span>}
     </div>
     {singleTitle && <p class="mt-2 text-body font-medium text-ink">{singleTitle}</p>}
