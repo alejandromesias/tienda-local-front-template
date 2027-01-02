@@ -62,7 +62,8 @@ it; without a title it shows its own default (the key, with camelCase split: "Gr
   every field labelled "Accesible: …" has one, and that none hides a field a new product, category or list item needs.
 - **Defaults.** A hidden text or switch may have a default in `src/lib/content-defaults.ts`, one object per document, and the
   tables show it in the `Default` column. A store file may leave such a field out: the default is used, and a value the file
-  writes wins. A store in another language writes its own values in the files, or changes that file.
+  writes wins. A store whose first language is not
+  Spanish gives its own ([store-and-core.md](store-and-core.md#another-market)).
 - **The `draft` switch.** The CMS shows `draft` as its "Mostrar en el sitio" switch, on when `draft` is off.
 - `data:` documents (the JSON files) have no schema, so they can get labels only through hints.
 

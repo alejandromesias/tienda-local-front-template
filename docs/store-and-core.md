@@ -70,14 +70,14 @@ The tests need no change: the core's unit tests run with words of their own, and
 
 `src/store.config.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The core's unit tests run with fixed values of these (`test/core-settings.ts`), so changing them breaks none.
 
-The defaults of the texts a content file may leave out are Spanish and part of the core (`src/lib/content-defaults.ts`). A store whose first language is not Spanish writes every one of those texts in its content files; one left out shows in Spanish.
+The defaults of the texts a content file may leave out are Spanish and part of the core (`src/lib/spanish-texts.ts`). A store whose first language is another one gives its own in `src/store.translations.ts`: under the language's code, `collections: {}` and `textDefaults` with every text (the type names them). Then run `npm run content-model`, since [content-model.md](content-model.md) shows the defaults. Build once with `npm run build -- --force`: Astro keeps the content it read before, with the old defaults in it.
 
 ## Another language
 
 The site is in the first language of `SITE_LANGUAGES`, at the root. A store adds one under `/<code>/` without editing the core:
 
 1. **`src/store.config.ts`:** add the code to `SITE_LANGUAGES`, and its words to `ADDRESS_WORDS` (same `combos` word).
-2. **`src/store.translations.ts`:** under the code, `textDefaults` (every text of `src/lib/content-defaults.ts`; the type names them) and `collections`, a name of your own for each kind to translate: `products`, `categories`, `pages`, `settings`, `info`. `src/content.config.ts` declares them.
+2. **`src/store.translations.ts`:** under the code, `textDefaults` (every text of `src/lib/spanish-texts.ts`; the type names them) and `collections`, a name of your own for each kind to translate: `products`, `categories`, `pages`, `settings`, `info`. `src/content.config.ts` declares them.
 3. **Files:** in `src/content/<code>/<kind>/`, with the file names of the main ones. A page, settings or information file is written whole, like the main one; texts it may leave out come from `textDefaults`. `settings/store.yaml` holds the phone, the amounts and the address beside the opening hours. Left untranslated, its texts show in the first language; translated, every value is written twice and must be changed in both. A product holds only `title`, `variants` (`id` and `title`), `benefits`, `includes`, `promo`, `imageAlts` (the descriptions of the photos, in the order of the main product's; a photo with none takes the translated title) and the description as the body. A category holds `title` and `description`.
 4. **CMS:** in `anangke.json`, add the collections with the `permalink` of their pages, the addresses of the new pages under `pages`, and the search page under `reload`. `src/lib/cms-addresses.store.test.ts` names what is missing.
 

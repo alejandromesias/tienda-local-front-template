@@ -68,8 +68,8 @@ vi.mock('../store.config.ts', async (importOriginal) => {
 });
 
 vi.mock('../store.translations', async () => {
-  const { BUY_TEXT_DEFAULTS, CART_TEXT_DEFAULTS, TEXT_DEFAULTS } = await import(
-    './content-defaults'
+  const { SPANISH_BUY_TEXTS, SPANISH_CART_TEXTS, SPANISH_TEXTS } = await import(
+    './spanish-texts'
   );
   /** Default texts of the made-up language: those of the first one, marked. */
   const marked = <T>(value: T): T =>
@@ -81,17 +81,17 @@ vi.mock('../store.translations', async () => {
             marked(item),
           ]),
         ) as T);
-  const { analytics: _analytics, ...settings } = TEXT_DEFAULTS.settings;
+  const { analytics: _analytics, ...settings } = SPANISH_TEXTS.settings;
   const {
     mobileBar: _bar,
     imageZoom: _zoom,
     ...product
-  } = TEXT_DEFAULTS.pages.product;
+  } = SPANISH_TEXTS.pages.product;
   const textDefaults: TextDefaults = marked({
-    cart: CART_TEXT_DEFAULTS,
-    buy: BUY_TEXT_DEFAULTS,
+    cart: SPANISH_CART_TEXTS,
+    buy: SPANISH_BUY_TEXTS,
     settings,
-    pages: { ...TEXT_DEFAULTS.pages, product },
+    pages: { ...SPANISH_TEXTS.pages, product },
   });
   const TRANSLATIONS = {
     xx: {
