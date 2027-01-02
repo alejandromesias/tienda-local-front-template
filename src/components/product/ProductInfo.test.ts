@@ -299,6 +299,22 @@ describe('ProductInfo marks in the CMS preview', () => {
       doc.querySelector('[data-order-whatsapp] a')?.getAttribute('data-cms'),
     ).toBe('pages/product#orderWhatsapp');
   });
+
+  it('names the sold-out badge, beside the price', async () => {
+    vi.stubEnv('CMS_PREVIEW', 'true');
+    const product = makeProduct();
+    const doc = await renderInfo(undefined, {
+      ...product,
+      variants: product.variants.map((v) => ({ ...v, available: false })),
+    });
+    const badge = doc.querySelector(
+      '[data-cms="settings/product-card#badges.agotado"]',
+    );
+    expect(badge?.textContent).toBe(SOLD_OUT);
+    expect(badge?.parentElement).toBe(
+      doc.querySelector('[data-product-price]')?.parentElement,
+    );
+  });
 });
 
 describe('ProductInfo desktop fold', () => {
