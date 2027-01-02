@@ -1,11 +1,12 @@
-// The headline font is preloaded on the product page only. Its title is set in Fraunces at once, so the
-// preload lets the face arrive early; the home page does not preload it, since a preload there delayed its LCP.
+// The headline font is preloaded on the product page only. Its title is set in that face at once, so the
+// preload lets it arrive early; the home page does not preload it, since a preload there delayed its LCP.
+// This theme uses one face for both, so the product page preloads the same file twice.
 import type { Page } from '@playwright/test';
 import { buyableProduct } from './support/content';
 import { expect, test } from './support/fixtures';
 
 const MANROPE = '/fonts/Manrope-Latin-Variable.woff2';
-const FRAUNCES_SEMIBOLD = '/fonts/Fraunces-SemiBold.woff2';
+const HEADLINE = MANROPE;
 
 /** The preloaded font files of the page, in document order. */
 async function preloads(page: Page): Promise<string[]> {
@@ -16,11 +17,11 @@ async function preloads(page: Page): Promise<string[]> {
     );
 }
 
-test('the product page preloads Fraunces SemiBold for its title', async ({
+test('the product page preloads the headline font for its title', async ({
   page,
 }) => {
   await page.goto(`/producto/${buyableProduct().handle}/`);
-  expect(await preloads(page)).toEqual([MANROPE, FRAUNCES_SEMIBOLD]);
+  expect(await preloads(page)).toEqual([MANROPE, HEADLINE]);
 });
 
 test('the home page preloads the body font only', async ({ page }) => {
