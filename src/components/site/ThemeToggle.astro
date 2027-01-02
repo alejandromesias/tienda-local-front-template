@@ -6,13 +6,16 @@
  * in src/lib/ui/theme.ts.
  */
 import { getSettings } from '../../lib/settings';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   class?: string;
 }
 
-const { class: className } = Astro.props;
-const header = await getSettings('header');
+const { class: className, lang } = Astro.props;
+const header = await getSettings('header', lang);
 ---
 
 <button

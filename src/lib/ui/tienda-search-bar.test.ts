@@ -24,7 +24,7 @@ describe('Tienda pages: the inline search bar', () => {
         "import SearchBox from '../components/site/SearchBox.astro';",
       );
       expect(source).toContain(
-        '<SearchBox slot="search" mode="inline" idPrefix="shop-search" />',
+        '<SearchBox lang={lang} slot="search" mode="inline" idPrefix="shop-search" />',
       );
       const open = source.indexOf('<CategoryHeader');
       const bar = source.indexOf('<SearchBox');

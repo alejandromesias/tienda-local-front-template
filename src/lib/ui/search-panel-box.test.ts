@@ -503,7 +503,7 @@ describe('an inline box', () => {
     const assign = vi.fn();
     const original = Object.getOwnPropertyDescriptor(window, 'location');
     Object.defineProperty(window, 'location', {
-      value: { assign },
+      value: { assign, pathname: '/' },
       configurable: true,
     });
     const box = initSearchBox({

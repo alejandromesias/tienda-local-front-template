@@ -8,11 +8,12 @@ import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import type { SectionProps } from '../../lib/pages/sections';
 import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
-type Props = SectionProps<'closing'>;
+type Props = SectionProps<'closing'> & { lang: SiteLanguage };
 
-const { copy: closing } = Astro.props;
-const whatsapp = await getWhatsApp();
+const { copy: closing, lang } = Astro.props;
+const whatsapp = await getWhatsApp(lang);
 const whatsappHref = whatsappPhone(whatsapp.phone)
   ? whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate)
   : undefined;

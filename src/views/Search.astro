@@ -11,16 +11,18 @@ import SearchBox from '../components/site/SearchBox.astro';
 import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import SearchIdle from '../components/site/SearchIdle.astro';
-import { commerce } from '../lib/commerce';
+import { commerceFor } from '../lib/commerce';
 import { getPage } from '../lib/pages';
-import { routes } from '../lib/routes';
+import { langOf, routesFor } from '../lib/routes';
 import { fillStore, getStoreValues } from '../lib/settings';
 import { SEARCH_PENDING_SCRIPT, type SearchResultsCopy } from '../lib/ui/search-results';
 
-const T = await getPage('search');
-const listingCopy = await getPage('collection');
-const values = await getStoreValues();
-const products = await commerce.listProducts();
+const lang = langOf(Astro.url.pathname);
+const routes = routesFor(lang);
+const T = await getPage('search', lang);
+const listingCopy = await getPage('collection', lang);
+const values = await getStoreValues(lang);
+const products = await commerceFor(lang).listProducts();
 const copy: SearchResultsCopy = {
   allLabel: T.allLabel,
   resultCount: T.resultCount,
@@ -33,7 +35,7 @@ const copy: SearchResultsCopy = {
 };
 ---
 
-<Layout noindex title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
+<Layout lang={lang} noindex title={fillStore(T.meta.title ?? '', values)} description={fillStore(T.meta.description ?? '', values)}>
   <script slot="head" is:inline set:html={SEARCH_PENDING_SCRIPT}></script>
   <div data-search-page data-copy={JSON.stringify(copy)}>
     <section class="page-container pt-5 md:pt-6">
@@ -44,13 +46,13 @@ const copy: SearchResultsCopy = {
       <div data-grow="1">
         <SectionHeading class="mt-5" level="h1" eyebrow={T.eyebrow} title={T.title} />
         <div class="mt-6 max-w-[640px]">
-          <SearchBox mode="inline" idPrefix="results-search" />
+          <SearchBox lang={lang} mode="inline" idPrefix="results-search" />
         </div>
       </div>
     </section>
 
     <section data-grow data-results-region class="page-container min-h-[70vh] pb-12 pt-8 sm:pb-20">
-      <ProductListing products={products} copy={listingCopy} showCount={false}>
+      <ProductListing lang={lang} products={products} copy={listingCopy} showCount={false}>
         <p slot="summary" data-search-summary aria-live="polite" class="min-w-0 grow break-words text-lead font-semibold leading-7 text-ink">
           {T.allLabel}
         </p>
@@ -59,7 +61,7 @@ const copy: SearchResultsCopy = {
             <a data-search-empty-link href={routes.shop()} class="font-semibold text-primary underline underline-offset-4">{T.emptyLinkLabel}</a>
           </p>
           <div class="mt-6 grid gap-5">
-            <SearchIdle terms="links" />
+            <SearchIdle lang={lang} terms="links" />
           </div>
         </div>
       </ProductListing>

@@ -27,8 +27,8 @@ vi.mock('../../lib/settings', () => ({
   getSettings: async (kind: string) => (kind === 'search' ? SEARCH : CARD),
 }));
 
-vi.mock('../../lib/commerce', () => ({
-  commerce: {
+vi.mock('../../lib/commerce', () => {
+  const commerce = {
     listProducts: async () => [
       { handle: 'whey', collectionHandles: ['proteinas'] },
     ],
@@ -36,8 +36,9 @@ vi.mock('../../lib/commerce', () => ({
       { handle: 'frontpage', title: 'Portada' },
       { handle: 'proteinas', title: 'Proteínas' },
     ],
-  },
-}));
+  };
+  return { commerce, commerceFor: () => commerce };
+});
 
 async function render(terms: 'buttons' | 'links'): Promise<string> {
   const container = await AstroContainer.create();

@@ -15,8 +15,11 @@ import { cmsMark } from '../../lib/cms-mark';
 import { LISTING_RESTORE_SCRIPT } from '../../lib/ui/listing';
 import ProductCard from '../ProductCard.astro';
 import Button from '../ui/Button.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   products: Product[];
   /** The message of the empty state, shown when the page narrows the list to no product and gives no `empty` slot. Blank by default. */
   emptyText?: string;
@@ -29,7 +32,7 @@ interface Props {
   keepPlace?: boolean;
 }
 
-const { products, emptyText = '', showCount = true, copy, reveal = false, keepPlace = false } = Astro.props;
+const { products, lang, emptyText = '', showCount = true, copy, reveal = false, keepPlace = false } = Astro.props;
 const total = products.length;
 const sortLabels: Record<SortMode, string> = {
   popular: copy.sortOptions.popular,
@@ -80,7 +83,7 @@ const sortLabels: Record<SortMode, string> = {
             data-index={index}
             data-price={product.price.amount}
           >
-            <ProductCard product={product} headingLevel={2} />
+            <ProductCard lang={lang} product={product} headingLevel={2} />
           </div>
         ))}
       </div>

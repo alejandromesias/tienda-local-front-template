@@ -123,13 +123,13 @@ import { cmsMark } from '../lib/cms-mark';
 import { buildImage } from '../lib/home/catalog';
 import { usd } from '../lib/money';
 import type { SectionComponentProps } from '../lib/pages/sections';
-import { routes } from '../lib/routes';
+import { routesFor } from '../lib/routes';
 import Button from '../components/ui/Button.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 
 type Props = SectionComponentProps<'hero'>;
 
-const { copy, product, first } = Astro.props;
+const { copy, product, lang, first } = Astro.props;
 const photo = copy.image && buildImage(copy.image.src);
 ---
 
@@ -139,7 +139,7 @@ const photo = copy.image && buildImage(copy.image.src);
     <Button href={copy.primaryButton.href}>{copy.primaryButton.label}</Button>
     {
       product && (
-        <a href={routes.product(product.handle)} class="text-body font-bold text-ink">
+        <a href={routesFor(lang).product(product.handle)} class="text-body font-bold text-ink">
           {product.title} · <span {...cmsMark(`products/${product.handle}#variants`)}>{usd(product.price.amount)}</span>
         </a>
       )
@@ -159,14 +159,15 @@ It draws one layout for both `variant`s and no packshots.
 
 ### What a replacement keeps
 
-It gets the core component's props: `type`, `copy`, the section's catalog data (`CatalogData` in `src/lib/pages/sections.ts`) and `first`. It also has to keep what the rest of the site relies on:
+It gets the core component's props: `type`, `copy`, the section's catalog data (`CatalogData` in `src/lib/pages/sections.ts`), `lang` and `first`. It also has to keep what the rest of the site relies on:
 
 - **The anchor.** `id={copy.anchor}`, which menu, footer and help links point at; with `scroll-mt-24` the header does not cover it. The map has no anchor of its own: its id is always `CONTACT_MAP_ANCHOR` from `src/lib/routes.ts` (`mapa`). A replaced `faq` also keeps each question's id (`<details id={item.anchor}>`) and calls `initFaqLinks()` from `src/lib/ui/faq-links.ts`.
 - **`data-cms` marks** where the core's section has them (`cmsMark()`), so the CMS preview still opens the right field on a click.
 - **`data-grow`** on the blocks that should arrive with the page's motion, `data-grow="1"` on the first one ([motion.md](motion.md)).
+- **`lang`** is the language of the page. Build every address with `routesFor(lang)`, so a page in a second language links to its own pages.
 - **`first`** is true for the first section on the page. Core sections add the space above only then.
 
-`test/e2e/section-anchors.spec.ts` fails when a page lacks an anchor of one of its sections, whoever draws it. Nothing checks the marks, the motion or `first`.
+`test/e2e/section-anchors.spec.ts` fails when a page lacks an anchor of one of its sections, whoever draws it. Nothing checks the marks, the motion, `lang` or `first`.
 
 A replacement may have its own `<script>`. The core component's script is not sent for a section that is replaced, so start again what you need from `src/lib/ui/`.
 

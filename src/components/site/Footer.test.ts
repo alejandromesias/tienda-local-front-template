@@ -20,9 +20,13 @@ const state = vi.hoisted(() => ({
   }[],
 }));
 
-vi.mock('../../lib/commerce', () => ({
-  commerce: { listCollections: async () => [], listProducts: async () => [] },
-}));
+vi.mock('../../lib/commerce', () => {
+  const commerce = {
+    listCollections: async () => [],
+    listProducts: async () => [],
+  };
+  return { commerce, commerceFor: () => commerce };
+});
 
 // The home page's questions: the footer opens the payment and shipping ones by their anchors.
 vi.mock('../../lib/pages', () => ({

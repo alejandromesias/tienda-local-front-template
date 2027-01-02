@@ -19,6 +19,12 @@ const { getSettings, getPage, listInfoPages } = vi.hoisted(() => ({
 vi.mock('./lib/settings', () => ({ getSettings }));
 vi.mock('./lib/pages', () => ({ getPage }));
 vi.mock('./lib/info', () => ({ listInfoPages }));
+// Which file a document was read from, without loading the content collections.
+vi.mock('./lib/translated-entry', () => ({
+  readDocument: async (collection: string, id: string) => ({
+    path: `src/content/${collection}/${id}`,
+  }),
+}));
 
 describe('the theme key', () => {
   it('is the one the script of each page reads', () => {
@@ -26,12 +32,14 @@ describe('the theme key', () => {
   });
 });
 
-// A store that names its shop and product pages otherwise, and changes nothing else.
+// A store that names its shop and product pages otherwise, and changes nothing else. It has one language here,
+// whatever the store's own list is: another one adds its pages (src/lib/another-language.test.ts).
 describe('with other address words', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.doMock('./store.config.ts', () => ({
       ...config,
+      SITE_LANGUAGES: [config.ROOT_LANGUAGE],
       ADDRESS_WORDS: {
         es: {
           ...config.ADDRESS_WORDS.es,

@@ -8,20 +8,24 @@
  * page with the field named `q`, so without scripts Enter still opens the results. All the behaviour is in
  * src/lib/ui/search-box.ts and search-panel.ts. `idPrefix` starts every id, so two boxes on one page do not collide.
  */
-import { routes } from '../../lib/routes';
+import { routesFor } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { panelCopy, searchIds } from '../../lib/ui/search-box';
 import SearchBody from './SearchBody.astro';
 import SearchField from './SearchField.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   mode: 'dropdown' | 'inline';
   idPrefix: string;
 }
 
-const { mode, idPrefix } = Astro.props;
-const search = await getSettings('search');
-const card = await getSettings('product-card');
+const { mode, idPrefix, lang } = Astro.props;
+const routes = routesFor(lang);
+const search = await getSettings('search', lang);
+const card = await getSettings('product-card', lang);
 const copy = JSON.stringify(panelCopy(search, card.fromLabel));
 const ids = searchIds(idPrefix);
 ---
@@ -30,10 +34,10 @@ const ids = searchIds(idPrefix);
   mode === 'inline' ? (
     <form action={routes.search()} method="get" role="search" aria-label={search.inputLabel}>
       <div data-search-panel data-mode="inline" data-id-prefix={idPrefix} data-copy={copy} class="relative print:hidden">
-        <SearchField idPrefix={idPrefix} inline />
+        <SearchField lang={lang} idPrefix={idPrefix} inline />
         <p id={ids.live} data-search-live role="status" aria-live="polite" class="sr-only" />
         <div id={ids.panel} data-search-popover hidden class="search-panel-card absolute inset-x-0 top-full z-30 mt-2 max-h-[min(28rem,calc(100dvh-14rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5">
-          <SearchBody idPrefix={idPrefix} />
+          <SearchBody lang={lang} idPrefix={idPrefix} />
         </div>
       </div>
     </form>
@@ -41,9 +45,9 @@ const ids = searchIds(idPrefix);
     <div id={ids.panel} data-search-panel data-mode="dropdown" data-id-prefix={idPrefix} data-copy={copy} hidden class="pointer-events-none absolute inset-x-0 top-full print:hidden">
       <div class="page-container pb-4 pt-2">
         <div class="search-panel-card pointer-events-auto max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-raised p-4 shadow-card sm:p-5 nav:max-h-[calc(100dvh-7rem)] nav:ml-auto nav:max-w-[682px]">
-          <SearchField idPrefix={idPrefix} />
+          <SearchField lang={lang} idPrefix={idPrefix} />
           <p id={ids.live} data-search-live role="status" aria-live="polite" class="sr-only" />
-          <SearchBody idPrefix={idPrefix} class="mt-4" />
+          <SearchBody lang={lang} idPrefix={idPrefix} class="mt-4" />
         </div>
       </div>
     </div>

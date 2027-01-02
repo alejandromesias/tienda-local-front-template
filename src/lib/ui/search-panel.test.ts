@@ -720,7 +720,7 @@ describe('initSearchPanel: the keys', () => {
     const assign = vi.fn();
     const original = Object.getOwnPropertyDescriptor(window, 'location');
     Object.defineProperty(window, 'location', {
-      value: { assign },
+      value: { assign, pathname: '/' },
       configurable: true,
     });
     const panel = document.getElementById('search-panel') as HTMLElement;

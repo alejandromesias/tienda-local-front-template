@@ -14,11 +14,12 @@ import { CONTACT_MAP_ANCHOR } from '../../lib/routes';
 import { fillStore, getStoreValues } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
-type Props = SectionProps<'map'>;
+type Props = SectionProps<'map'> & { lang: SiteLanguage };
 
-const { copy, src, href } = Astro.props;
-const values = await getStoreValues();
+const { copy, src, href, lang } = Astro.props;
+const values = await getStoreValues(lang);
 ---
 
 {

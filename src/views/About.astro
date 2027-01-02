@@ -2,14 +2,17 @@
 // Nosotros: the sections listed in src/content/pages/about.yaml, in list order.
 import Layout from '../layouts/Layout.astro';
 import SectionList from '../components/sections/SectionList.astro';
-import { commerce } from '../lib/commerce';
+import { commerceFor } from '../lib/commerce';
 import { getPage } from '../lib/pages';
 import { shownSections } from '../lib/pages/sections';
+import { langOf } from '../lib/routes';
 import { fillStore, getStore, getStoreValues } from '../lib/settings';
 
-const about = await getPage('about');
-const values = await getStoreValues();
-const store = await getStore();
+const lang = langOf(Astro.url.pathname);
+const about = await getPage('about', lang);
+const values = await getStoreValues(lang);
+const store = await getStore(lang);
+const commerce = commerceFor(lang);
 const products = await commerce.listProducts();
 const sections = await shownSections(
   about.sections,
@@ -17,6 +20,7 @@ const sections = await shownSections(
     products,
     getProduct: commerce.getProduct,
     getCollection: commerce.getCollection,
+    lang,
   },
   store,
 );
@@ -28,6 +32,6 @@ const GAP = '[--column-gap:calc(var(--spacing)*14)] sm:[--column-gap:calc(var(--
 const column = ownTop ? GAP : `${GAP} pt-6 md:pt-12`;
 ---
 
-<Layout title={fillStore(about.meta.title ?? '', values)} description={fillStore(about.meta.description ?? '', values)}>
-  <SectionList sections={sections} class={column} />
+<Layout lang={lang} title={fillStore(about.meta.title ?? '', values)} description={fillStore(about.meta.description ?? '', values)}>
+  <SectionList lang={lang} sections={sections} class={column} />
 </Layout>

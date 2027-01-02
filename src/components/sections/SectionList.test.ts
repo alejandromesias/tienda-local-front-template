@@ -1,10 +1,13 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ShownSection } from '../../lib/pages/sections';
+import { SITE_LANGUAGES } from '../../store.config.ts';
 import AboutBrands from '../about/AboutBrands.astro';
 import Offers from '../home/Offers.astro';
 import SectionList from './SectionList.astro';
 import Replacement from './test/Replacement.astro';
+
+const LANG = SITE_LANGUAGES[0];
 
 /** The theme's list, filled by each test: the store's own list must not decide the result. */
 const theme = vi.hoisted(() => ({
@@ -65,11 +68,16 @@ describe('SectionList', () => {
   });
 
   it('draws the core section of every type when the theme lists none', async () => {
-    const html = await render(SectionList, { sections: [OFFERS, BRANDS] });
+    const html = await render(SectionList, {
+      lang: LANG,
+      sections: [OFFERS, BRANDS],
+    });
 
-    expect(html).toContain(await render(Offers, { ...OFFERS, first: true }));
     expect(html).toContain(
-      await render(AboutBrands, { ...BRANDS, first: false }),
+      await render(Offers, { ...OFFERS, lang: LANG, first: true }),
+    );
+    expect(html).toContain(
+      await render(AboutBrands, { ...BRANDS, lang: LANG, first: false }),
     );
     expect(givenProps(html)).toEqual([]);
   });
@@ -77,28 +85,36 @@ describe('SectionList', () => {
   it("draws the theme's component for a listed type, with the core component's props", async () => {
     theme.SECTIONS.brands = Replacement;
 
-    const html = await render(SectionList, { sections: [OFFERS, BRANDS] });
+    const html = await render(SectionList, {
+      lang: LANG,
+      sections: [OFFERS, BRANDS],
+    });
 
-    expect(givenProps(html)).toEqual([{ ...BRANDS, first: false }]);
+    expect(givenProps(html)).toEqual([{ ...BRANDS, lang: LANG, first: false }]);
     expect(html).toContain('<section id="marcas"');
-    expect(html).toContain(await render(Offers, { ...OFFERS, first: true }));
+    expect(html).toContain(
+      await render(Offers, { ...OFFERS, lang: LANG, first: true }),
+    );
     expect(html).not.toContain(
-      await render(AboutBrands, { ...BRANDS, first: false }),
+      await render(AboutBrands, { ...BRANDS, lang: LANG, first: false }),
     );
   });
 
   it('tells a replacement that it is the first section on the page', async () => {
     theme.SECTIONS.offers = Replacement;
 
-    const html = await render(SectionList, { sections: [OFFERS, BRANDS] });
+    const html = await render(SectionList, {
+      lang: LANG,
+      sections: [OFFERS, BRANDS],
+    });
 
-    expect(givenProps(html)).toEqual([{ ...OFFERS, first: true }]);
+    expect(givenProps(html)).toEqual([{ ...OFFERS, lang: LANG, first: true }]);
   });
 
   it("puts a replacement's own script on the page", async () => {
     theme.SECTIONS.offers = Replacement;
 
-    const html = await render(SectionList, { sections: [OFFERS] });
+    const html = await render(SectionList, { lang: LANG, sections: [OFFERS] });
 
     expect(html).toMatch(/<script[^>]*Replacement\.astro/);
   });

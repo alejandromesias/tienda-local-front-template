@@ -10,17 +10,24 @@
  * (../checkout/whatsapp.ts) or a hosted checkout (../ui/hosted-checkouts.ts).
  */
 
+import type { SiteLanguage } from '../../store.config.ts';
 import * as content from './content';
 import { checkoutProviderName } from './env';
 import type { CommerceProvider } from './types';
 
 export const checkoutProvider = checkoutProviderName();
 
-export const commerce: CommerceProvider = {
-  listProducts: content.listProducts,
-  getProduct: content.getProduct,
-  listCollections: content.listCollections,
-  getCollection: content.getCollectionByHandle,
-};
+/** The catalog with its texts in the language of a page. Without one, in the first language of the site. */
+export function commerceFor(lang?: SiteLanguage): CommerceProvider {
+  return {
+    listProducts: (opts) => content.listProducts({ ...opts, lang }),
+    getProduct: (handle, opts) => content.getProduct(handle, { ...opts, lang }),
+    listCollections: (opts) => content.listCollections({ ...opts, lang }),
+    getCollection: (handle, opts) =>
+      content.getCollectionByHandle(handle, { ...opts, lang }),
+  };
+}
+
+export const commerce: CommerceProvider = commerceFor();
 
 export * from './types';

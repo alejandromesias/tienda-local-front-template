@@ -9,6 +9,7 @@ import type {
   SectionType,
   ShownSection,
 } from '../../lib/pages/sections';
+import type { SiteLanguage } from '../../store.config.ts';
 import { SECTIONS } from '../../theme/sections';
 import AboutBrands from '../about/AboutBrands.astro';
 import AboutClosing from '../about/AboutClosing.astro';
@@ -29,13 +30,15 @@ import Social from '../home/Social.astro';
 
 interface Props {
   sections: ShownSection[];
+  /** The language of the page. */
+  lang: SiteLanguage;
   /** Classes of the column, for a page with its own gap. */
   class?: string | undefined;
   /** Extra classes of space above a section, given the type before it, for a page with uneven gaps. */
   spaceAbove?: ((previous: SectionType, current: SectionType) => string | undefined) | undefined;
 }
 
-const { sections, class: className, spaceAbove } = Astro.props;
+const { sections, lang, class: className, spaceAbove } = Astro.props;
 
 // One component per section type; a type without a component fails the type check.
 const COMPONENTS = {
@@ -67,7 +70,7 @@ const COMPONENTS = {
       ) => unknown;
       const previous = sections[index - 1];
       const space = previous && spaceAbove?.(previous.type, section.type);
-      const drawn = <Component {...section} first={index === 0} />;
+      const drawn = <Component {...section} lang={lang} first={index === 0} />;
       return space ? <div class={space}>{drawn}</div> : drawn;
     })
   }

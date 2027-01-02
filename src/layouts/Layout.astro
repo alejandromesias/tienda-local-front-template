@@ -7,7 +7,6 @@ import Header from '../components/site/Header.astro';
 import NavDrawer from '../components/site/NavDrawer.astro';
 import PreviewScripts from '../components/site/PreviewScripts.astro';
 import CartDrawer from '../components/site/CartDrawer.astro';
-import { CART_TEXT_DEFAULTS } from '../lib/content-defaults';
 import Footer from '../components/site/Footer.astro';
 import { analyticsConfigFor } from '../lib/analytics/config';
 import { analyticsSwitch } from '../lib/analytics/env';
@@ -23,7 +22,9 @@ import {
   valuesOf,
   whatsappForBrowser,
 } from '../lib/settings';
-import { LANGUAGE, OG_LOCALE } from '../lib/locale';
+import { ogLocale } from '../lib/locale';
+import { textDefaults } from '../lib/translations';
+import type { SiteLanguage } from '../store.config.ts';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import { getImage } from 'astro:assets';
 import shareImage from '../assets/site/share-image.jpg';
@@ -36,6 +37,8 @@ import { pageTitle } from '../lib/seo/title';
 import { themeFontFile } from '../lib/theme-fonts';
 
 interface Props {
+  /** The language of the page, read from its address by the view. */
+  lang: SiteLanguage;
   /** The page's title, already filled with its copy. Omitted: the store's default title. */
   title?: string;
   /** The page's description, already filled with its copy. Omitted: the store's default description. */
@@ -50,17 +53,17 @@ interface Props {
   localBusiness?: boolean;
 }
 
-const { localBusiness = false } = Astro.props;
+const { localBusiness = false, lang } = Astro.props;
 // A preview build (staging, a pull request) is never indexed, whatever the page asks.
 const noindex = Astro.props.noindex === true || isPreviewBuild();
-const site = await getSettings('site');
-const cart = await getSettings('cart');
-const header = await getSettings('header');
+const site = await getSettings('site', lang);
+const cart = await getSettings('cart', lang);
+const header = await getSettings('header', lang);
 // `||`, not defaults: copy edited in a form may arrive as an empty string.
 // Pages fill their own copy before they pass it in, so product names and descriptions are never filled.
 // Only the store's default copy, which names the store by placeholder, is filled here.
-const values = await getStoreValues();
-const store = await getStore();
+const values = await getStoreValues(lang);
+const store = await getStore(lang);
 const title = pageTitle(Astro.props.title, site, values);
 const description = Astro.props.description || fillStore(site.defaultDescription, values);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -89,9 +92,9 @@ const businessJsonLd = localBusiness
   : undefined;
 // The cart script reads these from <body> instead of importing the settings.
 const whatsappData = JSON.stringify(
-  whatsappForBrowser(await getWhatsApp(), store),
+  whatsappForBrowser(await getWhatsApp(lang), store),
 );
-const cartCopyData = JSON.stringify({ ...CART_TEXT_DEFAULTS, ...valuesOf(cart) });
+const cartCopyData = JSON.stringify({ ...textDefaults(lang).cart, ...valuesOf(cart) });
 // Written only when the build has ANALYTICS=on and a service has an ID: without it the page carries no trace of the layer.
 const analyticsConfig = analyticsConfigFor(await getAnalytics(), analyticsSwitch());
 const analyticsData = analyticsConfig && JSON.stringify(analyticsConfig);
@@ -99,7 +102,7 @@ const bodyFont = themeFontFile('body');
 ---
 
 <!doctype html>
-<html lang={LANGUAGE}>
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -118,7 +121,7 @@ const bodyFont = themeFontFile('body');
     {businessJsonLd && <script is:inline type="application/ld+json" set:html={businessJsonLd} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content={OG_LOCALE} />
+    <meta property="og:locale" content={ogLocale(lang)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -150,18 +153,18 @@ const bodyFont = themeFontFile('body');
     >
       {header.skipLabel}
     </a>
-    <AnnouncementBar />
-    <Header />
+    <AnnouncementBar lang={lang} />
+    <Header lang={lang} />
 
     <main id="main" tabindex="-1" class="focus:outline-none">
       <slot />
     </main>
 
-    <Footer />
+    <Footer lang={lang} />
     {/* The CMS preview patches the page in place and leaves the attributes of <body> as they were, so there the cart script reads them from this element, which the patch does update. */}
     {cmsMarksOn() && <div id="cart-preview-data" hidden data-whatsapp={whatsappData} data-cart-copy={cartCopyData} />}
-    <CartDrawer />
-    <NavDrawer />
+    <CartDrawer lang={lang} />
+    <NavDrawer lang={lang} />
     {import.meta.env.CMS_PREVIEW && <PreviewScripts />}
     <script>
       import { prefetch } from 'astro:prefetch';

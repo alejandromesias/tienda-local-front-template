@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LANGUAGE, OG_LOCALE } from '../lib/locale';
+import { LANGUAGE, ogLocale } from '../lib/locale';
 import { THEME_COLOR } from '../lib/seo/brand';
 import { fillStore, getSettings, getStoreValues } from '../lib/settings';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
@@ -73,6 +73,7 @@ async function renderPage(
   });
   return container.renderToString(Layout, {
     props: {
+      lang: LANGUAGE,
       title: 'Página de prueba',
       description: 'Descripción de prueba',
       ...props,
@@ -387,7 +388,7 @@ describe('Layout locale and shell', () => {
         html.slice(html.indexOf('<head>'), html.indexOf('</head>')),
         'property="og:locale"',
       ).get('content'),
-    ).toBe(OG_LOCALE);
+    ).toBe(ogLocale('es'));
     expect(html).toContain('<meta property="og:locale" content="es_EC">');
   });
 

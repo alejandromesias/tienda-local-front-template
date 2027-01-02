@@ -20,8 +20,11 @@ import { socialAccount } from '../../lib/site/links';
 import { keepTimeRangeTogether } from '../../lib/text';
 import Icon from '../icons/Icon.astro';
 import type { IconName } from '../icons/icon-paths';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   copy: SectionProps<'contact'>['copy']['cards'];
   /** Where the address card goes: the map of this page, or the store's directions (see addressLink). */
   addressLink: string;
@@ -57,11 +60,11 @@ interface ContactCard {
   mark?: string;
 }
 
-const { copy, addressLink } = Astro.props;
-const store = await getStore();
-const { newTabHint } = await getSettings('site');
-const whatsapp = await getWhatsApp();
-const values = await getStoreValues();
+const { copy, lang, addressLink } = Astro.props;
+const store = await getStore(lang);
+const { newTabHint } = await getSettings('site', lang);
+const whatsapp = await getWhatsApp(lang);
+const values = await getStoreValues(lang);
 // The WhatsApp card and its link use the resolved order number; the phone card shows the business phone.
 const phone = whatsapp.phone;
 const hasPhone = whatsappPhone(phone) !== '';
@@ -87,7 +90,7 @@ const primaryCard: ContactCard = {
   icon: 'whatsapp',
   label: copy.whatsapp.label,
   value: formatPhoneDisplay(phone),
-  mark: whatsAppPhoneField(await getSettings('whatsapp')),
+  mark: whatsAppPhoneField(await getSettings('whatsapp', lang)),
   helper: copy.whatsapp.helper,
   // Without digits the card has no link, so it reads as unavailable.
   href: hasPhone ? whatsappTextUrl(phone, fillStore(copy.whatsapp.prefill, values)) : undefined,

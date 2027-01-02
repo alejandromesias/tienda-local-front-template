@@ -8,32 +8,36 @@ import SearchBox from '../components/site/SearchBox.astro';
 import { listedCategories } from '../lib/catalog/listed-categories';
 import { hasCombos } from '../lib/catalog/listing';
 import { freeShippingBadge } from '../lib/checkout/shipping';
-import { commerce } from '../lib/commerce';
+import { commerceFor } from '../lib/commerce';
 import { getPage } from '../lib/pages';
-import { routes } from '../lib/routes';
+import { langOf, routesFor } from '../lib/routes';
 import { getStore } from '../lib/settings';
 
-const T = await getPage('collection');
+const lang = langOf(Astro.url.pathname);
+const routes = routesFor(lang);
+const commerce = commerceFor(lang);
+const T = await getPage('collection', lang);
 const [products, collections, store] = await Promise.all([
   commerce.listProducts(),
   commerce.listCollections(),
-  getStore(),
+  getStore(lang),
 ]);
 const categories = listedCategories(collections, products).filter((c) => c.handle !== 'frontpage');
 const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge);
 ---
 
-<Layout title={T.shopLabel}>
+<Layout lang={lang} title={T.shopLabel}>
   <section class="page-container pt-4">
     <Breadcrumb
       ariaLabel={T.breadcrumbLabel}
       items={[{ label: T.homeLabel, href: routes.home() }, { label: T.shopLabel }]}
     />
     <CategoryHeader class="mt-4" title={T.shopLabel} badge={badge}>
-      <SearchBox slot="search" mode="inline" idPrefix="shop-search" />
+      <SearchBox lang={lang} slot="search" mode="inline" idPrefix="shop-search" />
     </CategoryHeader>
     <div class="mt-4">
       <CategoryChips
+        lang={lang}
         categories={categories}
         labels={{ all: T.allLabel, combos: T.combosLabel, ariaLabel: T.categoriesLabel }}
         active={{ kind: 'all' }}
@@ -44,6 +48,6 @@ const badge = freeShippingBadge(store.freeShippingThreshold, T.freeShippingBadge
   </section>
 
   <section class="page-container pb-12 pt-4 sm:pb-20">
-    <ProductListing products={products} copy={T} reveal keepPlace />
+    <ProductListing lang={lang} products={products} copy={T} reveal keepPlace />
   </section>
 </Layout>
