@@ -185,12 +185,13 @@ interface ProductTexts {
   benefits?: string[];
   includes?: string[];
   promo?: string;
+  imageAlts?: string[];
 }
 
 /**
  * The product with the texts of its translation. Prices, SKUs, stock and photos stay those of the main one. A text
  * the translation leaves out is not shown, so a page never mixes two languages; only a variant keeps its main
- * name, since a customer must be able to choose it.
+ * name, since a customer must be able to choose it, and a photo without a description takes the translated title.
  */
 function productIn(
   entry: ProductEntry,
@@ -204,6 +205,10 @@ function productIn(
     ...product,
     title: texts.title,
     description: plainText(translation.body ?? ''),
+    images: product.images.map((image, index) => ({
+      ...image,
+      alt: texts.imageAlts?.[index]?.trim() || texts.title,
+    })),
     descriptionHtml: translation.rendered?.html || undefined,
     variants: product.variants.map((variant) => ({
       ...variant,

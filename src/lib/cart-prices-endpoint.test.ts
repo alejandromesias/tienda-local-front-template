@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GET } from '../pages/cart-prices.json';
 
 vi.mock('./commerce', () => ({
-  commerce: {
+  commerceFor: () => ({
     listProducts: async () => [
       {
         id: 'p1',
@@ -20,12 +20,13 @@ vi.mock('./commerce', () => ({
         ],
       },
     ],
-  },
+  }),
 }));
 
 describe('cart-prices.json', () => {
   it('serves the price list of the catalog as JSON', async () => {
-    const response = await GET({} as APIContext);
+    const url = new URL('https://tienda.example/cart-prices.json');
+    const response = await GET({ url } as APIContext);
     expect(response.headers.get('Content-Type')).toBe(
       'application/json; charset=utf-8',
     );

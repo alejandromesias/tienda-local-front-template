@@ -19,7 +19,7 @@ import {
   type SearchEntry,
   searchEntries,
 } from '../catalog/search';
-import { langOf, routes, routesFor } from '../routes';
+import { langOf, routesFor } from '../routes';
 import type { Settings } from '../settings/schema';
 import { fill, isRecord, isText } from '../text';
 import { barScrollEnv, scrollBarUnderHeader } from './bar-scroll';
@@ -446,7 +446,7 @@ export function initSearchBox(options: SearchBoxOptions): SearchBox {
   const viewTop = part<HTMLAnchorElement>(root, HOOKS.viewTop);
   const template = part<HTMLTemplateElement>(root, HOOKS.template);
   const load = sharedIndexLoader(
-    options.indexUrl ?? routes.searchIndex(),
+    options.indexUrl ?? routesFor(langOf(location.pathname)).searchIndex(),
     options.fetchFn,
   );
   const reporter = createSearchReporter(

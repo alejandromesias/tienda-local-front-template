@@ -6,7 +6,7 @@
  */
 import { cartLines } from './cart';
 import type { CartLine, Money, Product } from './commerce/types';
-import { routes } from './routes';
+import { langOf, routesFor } from './routes';
 import { isRecord } from './text';
 
 /** What the price list says about one variant. */
@@ -167,6 +167,7 @@ async function fetchPriceList(
   fetcher: Fetcher,
 ): Promise<Map<string, ListedVariant> | undefined> {
   try {
+    const routes = routesFor(langOf(location.pathname));
     const response = await fetcher(routes.cartPrices(), { cache: 'no-cache' });
     return response.ok ? parsePriceList(await response.json()) : undefined;
   } catch {

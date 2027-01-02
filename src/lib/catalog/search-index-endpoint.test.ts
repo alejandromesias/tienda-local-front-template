@@ -14,7 +14,9 @@ const { listCollections, listProducts, getImage } = vi.hoisted(() => ({
   listProducts: vi.fn(),
   getImage: vi.fn(),
 }));
-vi.mock('../commerce', () => ({ commerce: { listCollections, listProducts } }));
+vi.mock('../commerce', () => ({
+  commerceFor: () => ({ listCollections, listProducts }),
+}));
 vi.mock('astro:assets', () => ({ getImage }));
 
 const usd = (amount: number) => ({ amount, currency: 'USD' });
@@ -50,7 +52,9 @@ const makeProduct = (handle: string, over: Partial<Product> = {}): Product => {
   };
 };
 
-const context = {} as unknown as APIContext;
+const context = {
+  url: new URL('https://tienda.example/search-index.json'),
+} as unknown as APIContext;
 
 beforeEach(() => {
   listCollections.mockReset();
