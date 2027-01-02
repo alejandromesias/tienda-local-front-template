@@ -70,6 +70,8 @@ A file can score well only through other files' tests and still have no direct t
 - Test logic in plain modules first (implementation.md, "Write code whose behaviour can be observed"). Component tests come second, and one test file per component is still the rule.
 - DOM tests run under happy-dom, set per file with `// @vitest-environment happy-dom` on the first line.
 - End-to-end and browser suites (Playwright, or Vitest browser mode) cover what only a real browser shows: hydration of islands, routing, focus and keyboard paths, layout breakpoints. Keep them few and stable: each one is slow, and a flaky one is worse than none.
+- **Running the Playwright suite.** Once per machine, `npx playwright install chromium` (the check names it when it is missing). Then `npm run build` and `npm run test:e2e`. The config (`tooling/playwright.config.ts`) starts `astro preview` on port 4399, against `dist/`, and does not reuse a server already on that port, so free the port first.
+- **When a spec is skipped.** A spec is skipped only when the content files hold nothing it needs, decided by the helpers in `test/e2e/support/content.ts`, never by what the page shows. A section that should be there and is not still fails.
 - A flaky test is a bug. Re-run once; a second failure is real. Never add a retry or a longer timeout without finding the cause.
 - Astro: render real `.astro` components through the container API (`experimental_AstroContainer`) instead of mocking the renderer. It can change in any Astro release, so keep its use in one helper.
 
