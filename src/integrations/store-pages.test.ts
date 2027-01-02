@@ -8,7 +8,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ADDRESS_WORDS,
   type AddressWords,
@@ -37,7 +37,17 @@ const words = (changed: Partial<AddressWords> = {}): AddressWords => ({
 });
 
 const srcDir = new URL('../', import.meta.url);
-const publicDir = new URL('../../public/', import.meta.url);
+// A made-up public/ folder, with one folder the site serves at its root.
+let publicDir: URL;
+beforeEach(() => {
+  const folder = mkdtempSync(join(tmpdir(), 'public-'));
+  mkdirSync(join(folder, 'fonts'));
+  writeFileSync(join(folder, 'fonts', 'body.woff2'), '');
+  publicDir = pathToFileURL(`${folder}/`);
+});
+afterEach(() => {
+  rmSync(publicDir, { recursive: true, force: true });
+});
 
 describe('storePages', () => {
   it('names each view once, at the address of the store config', () => {

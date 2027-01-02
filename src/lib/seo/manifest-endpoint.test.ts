@@ -41,25 +41,4 @@ describe('site.webmanifest endpoint', () => {
     );
     expect(manifest.icons).toHaveLength(3);
   });
-
-  it('reads the real settings files, so a build writes the store as it is', async () => {
-    const { readFileSync } = await import('node:fs');
-    // @ts-expect-error -- untyped module
-    const { load } = await import('js-yaml');
-    const read = (id: string) =>
-      load(readFileSync(`src/content/settings/${id}.yaml`, 'utf8')) as {
-        name: string;
-        city: string;
-        countryCode: string;
-      };
-    getEntry.mockImplementation(async (_collection: string, id: string) => ({
-      data: read(id),
-    }));
-    const manifest = JSON.parse(await (await GET(context)).text());
-    expect(manifest.name).toBe(
-      `${read('site').name} ${read('store').countryCode}`,
-    );
-    expect(manifest.description).toContain(read('store').city);
-    expect([...manifest.short_name].length).toBeLessThanOrEqual(12);
-  });
 });

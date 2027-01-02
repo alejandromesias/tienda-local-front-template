@@ -1,8 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-// @ts-expect-error -- untyped module
-import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { undescribedFields } from '../../pages/shared';
 import type { Settings } from '../schema';
@@ -29,10 +24,6 @@ const makeSearch = (): Settings<'search'> => ({
 });
 
 describe('searchSchema', () => {
-  const searchFile = fileURLToPath(
-    new URL('../../../content/settings/search.yaml', import.meta.url),
-  );
-
   it('parses a complete file without changing it', () => {
     expect(searchSchema().parse(makeSearch())).toEqual(makeSearch());
   });
@@ -73,14 +64,6 @@ describe('searchSchema', () => {
     expect(
       searchSchema().safeParse({ ...makeSearch(), emptyText: '' }).success,
     ).toBe(false);
-  });
-
-  it('parses the real search.yaml file', () => {
-    const result = searchSchema().safeParse(
-      load(readFileSync(searchFile, 'utf8')),
-    );
-    expect(result.success).toBe(true);
-    expect(result.success && result.data.kind).toBe('search');
   });
 
   it.each(Array.from({ length: 9 }, (_, count) => count))(

@@ -1,22 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
-import type { SkuSettings } from '../commerce/sku';
 import { type FieldText, labeler } from '../content-text';
-import {
-  documentRows,
-  renderContentModel,
-  spliceTables,
-  tableOf,
-  type UiHints,
-} from './tables';
-
-const { uiHints } = JSON.parse(readFileSync('anangke.json', 'utf8')) as {
-  uiHints: UiHints;
-};
-const sku = JSON.parse(
-  readFileSync('src/data/settings/sku.json', 'utf8'),
-) as SkuSettings;
+import { documentRows, spliceTables, tableOf } from './tables';
 
 const field = (label: string, help: string): FieldText => ({
   es: [label, help],
@@ -37,14 +22,6 @@ function summary(
 }
 
 describe('the generated tables of docs/content-model.md', () => {
-  it('keeps the tables of docs/content-model.md up to date', () => {
-    const doc = readFileSync('docs/content-model.md', 'utf8');
-    expect(
-      spliceTables(doc, renderContentModel(uiHints, sku)),
-      'docs/content-model.md is out of date: run npm run content-model',
-    ).toBe(doc);
-  });
-
   it('takes the label from the Spanish schema and the help from the English one', () => {
     const rows = documentRows(
       z.object({

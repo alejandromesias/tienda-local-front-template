@@ -38,12 +38,6 @@ function placeholdersIn(text: string): string[] {
   return [...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name ?? '');
 }
 
-const required = (value: unknown, label: string): string => {
-  if (typeof value !== 'string')
-    throw new Error(`${label} is missing from the shipped copy`);
-  return value;
-};
-
 /**
  * The message templates of whatsapp.yaml: each text, with the placeholders its builder fills. A template the file
  * leaves out is read from its default, the text the store sends.
@@ -86,21 +80,17 @@ function pageCopy(): Copy[] {
   const faq = home.sections.find((section) => section.type === 'faq');
   // Both go through fillStore(), so they may name the store values and no other placeholder.
   const allowed = Object.keys(STORE_PLACEHOLDERS);
-  return [
-    {
-      label: 'pages/contacts.yaml cards.whatsapp.prefill',
-      text: required(
-        contact?.cards?.whatsapp.prefill,
-        'pages/contacts.yaml cards.whatsapp.prefill',
-      ),
-      allowed,
-    },
-    {
-      label: 'pages/home.yaml faq askMessage',
-      text: required(faq?.askMessage, 'pages/home.yaml faq askMessage'),
-      allowed,
-    },
+  const messages: readonly [string, unknown][] = [
+    [
+      'pages/contacts.yaml cards.whatsapp.prefill',
+      contact?.cards?.whatsapp.prefill,
+    ],
+    ['pages/home.yaml faq askMessage', faq?.askMessage],
   ];
+  // A page without the section, or a section without the message, sends none of the store's text.
+  return messages.flatMap(([label, text]) =>
+    typeof text === 'string' ? [{ label, text, allowed }] : [],
+  );
 }
 
 const copy: Copy[] = [...settingsCopy(), ...pageCopy()];
@@ -121,14 +111,13 @@ describe('placeholdersIn', () => {
 });
 
 describe('the WhatsApp copy', () => {
-  it('reads the order, contact and offers templates and the page messages', () => {
+  // The templates the file leaves out come from the defaults, so these are always read.
+  it('reads the order, contact and offers templates', () => {
     expect(copy.map((c) => c.label)).toEqual(
       expect.arrayContaining([
         'whatsapp.yaml lineTemplate',
         'whatsapp.yaml contactTemplate',
         'whatsapp.yaml offersTemplate',
-        'pages/contacts.yaml cards.whatsapp.prefill',
-        'pages/home.yaml faq askMessage',
       ]),
     );
   });

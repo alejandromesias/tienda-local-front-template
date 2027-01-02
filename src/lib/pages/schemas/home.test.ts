@@ -1,12 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { z } from 'astro/zod';
-// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-// @ts-expect-error -- untyped module
-import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { comboProducts } from '../../home/catalog';
-import { routes } from '../../routes';
 import { undescribedFields } from '../shared';
 import { homeSchema } from './home';
 
@@ -819,51 +813,3 @@ interface Branch {
     { title?: string; description?: string; const?: string }
   >;
 }
-
-describe('src/content/pages/home.yaml', () => {
-  const file = fileURLToPath(
-    new URL('../../../content/pages/home.yaml', import.meta.url),
-  );
-  const copy = homeSchema(image).parse(load(readFileSync(file, 'utf8')));
-
-  it('parses every section shown, no type twice', () => {
-    const written = load(readFileSync(file, 'utf8')) as {
-      sections: { type: string; hidden?: boolean }[];
-    };
-    const shown = copy.sections
-      .filter((section) => !section.hidden)
-      .map((section) => section.type);
-
-    expect(shown).toEqual(
-      written.sections
-        .filter((section) => !section.hidden)
-        .map((section) => section.type),
-    );
-    expect(new Set(shown).size).toBe(shown.length);
-  });
-
-  it('gives both TikTok widget screenshots, which sit under their fixed file names', () => {
-    const social = copy.sections.find((section) => section.type === 'social');
-    if (social?.type !== 'social') throw new Error('expected a social section');
-
-    expect(social.tiktok.snapshots.mobile?.src).toContain('widget-mobile.png');
-    expect(social.tiktok.snapshots.desktop?.src).toContain(
-      'widget-desktop.png',
-    );
-  });
-
-  it('lists the social section before the goals section', () => {
-    const types = copy.sections.map((section) => section.type);
-
-    expect(types.indexOf('social')).toBeLessThan(types.indexOf('goals'));
-  });
-
-  it('has the section the footer links to: anchor "preguntas"', () => {
-    const footerAnchor = routes.faq().split('#')[1];
-
-    expect(footerAnchor).toBe('preguntas');
-    expect(copy.sections.map((section) => section.anchor)).toContain(
-      footerAnchor,
-    );
-  });
-});

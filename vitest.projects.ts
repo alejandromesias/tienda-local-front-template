@@ -5,6 +5,7 @@ import type { TestProjectConfiguration } from 'vitest/config';
 
 export const UNIT_PROJECTS: TestProjectConfiguration[] = [
   'vitest.app.config.ts',
+  'vitest.store.config.ts',
   {
     // The shared scripts (check, worktree, mutation). Not in coverage: the coverage include lists src only.
     test: {

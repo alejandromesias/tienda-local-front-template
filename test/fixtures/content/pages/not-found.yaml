@@ -1,0 +1,11 @@
+template: "not-found"
+meta:
+  title: "Página no encontrada"
+title: "Aquí no hay nada."
+text: "La página cambió de lugar o nunca existió."
+ctaPrimary:
+  label: "Volver al inicio"
+  href: "/"
+ctaSecondary:
+  label: "Ver productos"
+  href: "/tienda/"

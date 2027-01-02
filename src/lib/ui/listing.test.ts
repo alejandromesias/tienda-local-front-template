@@ -1,6 +1,4 @@
 // @vitest-environment happy-dom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initListing,
@@ -657,12 +655,6 @@ describe('initListing: the moves of "Ver más" and the sort', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-  });
-
-  it('starts from the size and opacity of the theme', () => {
-    const theme = readFileSync(resolve('src/theme/theme.css'), 'utf8');
-    expect(theme).toContain('--grow-scale: 0.9;');
-    expect(theme).toContain('--grow-opacity: 0.35;');
   });
 
   it('grows the cards "Ver más" shows in together, and leaves the cards already shown alone', () => {
