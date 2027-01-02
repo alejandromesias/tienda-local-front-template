@@ -4,7 +4,7 @@ sections:
   - type: "hero"
     variant: "lifestyle"
     eyebrow: "Tienda de ejemplo"
-    headline: "Lo que usas *cada día*"
+    headline: "Para *cada día*"
     lead: "Cosas para la casa, papelería y bolsos. Elige y pide por WhatsApp."
     primaryButton:
       label: "Ver productos"
@@ -17,7 +17,7 @@ sections:
     featuredProduct: "lampara-de-mesa"
     image:
       src: "../../assets/site/hero-lifestyle.jpg"
-      alt: "Repisas con una lámpara, una taza, cuadernos, una maceta, una botella y un bolso"
+      alt: "Repisa con un frasco, libros, una taza, una lámpara y una maceta"
   - type: "categories"
     eyebrow: "Categorías"
     title: "Explora la *tienda*"
