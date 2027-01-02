@@ -21,6 +21,7 @@ compareAtPrice:
 tags:
   - "luz"
   - "velador"
+  - "regalo"
 benefits:
   - "Luz suave que no cansa la vista."
   - "Base estable de cerámica."

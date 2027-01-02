@@ -19,6 +19,7 @@ size: "6 unidades"
 tags:
   - "estudio"
   - "oficina"
+  - "regalo"
 benefits:
   - "Trazo parejo."
   - "Punta media."

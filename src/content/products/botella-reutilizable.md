@@ -19,6 +19,7 @@ size: "600 ml"
 tags:
   - "viaje"
   - "deporte"
+  - "regalo"
 benefits:
   - "Acero inoxidable."
   - "Tapa que no gotea."

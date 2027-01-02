@@ -31,6 +31,7 @@ sections:
         title: "Envío"
         text: "Envío gratis a partir de un monto."
   - type: "brands"
+    anchor: "marcas"
     eyebrow: "Marcas"
     title: "Marcas de la *tienda*"
     moreLabel: "Ver todas las marcas"
