@@ -17,15 +17,14 @@ import {
   type Product,
   productWithFlavours,
   type Variant,
+  variantInStock,
 } from './support/content';
 import { expect, test } from './support/fixtures';
 
 /** A product with two flavours and its second one. */
 function flavour(): { product: Product; variant: Variant } {
   const product = productWithFlavours();
-  const variant = product.variants[1];
-  if (!variant) throw new Error('The product has no second flavour');
-  return { product, variant };
+  return { product, variant: variantInStock(product, 1) };
 }
 
 /** Saves one cart line of the flavour at this price, as an earlier visit would have, and opens the cart. */
