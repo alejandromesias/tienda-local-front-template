@@ -11,7 +11,7 @@ A unit test is one of two kinds, and its file name says which.
 | | Core test: `*.test.ts` | Store test: `*.store.test.ts` |
 | --- | --- | --- |
 | Tests | the code every store shares | the store's own files: config, content, theme, fonts, icons, `anangke.json` |
-| Reads the store's files | no | yes |
+| Reads the store's files | no content or config; the theme and pictures only as rendering a page reads them, and in the rule checks that scan all of `src/` | yes |
 | Settings | fixed ones (`test/core-settings.ts`): one language, one market, one set of page address words | `src/store.config.ts` |
 | Data | its own: a small catalog in the test, or the made-up pages and settings of `test/fixtures/content/` | whatever the store has |
 | Asserts | exact values | that the files are sound, never a number of things or a text: it must pass for any store |
