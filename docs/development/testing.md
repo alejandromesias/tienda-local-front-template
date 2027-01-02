@@ -4,6 +4,22 @@ Rules for writing tests in this repo. They come from raising a Stryker mutation 
 
 A good test fails when the code changes. Line coverage only shows that the code ran. The mutation score shows whether the tests would notice a change.
 
+## Core tests and store tests
+
+A unit test is one of two kinds, and its file name says which.
+
+| | Core test: `*.test.ts` | Store test: `*.store.test.ts` |
+| --- | --- | --- |
+| Tests | the code every store shares | the store's own files: config, content, theme, fonts, icons, `anangke.json` |
+| Reads the store's files | no content or config; the theme and pictures only as rendering a page reads them, and in the rule checks that scan all of `src/` | yes |
+| Settings | fixed ones (`test/core-settings.ts`): one language, one market, one set of page address words | `src/store.config.ts` |
+| Data | its own: a small catalog in the test, or the made-up pages and settings of `test/fixtures/content/` | whatever the store has |
+| Asserts | exact values | that the files are sound, never a number of things or a text: it must pass for any store |
+
+- `npm run test:core` runs the core tests (and the scripts'); `npm test` and `npm run check` run both kinds.
+- In a core test, take the store's names (project, placeholder address, saved-data keys) from `src/lib/store-names.ts` or `src/store.config.ts`; never write one by hand. A made-up value with nothing to do with the store in place is fine.
+- A core test of a new language, market or address word mocks the config with its own values.
+
 ## 1. Fixtures and setup
 
 - Build fixtures inside the `it` or in `beforeEach`, never at `describe` level or module level. Stryker measures coverage per test, so code that runs outside a test is not linked to any test, and its mutants are reported as surviving or uncovered.

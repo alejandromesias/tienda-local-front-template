@@ -1,5 +1,6 @@
 // A product in the cart links to its page, which opens with the line's flavor. On that product's own page the
 // link only closes the cart and picks the flavor, with no new page load.
+import { routes } from '../../src/lib/routes';
 import {
   addProduct,
   cartButton,
@@ -33,15 +34,13 @@ test('the title of a cart line opens the product with its flavor chosen', async 
   await cartDrawer(page)
     .getByRole('link', { name: product.title, exact: true })
     .click();
-  await expect(page).toHaveURL(
-    `/producto/${product.handle}/?sabor=${variant.id}`,
-  );
+  await expect(page).toHaveURL(routes.product(product.handle, variant.id));
   await expect(
     page.getByRole('button', { name: variant.title, exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    new RegExp(`/producto/${product.handle}/$`),
+    new RegExp(`${routes.product(product.handle)}$`),
   );
 });
 
@@ -54,7 +53,7 @@ test("on the product's own page the link closes the cart and picks the flavor", 
   );
   if (!other) throw new Error('The product has no second flavour in stock');
   await addProduct(page, product, variant, 0);
-  await page.goto(`/producto/${product.handle}/`);
+  await page.goto(routes.product(product.handle));
   await page.getByRole('button', { name: other.title, exact: true }).click();
   // A new page load would lose this mark.
   await page.evaluate(() => document.body.setAttribute('data-same-page', ''));
@@ -69,5 +68,5 @@ test("on the product's own page the link closes the cart and picks the flavor", 
     page.getByRole('button', { name: variant.title, exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('body[data-same-page]')).toHaveCount(1);
-  await expect(page).toHaveURL(`/producto/${product.handle}/`);
+  await expect(page).toHaveURL(routes.product(product.handle));
 });

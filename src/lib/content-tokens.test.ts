@@ -1,11 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { z } from 'astro/zod';
-// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-// @ts-expect-error -- untyped module
-import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import {
+  type FixtureCollection,
+  fixtureFile,
+} from '../../test/fixtures/content-store';
 import { STORE_TOKENS, tokenHelp, wrongTokens } from './content-tokens';
 import { pagesSchema } from './pages/schema';
 import { WHATSAPP_TEMPLATE_PLACEHOLDERS } from './placeholders';
@@ -51,13 +49,13 @@ describe('WHATSAPP_TEMPLATE_PLACEHOLDERS', () => {
   });
 });
 
-const CONTENT = fileURLToPath(new URL('../content/', import.meta.url));
-// A store without analytics has no file for them; data made here then stands for it.
+// The made-up store of test/fixtures/ has no analytics file; data made here stands for it.
 const NO_ANALYTICS = { kind: 'analytics', consentRequired: false };
-const readYaml = (path: string): unknown =>
-  path === 'settings/analytics.yaml' && !existsSync(join(CONTENT, path))
-    ? NO_ANALYTICS
-    : load(readFileSync(join(CONTENT, path), 'utf8').replace(/\r\n/g, '\n'));
+const readYaml = (path: string): unknown => {
+  if (path === 'settings/analytics.yaml') return NO_ANALYTICS;
+  const [folder = '', name = ''] = path.replace('.yaml', '').split('/');
+  return fixtureFile(folder as FixtureCollection, name);
+};
 
 const PAGES = [
   'home',
@@ -239,7 +237,7 @@ function fieldName(document: unknown, path: Path): string {
 describe.each(documents)('$file', ({ file, schema }) => {
   const document = readYaml(file);
 
-  it('passes as shipped', () => {
+  it('passes as written', () => {
     expect(schema.safeParse(document).error?.issues).toBeUndefined();
   });
 

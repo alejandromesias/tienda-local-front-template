@@ -1,0 +1,43 @@
+template: "about"
+meta:
+  title: "Nosotros"
+  description: "Quiénes somos y cómo pedir en nuestra tienda."
+sections:
+  - type: "story"
+    eyebrow: "Nosotros"
+    headline: "Cosas útiles, sin *vueltas*"
+    paragraphs:
+      - "Reunimos cosas sencillas para la casa, el estudio y la calle."
+      - "Eliges lo que necesitas, envías tu pedido por WhatsApp y coordinamos la entrega."
+    buttons:
+      - label: "Ver productos"
+        href: "/tienda/"
+      - label: "Escríbenos"
+        href: "/contacto/"
+    image:
+      src: "../../assets/site/about-shelf.jpg"
+      alt: "Repisas con una lámpara, un frasco, cuadernos, una mochila y un bolso"
+  - type: "values"
+    eyebrow: "Cómo funciona"
+    title: "Comprar es *fácil*"
+    items:
+      - icon: "leaf"
+        title: "De todo un poco"
+        text: "Hogar, papelería, bolsos y combos."
+      - icon: "heart"
+        title: "Pedido por WhatsApp"
+        text: "El carrito arma el mensaje por ti."
+      - icon: "truck"
+        title: "Envío"
+        text: "Envío gratis a partir de un monto."
+  - type: "brands"
+    anchor: "marcas"
+    eyebrow: "Marcas"
+    title: "Marcas de la *tienda*"
+    moreLabel: "Ver todas las marcas"
+  - type: "closing"
+    title: "¿Armamos tu pedido?"
+    shop:
+      label: "Ver productos"
+      href: "/tienda/"
+    whatsappLabel: "Escríbenos por WhatsApp"

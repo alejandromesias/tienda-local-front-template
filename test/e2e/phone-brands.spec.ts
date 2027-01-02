@@ -1,4 +1,5 @@
 // The brands of Nosotros on a phone: the first ones and a button that shows the rest.
+import { routes } from '../../src/lib/routes';
 import { brandsMoreLabel } from './support/content';
 import { expect, test } from './support/fixtures';
 
@@ -6,7 +7,7 @@ test('the brands button shows the rest and moves focus to the first new one @mob
   page,
 }) => {
   const moreLabel = brandsMoreLabel();
-  await page.goto('/nosotros/');
+  await page.goto(routes.about());
   const brands = page.locator('[data-brands] li');
   const shown = brands.filter({ visible: true });
   const total = await brands.count();

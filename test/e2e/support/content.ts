@@ -14,7 +14,8 @@ import { load } from 'js-yaml';
 import { LISTING_PAGE_SIZE } from '../../../src/lib/catalog/listing';
 import { distinctBrands } from '../../../src/lib/commerce/brands';
 import { TEXT_DEFAULTS } from '../../../src/lib/content-defaults';
-import { CONTACT_MAP_ANCHOR } from '../../../src/lib/routes';
+import { CONTACT_MAP_ANCHOR, routes } from '../../../src/lib/routes';
+import { usd } from '../../../src/lib/money';
 import { resolveWhatsAppPhone } from '../../../src/lib/settings/whatsapp-phone';
 import {
   linkWidthOf,
@@ -259,7 +260,7 @@ export const headerCopy = (): HeaderCopy =>
 /** The menu's links to pages of the site that the header shows: the combos page only while there is a combo. */
 const menuLinks = (): MenuLink[] =>
   headerCopy().nav.filter(
-    (item) => item.href !== '/tienda/combos/' || combos().length > 0,
+    (item) => item.href !== routes.combos() || combos().length > 0,
   );
 
 /** The first width in pixels at which the header draws the menu's links, by the rule the header itself follows. */
@@ -469,12 +470,7 @@ export function fill(
 }
 
 /** A price as the cart and the message write it: "$90.00". */
-export function money(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
-}
+export const money = (amount: number): string => usd(amount);
 
 /** Letters without accents, in lower case: how the search compares text. */
 function plain(text: string): string {

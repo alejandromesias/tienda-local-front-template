@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ORDERS_KEY } from '../store-names';
 
 const ADD = {
   variantId: 'v1',
@@ -249,7 +250,7 @@ describe('startCartDrawer', () => {
 
   it('shows why a past order cannot be asked about', async () => {
     localStorage.setItem(
-      'tienda-orders',
+      ORDERS_KEY,
       JSON.stringify([
         { ref: 'TD-1', lines: [ADD], createdAt: Date.now() - 1000 },
       ]),

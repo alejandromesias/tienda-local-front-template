@@ -2,6 +2,7 @@
 // Run it with `npm run test:e2e`, or as the end-to-end step of `npm run check -- --e2e`. The setup and the rules are
 // in docs/development/testing.md, section 7. No retries: a flaky spec is a bug to fix, not to hide.
 import { defineConfig, devices } from '@playwright/test';
+import { REGION, ROOT_LANGUAGE } from '../src/store.config.ts';
 
 const PORT = 4399;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -18,7 +19,7 @@ export default defineConfig({
   use: {
     baseURL: ORIGIN,
     // Fixed values, so a result does not depend on the machine's language or time zone.
-    locale: 'es-EC',
+    locale: `${ROOT_LANGUAGE}-${REGION}`,
     timezoneId: 'America/Guayaquil',
   },
   projects: [

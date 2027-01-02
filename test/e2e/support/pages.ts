@@ -1,4 +1,5 @@
 // The page of every kind the site has, one of each: the list that specs which must hold on every page walk through.
+import { routes } from '../../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import { categories, findBuyableProduct, findSearchWord } from './content';
 import { expect } from './fixtures';
@@ -10,6 +11,11 @@ export interface Target {
   ready?: (page: Page) => Promise<void>;
 }
 
+/** The address of any product's page: the shop's word for a product is in it. */
+export const PRODUCT_PAGE = new RegExp(
+  routes.product('any').replace(/any\/$/, ''),
+);
+
 /**
  * One page of every kind: Inicio, Tienda, a category, a product, the search results, Contacto, Nosotros and the
  * 404 page. A kind the content has nothing for (no category, no product, no search word) is left out.
@@ -20,18 +26,18 @@ export function pagesToCheck(): Target[] {
   const word = findSearchWord();
   return [
     { name: 'Inicio', path: '/' },
-    { name: 'Tienda', path: '/tienda/' },
+    { name: 'Tienda', path: routes.shop() },
     ...(category
-      ? [{ name: 'a category', path: `/tienda/${category.handle}/` }]
+      ? [{ name: 'a category', path: routes.category(category.handle) }]
       : []),
     ...(product
-      ? [{ name: 'a product', path: `/producto/${product.handle}/` }]
+      ? [{ name: 'a product', path: routes.product(product.handle) }]
       : []),
     ...(word
       ? [
           {
             name: 'search results',
-            path: `/buscar/?q=${word}`,
+            path: routes.search(word),
             // The results are hidden until the ranking is ready.
             ready: (page: Page) =>
               expect(page.locator('html')).not.toHaveAttribute(
@@ -40,8 +46,8 @@ export function pagesToCheck(): Target[] {
           },
         ]
       : []),
-    { name: 'Contacto', path: '/contacto/' },
-    { name: 'Nosotros', path: '/nosotros/' },
+    { name: 'Contacto', path: routes.contact() },
+    { name: 'Nosotros', path: routes.about() },
     { name: 'the 404 page', path: '/no-existe-esta-pagina/' },
   ];
 }

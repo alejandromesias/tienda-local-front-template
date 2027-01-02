@@ -1,6 +1,7 @@
 // The Contacto page's map and the links out of it. "Cómo llegar" must ask Google Maps for the route to the store's
 // coordinates, and the map pins the same point. The WhatsApp card is pressed once, and nothing is sent: the fixtures
 // abort every request to WhatsApp and record its address.
+import { routes } from '../../src/lib/routes';
 import {
   contactsSection,
   fill,
@@ -17,7 +18,7 @@ test('"Cómo llegar" links to the route to the store coordinates', async ({
 }) => {
   needsMap();
   const map = contactsSection('map');
-  await page.goto('/contacto/');
+  await page.goto(routes.contact());
   const location = storeLocation();
   const link = page
     .getByRole('main')
@@ -47,7 +48,7 @@ test('the map frame pins the store coordinates, with no key', async ({
 }) => {
   needsMap();
   const map = contactsSection('map');
-  await page.goto('/contacto/');
+  await page.goto(routes.contact());
   const location = storeLocation();
   await expect(page.getByTitle(map.title)).toHaveAttribute(
     'src',
@@ -62,7 +63,7 @@ test('the WhatsApp card opens the greeting, and the chat is never sent', async (
   traffic,
 }) => {
   const copy = contactsSection('contact');
-  await page.goto('/contacto/');
+  await page.goto(routes.contact());
   const card = page
     .getByRole('main')
     .getByRole('link', { name: copy.cards.whatsapp.label });

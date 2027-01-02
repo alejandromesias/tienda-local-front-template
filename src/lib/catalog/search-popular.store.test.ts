@@ -48,10 +48,6 @@ describe('the popular search terms', () => {
     return parsed;
   };
 
-  it('are listed in the settings', () => {
-    expect(searchSettings().popular.length).toBeGreaterThan(0);
-  });
-
   it('each find at least one product of the real catalog', async () => {
     const [products, collections] = await Promise.all([
       listProducts(),

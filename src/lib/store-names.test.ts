@@ -1,35 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CART_KEY,
-  LEGACY_ORDER_KEY,
-  ORDERS_KEY,
-  PROJECT_NAME,
-  SAVED_DATA_KEYS,
-  SITE_PLACEHOLDER_URL,
-  THEME_KEY,
-} from './store-names';
+import * as config from '../store.config';
+import * as names from './store-names';
 
-describe('saved-data keys', () => {
-  it('keeps the four keys at the values visitors already have', () => {
-    expect(CART_KEY).toBe('tienda-cart');
-    expect(ORDERS_KEY).toBe('tienda-orders');
-    expect(LEGACY_ORDER_KEY).toBe('tienda-last-order');
-    expect(THEME_KEY).toBe('tienda-theme');
+describe('the fixed names of the store', () => {
+  it('are the ones of the store config', () => {
+    expect({ ...names, SAVED_DATA_KEYS: undefined }).toEqual({
+      PROJECT_NAME: config.PROJECT_NAME,
+      SITE_PLACEHOLDER_URL: config.SITE_PLACEHOLDER_URL,
+      CART_KEY: config.CART_KEY,
+      ORDERS_KEY: config.ORDERS_KEY,
+      LEGACY_ORDER_KEY: config.LEGACY_ORDER_KEY,
+      THEME_KEY: config.THEME_KEY,
+    });
   });
 
-  it('lists exactly the four keys', () => {
-    expect(SAVED_DATA_KEYS).toEqual([
-      'tienda-cart',
-      'tienda-orders',
-      'tienda-last-order',
-      'tienda-theme',
+  it('lists exactly the four saved-data keys', () => {
+    expect(names.SAVED_DATA_KEYS).toEqual([
+      config.CART_KEY,
+      config.ORDERS_KEY,
+      config.LEGACY_ORDER_KEY,
+      config.THEME_KEY,
     ]);
-  });
-});
-
-describe('site addresses and project name', () => {
-  it('keeps the address and the name the site is built with', () => {
-    expect(SITE_PLACEHOLDER_URL).toBe('https://tienda.example');
-    expect(PROJECT_NAME).toBe('tienda-local-template');
   });
 });

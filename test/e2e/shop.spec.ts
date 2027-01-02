@@ -1,5 +1,6 @@
 // The shop: "Ver más productos" adds a page of cards, a category chip opens its category, and the inline
 // search bar stays clear of the header on a phone when its field takes focus.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import {
   categories,
@@ -17,7 +18,7 @@ test('"Ver más productos" adds a page of cards', async ({ page }) => {
     total <= LISTING_PAGE_SIZE,
     `${total} products fit one page of ${LISTING_PAGE_SIZE}`,
   );
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   const listing = page.locator('[data-listing]');
   const size = Number(await listing.getAttribute('data-page-size'));
   const cards = listing.getByRole('heading', { level: 2 });
@@ -47,13 +48,13 @@ test('a category chip opens its category', async ({ page }) => {
   const inCategory = products().filter((p) =>
     p.categories.includes(category.handle),
   );
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   await page
     .getByRole('navigation', { name: copy.categoriesLabel })
     .getByRole('link', { name: category.title })
     .click();
 
-  await expect(page).toHaveURL(`/tienda/${category.handle}/`);
+  await expect(page).toHaveURL(routes.category(category.handle));
   await expect(
     page.getByRole('heading', { level: 1, name: category.title }),
   ).toBeVisible();
@@ -116,7 +117,7 @@ test.describe('the inline search bar on a phone', () => {
     test(`tapping its field from ${scrollY} px down puts the bar 8 px under an intact header`, async ({
       page,
     }) => {
-      await page.goto('/tienda/');
+      await page.goto(routes.shop());
       await page.evaluate((y) => window.scrollTo(0, y), scrollY);
       const field = page.getByRole('search').getByRole('combobox');
       await field.tap();
@@ -138,7 +139,7 @@ test.describe('the inline search bar on a large screen', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
   test('focusing its field does not move the page', async ({ page }) => {
-    await page.goto('/tienda/');
+    await page.goto(routes.shop());
     const bar = page.getByRole('search');
     const before = await bar.boundingBox();
     await bar.getByRole('combobox').click();
@@ -152,7 +153,7 @@ test('the count does not run under the sort menu on a narrow phone', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 664 });
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   const sort = page.locator('[data-listing-sort]');
   const gap = await sort.evaluate((menu) => {
     const range = document.createRange();

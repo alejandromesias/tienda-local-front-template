@@ -1,6 +1,7 @@
 // The product page's compact buy bar on a phone: the labeled bar anywhere above the bottom edge of the screen and
 // one row once it sticks there, and what its green button does when the cart already has products. Only what a real browser shows is checked here; the choice of state has its unit
 // tests (src/lib/ui/buy-bar.test.ts).
+import { routes } from '../../src/lib/routes';
 import type { Locator, Page } from '@playwright/test';
 import {
   addProduct,
@@ -23,7 +24,7 @@ import {
 } from './support/content';
 import { expect, test } from './support/fixtures';
 
-const productUrl = (): string => `/producto/${buyableProduct().handle}/`;
+const productUrl = (): string => routes.product(buyableProduct().handle);
 
 const bar = (page: Page): Locator => page.locator('[data-product-bar]');
 const addButton = (page: Page): Locator =>
@@ -179,7 +180,7 @@ test.describe('the compact buy bar on a phone @mobile', () => {
     traffic,
   }) => {
     const product = productWithFlavours();
-    await page.goto(`/producto/${product.handle}/`);
+    await page.goto(routes.product(product.handle));
     await addButton(page).click();
     await expectCartOpen(page);
     await cartDrawer(page)

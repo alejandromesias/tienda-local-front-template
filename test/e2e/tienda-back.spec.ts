@@ -1,7 +1,9 @@
 // Back to the Tienda: after "Ver más productos" and a product page, the same products are at the same place and
 // nothing grows in again, both when the browser loads the page again (desktop project, no back/forward cache) and
 // when it shows the page it kept (mobile project). On a phone the active category chip is in view from the start.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
+import { PRODUCT_PAGE } from './support/pages';
 import {
   categories,
   collectionCopy,
@@ -51,7 +53,7 @@ async function openProductFromSecondPage(
   });
   await beforeLeaving();
   await link.click();
-  await expect(page).toHaveURL(/\/producto\//);
+  await expect(page).toHaveURL(PRODUCT_PAGE);
   const scrolled = Number(
     await page.evaluate(() => sessionStorage.getItem('left-at')),
   );
@@ -79,7 +81,7 @@ test('Back shows the same products at the same place, with nothing growing in', 
   const listing = page.locator('[data-listing]');
   const grid = page.locator('[data-listing-grid]');
   const size = () => listing.getAttribute('data-page-size').then(Number);
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   expect(await size()).toBe(LISTING_PAGE_SIZE);
   await expect(grid).toHaveCSS('animation-name', 'grow');
 
@@ -92,8 +94,8 @@ test('Back shows the same products at the same place, with nothing growing in', 
   await expect(grid).toHaveCSS('animation-name', 'none');
 
   // A normal visit, from another page, starts from the top with the first page and its reveal.
-  await page.goto('/contacto/');
-  await page.goto('/tienda/');
+  await page.goto(routes.contact());
+  await page.goto(routes.shop());
   await expect(listing.getByRole('heading', { level: 2 })).toHaveCount(
     await size(),
   );
@@ -108,7 +110,7 @@ test.describe('on a phone @mobile', () => {
   }) => {
     needsSecondPage();
     await back.withRetry(async () => {
-      await page.goto('/tienda/');
+      await page.goto(routes.shop());
       await page.evaluate(() => {
         window.addEventListener('pageshow', (event) => {
           document.body.dataset.restored = String(event.persisted);
@@ -119,7 +121,7 @@ test.describe('on a phone @mobile', () => {
       );
       // page.goBack() expects a new load and hangs on a restored page.
       await page.evaluate(() => history.back());
-      await expect(page).toHaveURL('/tienda/');
+      await expect(page).toHaveURL(routes.shop());
       await expect(page.locator('body')).toHaveAttribute(
         'data-restored',
         'true',
@@ -133,7 +135,7 @@ test.describe('on a phone @mobile', () => {
   }) => {
     const category = categories().at(-1);
     if (!category) throw new Error('The catalog has no category');
-    await page.goto(`/tienda/${category.handle}/`);
+    await page.goto(routes.category(category.handle));
     const chip = page
       .getByRole('navigation', { name: collectionCopy().categoriesLabel })
       .getByRole('link', { name: category.title });

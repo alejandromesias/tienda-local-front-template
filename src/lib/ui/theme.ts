@@ -5,7 +5,10 @@
  * and does the same read as readTheme(), so the two must change together.
  */
 
-import { THEME_KEY } from '../theme-key';
+// The query gives this file a copy of the config's module that it shares with no other script: the theme button's
+// script then imports nothing from a shared file and stays inside each page. A plain import of the config would
+// make it a separate script file.
+import { THEME_KEY } from '../../store.config.ts?theme-script';
 
 /**
  * The inline script in the head of the page. It puts the stored theme on the document before the

@@ -200,11 +200,11 @@ Types, the parts above, `src/components/ui/`, `src/components/icons/`, `src/them
 ## Change the look for a new store
 
 1. **Colors.** In `src/theme/theme.css`, change the values of `--color-*` in `@theme` and in `.dark`. Keep the names. `--shadow-focus` follows `--color-primary`; set `--color-focus-gap` in each block to the color the ring sits on.
-2. **Fonts.** Put the files in `public/fonts/` with their licence in `public/fonts/OFL.txt`. Update the `@font-face` rules, `--font-heading`, `--font-body` and the two `--preload-font-*` tokens. Do not preload a headline face on the home page: it delays the main content. Size a stand-in instead, with `size-adjust`, `ascent-override` and `descent-override`. Do not load fonts from another host.
+2. **Fonts.** Put the files in `public/fonts/` with their licence in `public/fonts/OFL.txt`. Update the `@font-face` rules, `--font-heading`, `--font-body` and the two `--preload-font-*` tokens. Do not preload a headline face on the home page: it delays the main content. Size a stand-in instead, with `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override`, one face for each style of the headline face (a store test checks it). Do not load fonts from another host.
 3. **Type sizes.** Change the `--text-*` values and keep the names. Check 320 px and 390 px screens for wrapping, above all the header and the cart.
 4. **Logo, icons, share image.** Replace the files of the table above. Delete `logo-dark.png` if one logo serves both themes. The logo is shown at 68 by 52, so give a file at least three times that size, or change `width` and `height` in `src/components/site/Header.astro` and `NavDrawer.astro`.
 5. **Accents and photos.** Set the `--color-cat-*` values and the two photo tokens.
-6. **Check.** Run `npx vitest run src/lib/ui/color-literals.test.ts src/lib/ui/text-size-literals.test.ts src/lib/seo`, then `npm run build`. Look at the home page and a product page at 390 and 1440 px, light and dark.
+6. **Check.** Run `npx vitest run --project store`, then `npx vitest run src/lib/ui/color-literals.test.ts src/lib/ui/text-size-literals.test.ts`, then `npm run build`. The store tests check the theme's tokens, contrast, fonts, stand-ins and icons. Look at the home page and a product page at 390 and 1440 px, light and dark.
 
 The store's name and titles are content: see [store-and-core.md](store-and-core.md).
 

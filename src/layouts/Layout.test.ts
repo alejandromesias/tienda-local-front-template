@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGE, ogLocale } from '../lib/locale';
 import { THEME_COLOR } from '../lib/seo/brand';
 import { fillStore, getSettings, getStoreValues } from '../lib/settings';
+import { THEME_KEY } from '../lib/store-names';
 import { THEME_RESTORE_SCRIPT } from '../lib/ui/theme';
 import Layout from './Layout.astro';
 
@@ -20,22 +21,11 @@ const storeFile = vi.hoisted(() => ({
   data: undefined as object | undefined,
 }));
 
-// The settings are read from their YAML files, as the build reads them, so the test needs no content store.
+// The pages and settings of the made-up store of test/fixtures/, so the test needs no content store.
 vi.mock('astro:content', async () => {
-  const { existsSync, readFileSync } = await import('node:fs');
-  const { fileURLToPath } = await import('node:url');
-  // js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-  // @ts-expect-error -- untyped module
-  const { load } = await import('js-yaml');
-  const { settingsSchema } = await import('../lib/settings/schema');
-  const settings = settingsSchema();
-  // Settings are parsed with their schema, as the build parses them, so the defaults of the fields left out come in.
-  const settingsFile = (collection: string, path: string) => {
-    const data = load(readFileSync(path, 'utf8'));
-    return collection === 'settings' ? settings.parse(data) : data;
-  };
+  const { fixtureEntry } = await import('../../test/fixtures/content-store');
   return {
-    // The footer reads the home page's questions, so the pages collection is read from its folder too.
+    // The footer reads the home page's questions, so the pages collection is read too.
     getEntry: async (collection: string, id: string) => {
       const override =
         id === 'analytics'
@@ -47,16 +37,7 @@ vi.mock('astro:content', async () => {
               : id === 'store'
                 ? storeFile.data
                 : undefined;
-      if (override) return { id, data: override };
-      const path = fileURLToPath(
-        new URL(
-          `../content/${collection === 'pages' ? 'pages' : 'settings'}/${id}.yaml`,
-          import.meta.url,
-        ),
-      );
-      // A store without analytics has no file for them, and the build then has no such entry.
-      if (id === 'analytics' && !existsSync(path)) return undefined;
-      return { id, data: settingsFile(collection, path) };
+      return override ? { id, data: override } : fixtureEntry(collection, id);
     },
     getCollection: async () => [],
   };
@@ -388,14 +369,14 @@ describe('Layout locale and shell', () => {
         html.slice(html.indexOf('<head>'), html.indexOf('</head>')),
         'property="og:locale"',
       ).get('content'),
-    ).toBe(ogLocale('es'));
+    ).toBe(ogLocale(LANGUAGE));
     expect(html).toContain('<meta property="og:locale" content="es_EC">');
   });
 
   it('restores the stored theme with the script from the theme module', async () => {
     const html = await renderPage();
     expect(html).toContain(`<script>${THEME_RESTORE_SCRIPT}</script>`);
-    expect(html).toContain("localStorage.getItem('tienda-theme')");
+    expect(html).toContain(`localStorage.getItem('${THEME_KEY}')`);
   });
 
   it('paints the body with the surface token and carries no provider attribute', async () => {

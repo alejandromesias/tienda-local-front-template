@@ -26,7 +26,7 @@ import {
 } from './cart';
 import { cartSubtotal, cartUnits } from './checkout/totals';
 import type { CartLine } from './commerce/types';
-import { LEGACY_ORDER_KEY } from './store-names';
+import { CART_KEY, LEGACY_ORDER_KEY, ORDERS_KEY } from './store-names';
 
 const line = (variantId: string, price: number, quantity = 1): CartLine => ({
   variantId,
@@ -64,9 +64,9 @@ describe('cart', () => {
     expect(cartUnits(cartLines.get())).toBe(0);
   });
 
-  it('keeps the lines in localStorage under the tienda-cart key', () => {
+  it('keeps the lines in localStorage under the cart key', () => {
     addLine(line('a', 10));
-    expect(JSON.parse(localStorage.getItem('tienda-cart') ?? 'null')).toEqual([
+    expect(JSON.parse(localStorage.getItem(CART_KEY) ?? 'null')).toEqual([
       line('a', 10),
     ]);
   });
@@ -75,7 +75,7 @@ describe('cart', () => {
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const NOW = 1_800_000_000_000;
-const STORAGE_KEY = 'tienda-orders';
+const STORAGE_KEY = ORDERS_KEY;
 
 const order = (ref: string, createdAt: number = NOW): LastOrder => ({
   ref,
@@ -114,15 +114,13 @@ describe('saved orders', () => {
     ]);
   });
 
-  it('keeps the orders in localStorage under tienda-orders, next to the cart, and the cart key empty', () => {
+  it('keeps the orders in localStorage under their own key, next to the cart, and the cart key empty', () => {
     addLine(line('a', 10));
     placeOrder(cartLines.get(), 'TD-0101-AAAA', NOW);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')).toEqual([
       { ref: 'TD-0101-AAAA', lines: [line('a', 10)], createdAt: NOW },
     ]);
-    expect(JSON.parse(localStorage.getItem('tienda-cart') ?? 'null')).toEqual(
-      [],
-    );
+    expect(JSON.parse(localStorage.getItem(CART_KEY) ?? 'null')).toEqual([]);
   });
 
   it('saves a copy of the lines, so later cart edits cannot change the order', () => {
@@ -725,10 +723,6 @@ describe('migrateLegacyOrder', () => {
     } finally {
       if (original) Object.defineProperty(globalThis, 'localStorage', original);
     }
-  });
-
-  it('names the old key', () => {
-    expect(LEGACY_ORDER_KEY).toBe('tienda-last-order');
   });
 
   it('moves a valid order from the old key into the list and sets the old key to null', () => {

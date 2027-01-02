@@ -1,4 +1,5 @@
 // The scroll reveal: blocks below the screen wait a little smaller, and grow to full size as they come in.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import {
   findSearchWord,
@@ -25,7 +26,7 @@ test.describe('things grow in @mobile', () => {
   for (const [path, needs] of [
     ['/', () => void homeSection('featured')],
     [
-      `/producto/${products()[0]?.handle}/`,
+      routes.product(products()[0]?.handle),
       () =>
         test.skip(
           products().length < 2,
@@ -57,16 +58,16 @@ test.describe('things grow in @mobile', () => {
 
 test.describe('every block of a page ends at full size @mobile', () => {
   for (const path of [
-    '/tienda/',
-    '/tienda/combos/',
-    '/nosotros/',
-    '/contacto/',
-    `/buscar/?q=${findSearchWord() ?? ''}`,
+    routes.shop(),
+    routes.combos(),
+    routes.about(),
+    routes.contact(),
+    routes.search(findSearchWord()),
     '/no-existe/',
   ]) {
     test(`on ${path}`, async ({ page }) => {
-      if (path === '/tienda/combos/') needsCombos();
-      if (path.startsWith('/buscar/')) searchWord();
+      if (path === routes.combos()) needsCombos();
+      if (path.startsWith(routes.search())) searchWord();
       await page.goto(path);
       const blocks = page.locator('main [data-grow]');
       await expect(blocks.first()).toBeAttached();
@@ -81,7 +82,7 @@ test.describe('every block of a page ends at full size @mobile', () => {
 test('on Tienda the search bar, the banner and the chips stay still @mobile', async ({
   page,
 }) => {
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   await expect(page.locator('main [data-grow]')).toHaveCount(2);
   await expect(
     page.locator('main [data-grow] :is([role="search"], h1, nav)'),

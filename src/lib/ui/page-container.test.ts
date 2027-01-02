@@ -64,9 +64,7 @@ describe('own page width classes', () => {
   });
 
   it('defines the shared container once, with the gutters from the brief', () => {
-    const theme = readFileSync(join(SRC_DIR, 'theme/theme.css'), 'utf8');
     const css = readFileSync(join(SRC_DIR, 'styles/base.css'), 'utf8');
-    expect(theme).toContain('--container-page: 76rem;');
     expect(css.match(/@utility page-container \{/g)).toHaveLength(1);
     expect(css).toContain('--page-gutter: calc(var(--spacing) * 4);');
     expect(css).toContain('--page-gutter: calc(var(--spacing) * 6);');

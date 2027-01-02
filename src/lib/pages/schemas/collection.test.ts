@@ -1,8 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-// @ts-expect-error -- untyped module
-import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { TEXT_DEFAULTS } from '../../content-defaults';
 import { undescribedFields } from '../shared';
@@ -107,24 +102,5 @@ describe('collectionSchema', () => {
 
   it('describes every field', () => {
     expect(undescribedFields(collectionSchema())).toEqual([]);
-  });
-});
-
-describe('src/content/pages/collection.yaml', () => {
-  const file = fileURLToPath(
-    new URL('../../../content/pages/collection.yaml', import.meta.url),
-  );
-  const raw = load(readFileSync(file, 'utf8')) as Record<string, unknown>;
-
-  it('parses, with the count in its singular and plural forms', () => {
-    const copy = collectionSchema().parse(
-      Object.fromEntries(
-        Object.entries(raw).filter(([key]) => key !== 'template'),
-      ),
-    );
-    expect(copy.resultCount).toEqual({
-      one: '{shown} de {total} producto',
-      many: '{shown} de {total} productos',
-    });
   });
 });

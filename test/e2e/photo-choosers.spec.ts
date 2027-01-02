@@ -1,6 +1,7 @@
 // How a product's photos are chosen in a narrow window: by a swipe with dots, never with small photos. A
 // store may have no product with two photos, so the spec puts the classes of the two parts, read from their
 // components, on a real product page: what is checked is what the built stylesheet shows.
+import { routes } from '../../src/lib/routes';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
@@ -16,7 +17,7 @@ function classesOf(file: string, pattern: RegExp): string {
 }
 
 async function openWithChoosers(page: Page) {
-  await page.goto(`/producto/${products()[0]?.handle}/`);
+  await page.goto(routes.product(products()[0]?.handle));
   await page.evaluate(
     ([small, dots]) => {
       for (const [id, classes] of [

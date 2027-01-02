@@ -2,25 +2,12 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it, vi } from 'vitest';
 import CartDrawer from './CartDrawer.astro';
 
-// The settings are read from their YAML files, as the build reads them, so the test needs no content store.
+// The settings of the made-up store of test/fixtures/, so the test needs no content store.
 vi.mock('astro:content', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { fileURLToPath } = await import('node:url');
-  // js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-  // @ts-expect-error -- untyped module
-  const { load } = await import('js-yaml');
+  const { fixtureEntry } = await import('../../../test/fixtures/content-store');
   return {
-    getEntry: async (_collection: string, id: string) => ({
-      id,
-      data: load(
-        readFileSync(
-          fileURLToPath(
-            new URL(`../../content/settings/${id}.yaml`, import.meta.url),
-          ),
-          'utf8',
-        ),
-      ),
-    }),
+    getEntry: async (collection: string, id: string) =>
+      fixtureEntry(collection, id),
     getCollection: async () => [],
   };
 });

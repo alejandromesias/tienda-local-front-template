@@ -1,0 +1,163 @@
+template: "home"
+meta: {}
+sections:
+  - type: "hero"
+    variant: "lifestyle"
+    eyebrow: "Tienda de ejemplo"
+    headline: "Para *cada día*"
+    lead: "Cosas para la casa, papelería y bolsos. Elige y pide por WhatsApp."
+    primaryButton:
+      label: "Ver productos"
+      href: "/tienda/"
+    whatsappButtonLabel: "Consultar por WhatsApp"
+    whatsappButtonShortLabel: "Consultar"
+    chips:
+      - "Envío gratis desde {threshold}"
+      - "Pedido por WhatsApp"
+    featuredProduct: "lampara-de-mesa"
+    image:
+      src: "../../assets/site/hero-lifestyle.jpg"
+      alt: "Repisa con un frasco, libros, una taza, una lámpara y una maceta"
+  - type: "categories"
+    eyebrow: "Categorías"
+    title: "Explora la *tienda*"
+    link:
+      label: "Ver toda la tienda"
+      href: "/tienda/"
+    handles:
+      - "hogar"
+      - "papeleria"
+      - "bolsos"
+  - type: "featured"
+    eyebrow: "Destacados"
+    title: "Los más *pedidos*"
+    link:
+      label: "Ver todos"
+      href: "/tienda/"
+    products:
+      - "lampara-de-mesa"
+      - "taza-de-ceramica"
+      - "cuaderno-tapa-dura"
+      - "mochila-de-diario"
+      - "bolso-de-tela"
+      - "botella-reutilizable"
+      - "frasco-con-tapa"
+      - "set-de-esferos"
+  - type: "social"
+    eyebrow: "Redes"
+    title: "Síguenos en *redes*"
+    lead: "Novedades, ideas y ofertas."
+    instagram:
+      name: "Instagram"
+      followLabel: "Seguir"
+      profileLabel: "Ver perfil en Instagram"
+      posts:
+        - image:
+            src: "../../assets/instagram/insta-1.jpg"
+            alt: "Taza de cerámica sobre una mesa junto a una planta"
+        - image:
+            src: "../../assets/instagram/insta-2.jpg"
+            alt: "Cuaderno abierto con un esfero encima"
+        - image:
+            src: "../../assets/instagram/insta-3.jpg"
+            alt: "Lámpara de mesa encendida"
+        - image:
+            src: "../../assets/instagram/insta-4.jpg"
+            alt: "Bolso de tela colgado en la pared"
+        - image:
+            src: "../../assets/instagram/insta-5.jpg"
+            alt: "Macetas de barro con plantas en una repisa"
+        - image:
+            src: "../../assets/instagram/insta-6.jpg"
+            alt: "Mochila y botella sobre una banca"
+    tiktok:
+      name: "TikTok"
+      followLabel: "Seguir"
+      fallbackLabel: "Ver perfil en TikTok"
+      snapshots:
+        mobile:
+          src: "../../assets/site/tiktok/widget-mobile.png"
+          alt: "Vista previa del perfil de TikTok"
+        desktop:
+          src: "../../assets/site/tiktok/widget-desktop.png"
+          alt: "Vista previa del perfil de TikTok"
+  - type: "goals"
+    eyebrow: "Para cada momento"
+    title: "¿Qué *buscas*?"
+    lead: "Tres ideas para empezar."
+    items:
+      - number: "01"
+        title: "Para tu casa"
+        text: "Luz, orden y detalles que acompañan."
+        image:
+          src: "../../assets/site/goal-casa.jpg"
+          alt: "Lámpara, cojín y maceta junto a una pared"
+        link:
+          label: "Ver hogar"
+          href: "/tienda/hogar/"
+      - number: "02"
+        title: "Para estudiar o trabajar"
+        text: "Cuadernos, esferos y planificadores."
+        image:
+          src: "../../assets/site/goal-escritorio.jpg"
+          alt: "Escritorio con un cuaderno, esferos, un planificador y una taza"
+        link:
+          label: "Ver papelería"
+          href: "/tienda/papeleria/"
+      - number: "03"
+        title: "Para salir"
+        text: "Lleva tus cosas cómodamente."
+        image:
+          src: "../../assets/site/goal-salir.jpg"
+          alt: "Mochila, botella y bolso de tela listos para salir"
+        link:
+          label: "Ver bolsos"
+          href: "/tienda/bolsos/"
+  - type: "combos"
+    eyebrow: "Combos"
+    title: "Combos *listos*"
+    lead: "Productos que van juntos, por menos que comprarlos por separado."
+    link:
+      label: "Ver todos los combos"
+      href: "/tienda/combos/"
+  - type: "offers"
+    eyebrow: "Ofertas"
+    title: "Entérate por *WhatsApp*"
+    lead: "Te avisamos de ofertas y combos nuevos."
+    buttonLabel: "Quiero recibir ofertas"
+    helper: "Puedes dejar de recibirlas cuando quieras."
+  - type: "howToOrder"
+    eyebrow: "Cómo pedir"
+    title: "Tres pasos y *listo*"
+    steps:
+      - number: "01"
+        title: "Elige tus productos"
+        text: "Escoge la opción que quieras y agrégala al carrito."
+      - number: "02"
+        title: "Envía tu pedido"
+        text: "Se abre WhatsApp con el mensaje escrito. Nada sale hasta que tú lo envías."
+      - number: "03"
+        title: "Coordina la entrega"
+        text: "Te confirmamos disponibilidad, envío y pago."
+    button:
+      label: "Ver productos"
+  - type: "faq"
+    anchor: "preguntas"
+    eyebrow: "Preguntas frecuentes"
+    title: "Lo que más nos *preguntan*"
+    lead: "Pedidos, pagos y envíos."
+    askLabel: "Preguntar por WhatsApp"
+    askMessage: "¡Hola {store}! Tengo una pregunta."
+    items:
+      - anchor: "faq-pedido"
+        question: "¿Cómo hago un pedido?"
+        answer: "Agrega productos al carrito y envía el pedido por WhatsApp. Ahí te confirmamos todo."
+      - anchor: "faq-pagos"
+        question: "¿Qué medios de pago reciben?"
+        answer: "Efectivo, transferencia o tarjeta ({surcharge}% adicional)."
+      - anchor: "faq-demora"
+        question: "¿Cuánto demora el envío?"
+        answer: "Depende de tu ciudad. Te confirmamos el tiempo por WhatsApp."
+      - anchor: "faq-envios"
+        question: "¿Cuánto cuesta el envío?"
+        answer: "Desde {threshold} el envío es gratis. Si tu pedido es menor, te confirmamos el valor por WhatsApp."

@@ -1,0 +1,5 @@
+kind: "site"
+name: "Tienda de Prueba"
+defaultTitle: "{store} — Cosas útiles para cada día"
+defaultDescription: "Tienda de ejemplo: cosas para la casa, papelería y bolsos, con pedido por WhatsApp."
+shareImageAlt: "{store}: cosas para la casa, papelería y bolsos"

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CART_KEY } from '../store-names';
 import {
   addLine,
   cartLines,
@@ -323,7 +324,7 @@ describe('cart drawer view', () => {
 
       byId(document, 'cart-clear').click();
       expect(cartLines.get()).toEqual([]);
-      expect(localStorage.getItem('tienda-cart')).toBe('[]');
+      expect(localStorage.getItem(CART_KEY)).toBe('[]');
       expect(text('cart-count')).toBe('0');
       expect(byId(document, 'cart-count').classList.contains('hidden')).toBe(
         true,

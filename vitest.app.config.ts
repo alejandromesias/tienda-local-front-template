@@ -1,4 +1,5 @@
-// The app's unit tests, with the app's own build setup, so a test sees the same transforms as the build.
+// The core's unit tests, with the app's own build setup, so a test sees the same transforms as the build. They run
+// with the fixed settings of test/core-settings.ts, and read none of the store's content (docs/development/testing.md).
 // Tests that need a DOM set it per file: `// @vitest-environment happy-dom` on the first line.
 // The end-to-end and browser suites have their own configs (vitest.e2e.config.ts, vitest.browser.config.ts) and are
 // not listed here; they run from check.e2e in tooling/project.config.ts.
@@ -8,5 +9,7 @@ export default getViteConfig({
   test: {
     name: 'app',
     include: ['src/**/*.test.{ts,tsx}'],
+    exclude: ['**/node_modules/**', 'src/**/*.store.test.{ts,tsx}'],
+    setupFiles: ['test/core-settings.ts'],
   },
 });

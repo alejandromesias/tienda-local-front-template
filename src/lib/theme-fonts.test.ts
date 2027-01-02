@@ -1,33 +1,22 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
-import { tokenIn } from './seo/brand';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import { themeFontFile } from './theme-fonts';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+vi.mock('node:fs', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs')>();
+  return { ...fs, readFileSync: vi.fn(fs.readFileSync) };
+});
 
 describe('themeFontFile', () => {
-  it('names the two files the pages preload', () => {
-    expect(themeFontFile('body')).toBe('/fonts/Manrope-Latin-Variable.woff2');
-    expect(themeFontFile('heading')).toBe(
-      '/fonts/Manrope-Latin-Variable.woff2',
-    );
-  });
+  it('names the file of each preload token, without the quotes', () => {
+    // A made-up theme with a face for headings and another for the body.
+    vi.mocked(readFileSync).mockReturnValue(`:root {
+  --preload-font-body: "/fonts/body.woff2";
+  --preload-font-heading: "/fonts/heading.woff2";
+}
+`);
 
-  // A preload of a file that no @font-face declares would download a font the page never uses.
-  it.each(['src/theme/theme.css'])(
-    'preloads only files that %s declares and public/ holds',
-    (theme) => {
-      const css = readFileSync(join(ROOT, theme), 'utf8');
-      for (const face of ['body', 'heading']) {
-        const url = tokenIn(css, 'root', `--preload-font-${face}`).replaceAll(
-          '"',
-          '',
-        );
-        expect(css).toContain(`src: url("${url}")`);
-        expect(existsSync(join(ROOT, 'public', url)), url).toBe(true);
-      }
-    },
-  );
+    expect(themeFontFile('body')).toBe('/fonts/body.woff2');
+    expect(themeFontFile('heading')).toBe('/fonts/heading.woff2');
+  });
 });

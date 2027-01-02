@@ -6,3 +6,9 @@ declare module '*.astro' {
   const component: AstroComponentFactory;
   export default component;
 }
+
+// The theme button's script imports the store config with this query, for a copy of the module of its own
+// (src/lib/ui/theme.ts).
+declare module '*?theme-script' {
+  export const THEME_KEY: string;
+}

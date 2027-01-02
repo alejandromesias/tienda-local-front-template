@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ROOT_LANGUAGE } from '../store.config';
 import {
   BUY_TEXT_DEFAULTS,
   CART_TEXT_DEFAULTS,
@@ -36,7 +37,7 @@ describe('translatedCollection', () => {
 
   it.each([
     ['a kind the language does not translate', 'info', xx],
-    ['the first language, which registers nothing', 'pages', 'es'],
+    ['the first language, which registers nothing', 'pages', ROOT_LANGUAGE],
     ['no language', 'pages', undefined],
   ] as const)('names none for %s', (_case, kind, lang) => {
     expect(translatedCollection(kind, lang)).toBeUndefined();
@@ -48,7 +49,7 @@ describe('textDefaults', () => {
     expect(textDefaults(xx).cart).toEqual({ added: 'X added' });
   });
 
-  it.each(['es', undefined] as const)(
+  it.each([ROOT_LANGUAGE, undefined] as const)(
     'gives those of content-defaults for %s',
     (lang) => {
       expect(textDefaults(lang)).toEqual({

@@ -1,5 +1,6 @@
 // Without JavaScript the page is complete: the heading and every section of the page are shown in full, not left
 // transparent or hidden, so a visitor without scripts, or a script that never loads, still reads everything.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import {
   buyableProduct,
@@ -24,13 +25,13 @@ async function hiddenSections(page: Page): Promise<string[]> {
 
 for (const [name, path] of [
   ['Inicio', '/'],
-  ['Tienda', '/tienda/'],
-  ['Nosotros', '/nosotros/'],
-  ['Contacto', '/contacto/'],
+  ['Tienda', routes.shop()],
+  ['Nosotros', routes.about()],
+  ['Contacto', routes.contact()],
   ['a product page', undefined],
 ] as const) {
   test(`${name}: the heading and every section are shown`, async ({ page }) => {
-    await page.goto(path ?? `/producto/${buyableProduct().handle}/`);
+    await page.goto(path ?? routes.product(buyableProduct().handle));
     await expect(page.locator('main h1').first()).toBeVisible();
     expect(await page.locator('main section').count()).toBeGreaterThan(0);
     // The first screen grows in from the stylesheet alone, so the sections are read once it has ended.
@@ -43,7 +44,7 @@ test.describe('on a phone @mobile', () => {
     page,
   }) => {
     needsBrands();
-    await page.goto('/nosotros/');
+    await page.goto(routes.about());
     const brands = page.locator('[data-brands] li');
     const count = await brands.count();
     expect(count).toBeGreaterThan(0);
@@ -56,7 +57,7 @@ test.describe('on a phone @mobile', () => {
     page,
   }) => {
     const copy = productPageCopy();
-    await page.goto(`/producto/${buyableProduct().handle}/`);
+    await page.goto(routes.product(buyableProduct().handle));
     const bar = page.locator('[data-product-bar]');
     await expect(bar.locator('[data-quantity]')).toBeVisible();
     for (const label of [copy.addToCart, copy.orderWhatsapp]) {

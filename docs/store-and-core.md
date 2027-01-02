@@ -15,15 +15,17 @@ A **store** made from this template changes the files below. Everything else is 
 | `wrangler.jsonc` | The store's Worker |
 | `src/store.translations.ts` | The collections and default texts of each [other language](#another-language). Empty here |
 
+The unit tests are core too, both kinds: [core tests and store tests](development/testing.md#core-tests-and-store-tests). A store changes neither.
+
 The core is the rest: components, layouts, views, pages, integrations, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
 
-`examples/` is neither: it holds another invented store's files, under the same paths, which the site and the checks do not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). A store made from the template can delete it, together with `src/lib/ui/headline-font.test.ts`, which checks its fonts.
+`examples/` is neither: it holds another invented store's files, under the same paths, which the site and the checks do not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). A store made from the template can delete it.
 
 ## Change a store's names
 
 There is no setup command yet, so do this by hand. Do it before the store is published.
 
-1. **`src/store.config.ts`:** `PROJECT_NAME`, `SITE_PLACEHOLDER_URL`, the four saved-data keys (the prefix `tienda-`) and, if the store wants others, the [page address words](#page-addresses). Write the theme key in `src/lib/theme-key.ts` too: its script stays inside each page only without an import. Unit tests write the keys and the name out (`src/lib/store-names.test.ts` and others): search `src/` for `tienda-` and for `tienda.example` and change them together. Then run `npm run format`: a prefix of another length can move line breaks.
+1. **`src/store.config.ts`:** `PROJECT_NAME`, `SITE_PLACEHOLDER_URL`, the four saved-data keys (the prefix `tienda-`) and, if the store wants others, the [page address words](#page-addresses). They are written here only, and no test of the core writes them out.
 2. **Files that cannot import that module:**
    - `package.json`: `name`, `description`, `repository`. Then run `npm install` to update the lockfile.
    - `wrangler.jsonc`: `name`, the same as the Worker in Cloudflare.
@@ -36,9 +38,10 @@ There is no setup command yet, so do this by hand. Do it before the store is pub
    - `src/content/settings/site.yaml`: `name`, titles, description, `shareImageAlt`. Texts that write `{store}` follow `name`.
    - `src/content/settings/store.yaml`: phone, address, hours, accounts, map, free shipping, card surcharge, `orderPrefix`, notices.
    - Search `src/content/` for the example name and for `de ejemplo`: some prose and picture texts write them out.
-   - `src/data/settings/sku.json` and the categories' `skuCode`, then the products and their SKUs.
+   - `src/data/settings/sku.json` and the categories' `skuCode`, then the products and their SKUs. If the prefix or the number of digits changes, run `npm run content-model`: [content-model.md](content-model.md) shows the format.
 4. **Look:** [theming.md](theming.md).
 5. **Take out the private-names check** (below).
+6. **Check:** `npm test`. The store tests read these files and say what is not sound in them.
 
 ### The private-names check
 
@@ -57,14 +60,17 @@ A store that has data to protect can keep the check instead, with its own list a
 
 Change these by hand with the word:
 
-- `anangke.json`: `pages`, `permalink` and `reload`. A unit test names what differs.
+- `anangke.json`: `pages`, `permalink` and `reload`. A store test (`src/lib/cms-addresses.store.test.ts`) names what differs.
 - The links written in `src/content/`: the build stops and lists them.
-- The section of `src/content/pages/home.yaml` whose `anchor` is the FAQ anchor, if that changes. No check names it.
-- Tests that write addresses out: the unit tests, the browser suite (`test/e2e/`) and `scripts/lighthouse.ts`.
+- The section of `src/content/pages/home.yaml` whose `anchor` is the FAQ anchor, if that changes. A store test (`src/lib/pages/schemas/home.store.test.ts`) names it.
+
+The tests need no change: the core's unit tests run with words of their own, and the browser suite and `scripts/lighthouse.ts` take the words from the config.
 
 ## Another market
 
-`src/store.config.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The Spanish defaults of the texts a content file may leave out are in `src/lib/content-defaults.ts`. Tests of the core expect these values.
+`src/store.config.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The core's unit tests run with fixed values of these (`test/core-settings.ts`), so changing them breaks none.
+
+The defaults of the texts a content file may leave out are Spanish and part of the core (`src/lib/content-defaults.ts`). A store whose first language is not Spanish writes every one of those texts in its content files; one left out shows in Spanish.
 
 ## Another language
 
@@ -73,7 +79,7 @@ The site is in the first language of `SITE_LANGUAGES`, at the root. A store adds
 1. **`src/store.config.ts`:** add the code to `SITE_LANGUAGES`, and its words to `ADDRESS_WORDS` (same `combos` word).
 2. **`src/store.translations.ts`:** under the code, `textDefaults` (every text of `src/lib/content-defaults.ts`; the type names them) and `collections`, a name of your own for each kind to translate: `products`, `categories`, `pages`, `settings`, `info`. `src/content.config.ts` declares them.
 3. **Files:** in `src/content/<code>/<kind>/`, with the file names of the main ones. A page, settings or information file is written whole, like the main one; texts it may leave out come from `textDefaults`. `settings/store.yaml` holds the phone, the amounts and the address beside the opening hours. Left untranslated, its texts show in the first language; translated, every value is written twice and must be changed in both. A product holds only `title`, `variants` (`id` and `title`), `benefits`, `includes`, `promo`, `imageAlts` (the descriptions of the photos, in the order of the main product's; a photo with none takes the translated title) and the description as the body. A category holds `title` and `description`.
-4. **CMS:** in `anangke.json`, add the collections with the `permalink` of their pages, the addresses of the new pages under `pages`, and the search page under `reload`. `src/lib/cms-addresses.test.ts` names what is missing.
+4. **CMS:** in `anangke.json`, add the collections with the `permalink` of their pages, the addresses of the new pages under `pages`, and the search page under `reload`. `src/lib/cms-addresses.store.test.ts` names what is missing.
 
 A file with no translation shows the **whole main one**; nothing is mixed field by field. A text that a product's translation leaves out (benefits, contents, offer, description) is not shown in that language; only a variant left out keeps its main name. A translated file or variant id that matches no main one is ignored without a message. Prices, SKUs, stock and photos always come from the main product, and whether an information page is hidden, and its order, from the main file.
 

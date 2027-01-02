@@ -1,8 +1,13 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { ImageMetadata } from 'astro';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ProductImage } from '../../lib/commerce';
 import ProductGallery from './ProductGallery.astro';
+
+// The frame depends on the theme's photo tokens, so they are fixed here. ProductPhoto.test.ts covers the others.
+vi.mock('../../lib/photo-theme', () => ({
+  photoTheme: () => ({ style: 'cutout', shape: '1 / 1' }),
+}));
 
 function localPhoto(): ImageMetadata {
   return {

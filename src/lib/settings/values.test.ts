@@ -1,9 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-// js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
-// @ts-expect-error -- untyped module
-import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
+import { literalValues } from '../../../test/literal-values';
 import { fillStore, type StoreValues, storeValues } from './values';
 
 const makeValues = (): StoreValues => ({
@@ -108,22 +104,6 @@ describe('fillStore', () => {
   });
 });
 
-/** Escapes text for use inside a regular expression. */
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * The literal spellings of the threshold and the surcharge that copy must not hold: "$30", "$30.00",
- * "6%" or "6 %". A longer number ("$300", "16%") is another value and passes.
- */
-function literalValues(threshold: number, surcharge: number): RegExp {
-  const dollars = escaped(`$${Math.trunc(threshold)}`);
-  const cents = escaped(`.${threshold.toFixed(2).split('.')[1]}`);
-  const percent = escaped(String(surcharge));
-  return new RegExp(
-    `${dollars}(?:${cents})?(?!\\d|\\.\\d)|(?<![\\d.,])${percent}\\s?%`,
-  );
-}
-
 describe('literalValues', () => {
   it.each([
     'desde $30',
@@ -148,86 +128,13 @@ describe('literalValues', () => {
   ])('lets "%s" pass', (copy) => {
     expect(literalValues(30, 6).test(copy)).toBe(false);
   });
-});
 
-describe('the page and settings copy', () => {
-  const folder = (name: string) =>
-    fileURLToPath(new URL(`../../content/${name}/`, import.meta.url));
-  const files = ['pages', 'settings'].flatMap((name) =>
-    readdirSync(folder(name))
-      .filter((file) => file.endsWith('.yaml'))
-      .map((file) => `${name}/${file}`),
-  );
-  const read = (file: string) =>
-    readFileSync(
-      fileURLToPath(new URL(`../../content/${file}`, import.meta.url)),
-      'utf8',
-    );
-
-  it('reads the page files and the settings files', () => {
-    expect(files).toContain('pages/home.yaml');
-    expect(files).toContain('settings/cart.yaml');
+  it('looks only for the amounts the store has', () => {
+    const copy = ['desde $30', '6% adicional', ''];
+    const found = (pattern: RegExp) =>
+      copy.filter((line) => pattern.test(line));
+    expect(found(literalValues(30, undefined))).toEqual(['desde $30']);
+    expect(found(literalValues(undefined, 6))).toEqual(['6% adicional']);
+    expect(found(literalValues(undefined, undefined))).toEqual([]);
   });
-
-  it.each(files.filter((file) => file !== 'settings/store.yaml'))(
-    '%s names the threshold and the surcharge by placeholder, never by value',
-    (file) => {
-      const store = load(read('settings/store.yaml')) as {
-        freeShippingThreshold: number;
-        cardSurchargePct: number;
-      };
-      const pattern = literalValues(
-        store.freeShippingThreshold,
-        store.cardSurchargePct,
-      );
-      const lines = read(file)
-        .split('\n')
-        .filter((line) => pattern.test(line));
-      expect(lines).toEqual([]);
-    },
-  );
-});
-
-describe('the message copy', () => {
-  const read = (file: string) =>
-    readFileSync(
-      fileURLToPath(new URL(`../../content/${file}`, import.meta.url)),
-      'utf8',
-    );
-  const name = (load(read('settings/site.yaml')) as { name: string }).name;
-  /** The lines of a file that set one of these keys. */
-  const linesOf = (file: string, keys: string[]) =>
-    read(file)
-      .split('\n')
-      .filter((line) =>
-        keys.some((key) => line.trimStart().startsWith(`${key}:`)),
-      );
-
-  const messages: Array<[string, string[]]> = [
-    [
-      'settings/whatsapp.yaml',
-      [
-        'header',
-        'orderStatusTemplate',
-        'greetingTemplate',
-        'contactTemplate',
-        'contactTemplateNoName',
-        'offersTemplate',
-      ],
-    ],
-    ['pages/home.yaml', ['askMessage']],
-    ['pages/contacts.yaml', ['prefill']],
-  ];
-
-  it.each(messages)(
-    '%s greets with {store} and never with the store name typed out',
-    (file, keys) => {
-      const lines = linesOf(file, keys);
-      expect(lines).toHaveLength(keys.length);
-      for (const line of lines) {
-        expect(line).toContain('{store}');
-        expect(line).not.toContain(name);
-      }
-    },
-  );
 });

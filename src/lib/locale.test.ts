@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ROOT_LANGUAGE } from '../store.config';
 import {
   CURRENCY,
   CURRENCY_SIGN,
@@ -28,14 +29,14 @@ describe('locale', () => {
   });
 
   it('derives each spelling from the language and the region', () => {
-    expect(ogLocale('es')).toBe('es_EC');
-    expect(timeLocale('es')).toBe('es-EC');
+    expect(ogLocale(ROOT_LANGUAGE)).toBe('es_EC');
+    expect(timeLocale(ROOT_LANGUAGE)).toBe('es-EC');
   });
 
   it('writes a number the way the money locale does, not the way the site locale does', () => {
     expect(new Intl.NumberFormat(MONEY_LOCALE).format(1234.5)).toBe('1,234.5');
-    expect(new Intl.NumberFormat(timeLocale('es')).format(1234.5)).not.toBe(
-      '1,234.5',
-    );
+    expect(
+      new Intl.NumberFormat(timeLocale(ROOT_LANGUAGE)).format(1234.5),
+    ).not.toBe('1,234.5');
   });
 });

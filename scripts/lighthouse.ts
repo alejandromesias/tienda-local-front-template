@@ -1,5 +1,5 @@
 // Measures the live store with Lighthouse in phone mode and prints a table of scores:
-//   npm run lighthouse -- --site https://tienda.example  home and Tienda of that address
+//   npm run lighthouse -- --site https://store.example   home and shop page of that address
 //   npm run lighthouse -- contacto/ tienda/              other pages (Git Bash rewrites a leading slash)
 // Without --site, the address is the SITE_URL environment variable.
 // Each page is measured 3 times and the table shows the middle value, because one run can be off by several points.
@@ -9,9 +9,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { ADDRESS_WORDS, ROOT_LANGUAGE } from '../src/store.config.ts';
 
 const LIGHTHOUSE = 'lighthouse@13.9.1';
-const DEFAULT_PAGES = ['/', '/tienda/'];
+const DEFAULT_PAGES = ['/', `/${ADDRESS_WORDS[ROOT_LANGUAGE].shop}/`];
 const RUNS = 3;
 const OUT_DIR = 'reports/lighthouse';
 

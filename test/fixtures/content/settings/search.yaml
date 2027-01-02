@@ -1,0 +1,16 @@
+kind: "search"
+placeholder: "Buscar productos"
+popularLabel: "Populares"
+categoriesLabel: "Categorías"
+popular:
+  - "taza"
+  - "cuaderno"
+  - "mochila"
+  - "lámpara"
+emptyText: "No encontramos resultados para «{q}». Prueba con otra palabra."
+resultCount:
+  one: "{n} resultado"
+  many: "{n} resultados"
+viewAllTopLabel: "Ver todos"
+viewAllLabel: "Ver todos los resultados ({n})"
+minCharsHint: "Escribe al menos {min} letras"

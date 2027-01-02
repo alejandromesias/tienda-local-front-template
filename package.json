@@ -19,6 +19,7 @@
     "test:shopify": "node src/lib/shopify/test/build.mjs",
     "sku:next": "node scripts/sku-next.mjs",
     "test": "vitest run",
+    "test:core": "vitest run --project app --project scripts",
     "test:e2e": "playwright test -c tooling/playwright.config.ts",
     "format": "biome format --write",
     "check:astro": "astro check",

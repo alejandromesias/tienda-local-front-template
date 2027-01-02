@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET as cartPricesFile } from '../pages/cart-prices.json';
 import { GET as searchIndexFile } from '../pages/search-index.json';
 import { GET } from '../pages/sitemap.xml';
-import type { SiteLanguage } from '../store.config.ts';
+import { ROOT_LANGUAGE, type SiteLanguage } from '../store.config.ts';
 import { addLine, cartLines, clearCart } from './cart';
 import { createCartRefresh } from './cart-refresh';
 import { commerce, commerceFor } from './commerce';
@@ -49,6 +49,7 @@ vi.mock('astro:assets', () => ({
 
 vi.mock('../store.config.ts', async (importOriginal) => {
   const config = await importOriginal<typeof import('../store.config.ts')>();
+  const { CORE_VALUES } = await import('../../test/core-values');
   const words = {
     shop: 'xshop',
     product: 'xitem',
@@ -60,8 +61,9 @@ vi.mock('../store.config.ts', async (importOriginal) => {
   };
   return {
     ...config,
+    ...CORE_VALUES,
     SITE_LANGUAGES: ['es', 'xx'],
-    ADDRESS_WORDS: { ...config.ADDRESS_WORDS, xx: words },
+    ADDRESS_WORDS: { ...CORE_VALUES.ADDRESS_WORDS, xx: words },
   };
 });
 
@@ -395,7 +397,7 @@ describe('the readers in the other language', () => {
     expect(textDefaults(XX).pages.product.photoButtonLabel).toBe(
       `xx ${TEXT_DEFAULTS.pages.product.photoButtonLabel}`,
     );
-    expect(textDefaults('es').pages.product.photoButtonLabel).toBe(
+    expect(textDefaults(ROOT_LANGUAGE).pages.product.photoButtonLabel).toBe(
       TEXT_DEFAULTS.pages.product.photoButtonLabel,
     );
     expect(withTextDefaults('pages', { template: 'info' }, XX)).toEqual({
