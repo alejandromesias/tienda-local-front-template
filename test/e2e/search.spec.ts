@@ -1,5 +1,6 @@
 // Search: the header box lists matches as you type and Enter opens the results page; the results page reads
 // its text from the address and lists the matching products.
+import { SEARCH_MAX_RESULTS } from '../../src/lib/catalog/search';
 import { routes } from '../../src/lib/routes';
 import {
   fill,
@@ -10,9 +11,6 @@ import {
 } from './support/content';
 import { expect, test } from './support/fixtures';
 import { settledBox } from './support/layout';
-
-/** The most products the search panel lists for one query (src/lib/catalog/search.ts). */
-const PANEL_ROWS = 6;
 
 test('typing in the header box lists matching products, and Enter opens the results page', async ({
   page,
@@ -67,7 +65,7 @@ test('on a phone "Ver todos" sits above the results, beside the count, and opens
 }) => {
   const search = searchCopy();
   // More matches than the list holds, so the link is shown.
-  const many = searchWord(PANEL_ROWS);
+  const many = searchWord(SEARCH_MAX_RESULTS);
   await page.goto('/');
   await page.getByRole('button', { name: search.openLabel }).click();
   const box = page.getByRole('combobox', { name: search.inputLabel });

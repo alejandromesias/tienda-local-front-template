@@ -1,6 +1,7 @@
 // The column of page sections: when a section goes from the middle of a page, the two left beside it keep the page's
 // gap between them. Each section is taken out on a fresh load, so one removal does not change the next. The gap is
-// read from the column; the expected value is the design's, per width (docs/development/implementation.md, section 8).
+// read from the column; the expected values are the gaps the pages set: `page-column` in src/styles/base.css, and
+// the column of Nosotros in src/views/About.astro.
 import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import { shownSections } from './support/content';

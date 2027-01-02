@@ -34,21 +34,25 @@ async function whilePressed(
   await page.mouse.up();
 }
 
-test('a chip and a card shrink while pressed, and a button in a card shrinks alone', async ({
-  page,
-}) => {
-  needsQuickAddCard();
+test('a chip and a card shrink while pressed', async ({ page }) => {
   await page.goto(routes.shop());
   const chip = page.locator('main nav a[data-press="chip"]').first();
   await whilePressed(page, chip, () => expect(chip).toHaveCSS('scale', '0.93'));
   await expect(chip).toHaveCSS('scale', 'none');
 
+  const card = page.locator('article[data-press="card"]:visible').first();
+  await card.scrollIntoViewIfNeeded();
+  await whilePressed(page, card, () => expect(card).toHaveCSS('scale', '0.96'));
+});
+
+test('a button in a card shrinks alone while pressed', async ({ page }) => {
+  needsQuickAddCard();
+  await page.goto(routes.shop());
   const card = page
     .locator('article[data-press="card"]:visible')
     .filter({ has: page.locator('button[data-quick-add]:enabled') })
     .first();
   await card.scrollIntoViewIfNeeded();
-  await whilePressed(page, card, () => expect(card).toHaveCSS('scale', '0.96'));
 
   const add = card.locator('button[data-quick-add]');
   await whilePressed(page, add, async () => {
