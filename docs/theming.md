@@ -16,7 +16,7 @@ Two tests keep it that way:
 - `src/lib/ui/color-literals.test.ts` fails on a color literal in page code or in `src/theme/`, `theme.css` aside. `custom.css` is checked too: a color written there would have no dark value.
 - `src/lib/ui/text-size-literals.test.ts` fails on a literal text size anywhere in `src/`.
 
-`src/styles/global.css` imports the style files in cascade order: `theme.css`, then the core's `base.css` (element rules, focus, the container, print), `buy-bar.css` (the compact buy bar) and `motion.css` (motion), then `custom.css`. A rule of `custom.css` sits in no cascade layer, so it also wins over a Tailwind utility.
+`src/styles/global.css` imports the style files in cascade order: `theme.css`, then the core's `base.css` (element rules, focus, the container, print), `buy-bar.css` (the compact buy bar) and `motion.css` (motion), then `custom.css`. A rule of `custom.css` sits in no cascade layer, so it also wins over a Tailwind utility. A component's own `<style>` still wins over a plain class there, because Astro makes its selector more specific.
 
 ## Where each value lives
 
@@ -117,7 +117,7 @@ Delete the line and the core's section is back.
 
 ```astro
 ---
-// The home page's top banner, drawn by the theme: the copy centred, the photo under it.
+// The home page's top banner, drawn by the theme: the copy, then the photo under it.
 import { Image } from 'astro:assets';
 import { cmsMark } from '../lib/cms-mark';
 import { buildImage } from '../lib/home/catalog';
@@ -172,7 +172,7 @@ A replacement may have its own `<script>`. The core component's script is not se
 
 ### What a replacement may import
 
-Types, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers, `store.config.ts` or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, held for `.astro` files by `src/lib/theme-boundaries.test.ts`).
+Types, `src/components/ui/`, `src/components/icons/`, `src/theme/`, packages such as `astro:assets`, and the helpers that read no content or setting: `src/lib/{catalog,contact,home,ui}/` and `cms-mark`, `locale`, `money`, `routes`, `text`. Not content files, settings readers, `store.config.ts` or other core components (`theme-*` rules in `tooling/dependency-cruiser/dependency-cruiser.cjs`, and `src/lib/theme-boundaries.test.ts` for `.astro` and `.css` files). That test reads the imports of the frontmatter, the scripts and the stylesheets. It does not see `import.meta.glob`, an `import()` in the markup or with a `${…}` path, a `<script src>`, an `@import` in a `<style>` or without quotes, or a path written from the root.
 
 So a replacement draws only what its props hold. It cannot:
 

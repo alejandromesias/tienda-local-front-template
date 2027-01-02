@@ -51,13 +51,24 @@ const still = (page: Page): Promise<unknown> =>
     Promise.all(document.getAnimations().map((a) => a.finished)),
   );
 
-/** Scrolls so that the bar's place in the page ends `gap` px above the bottom edge of the screen. */
-const scrollToGap = (page: Page, gap: number): Promise<void> =>
-  page.evaluate((wanted) => {
+/**
+ * Scrolls so that the bar's place in the page ends `gap` px above the bottom edge of the screen, and waits until
+ * it is there. The page scrolls smoothly, and a scroll that starts during another one can stop short of its place.
+ */
+async function scrollToGap(page: Page, gap: number): Promise<void> {
+  await page.evaluate((wanted) => {
     const land = document.querySelector('[data-bar-land]') as Element;
     const at = land.getBoundingClientRect().top + window.scrollY;
     window.scrollTo(0, at - window.innerHeight + wanted);
   }, gap);
+  const distance = (): Promise<number> =>
+    page.evaluate((wanted) => {
+      const land = document.querySelector('[data-bar-land]') as Element;
+      const now = window.innerHeight - land.getBoundingClientRect().top;
+      return Math.abs(now - wanted);
+    }, gap);
+  await expect.poll(distance).toBeLessThan(1);
+}
 
 /** The part of the bar a tap at this point of the screen lands on, or "page" when it goes past the bar. */
 const tapTarget = (page: Page, x: number, y: number): Promise<string> =>
