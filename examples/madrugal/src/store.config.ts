@@ -8,28 +8,28 @@
  */
 
 /** The project's name (tooling/project.config.ts). Its worktree folder is named from it. */
-export const PROJECT_NAME = 'tienda-local-template';
+export const PROJECT_NAME = 'madrugal-store';
 
 /** The address used when SITE_URL is not set: the sitemap, robots.txt and the share tags are built from it (astro.config.mjs). */
-export const SITE_PLACEHOLDER_URL = 'https://tienda.example';
+export const SITE_PLACEHOLDER_URL = 'https://madrugal.example';
 
 // The keys of the data the site keeps in the visitor's browser. An existing store never changes one: the visitor's
 // cart and orders sit under it, and a new key would open empty.
 //
-// Each key starts with the store's prefix, tienda-. The keys are written out in full, not built from a prefix
+// Each key starts with the store's prefix, madrugal-. The keys are written out in full, not built from a prefix
 // constant: the bundled browser code would then hold the bare prefix as a string of its own.
 
 /** The cart lines (src/lib/cart.ts). */
-export const CART_KEY = 'tienda-cart';
+export const CART_KEY = 'madrugal-cart';
 
 /** The recent orders sent to WhatsApp (src/lib/cart.ts). */
-export const ORDERS_KEY = 'tienda-orders';
+export const ORDERS_KEY = 'madrugal-orders';
 
 /** The single order kept before the list existed: read once, then cleared (src/lib/cart.ts). */
-export const LEGACY_ORDER_KEY = 'tienda-last-order';
+export const LEGACY_ORDER_KEY = 'madrugal-last-order';
 
 /** The light or dark choice. The script in the head of each page reads it before the first paint. */
-export const THEME_KEY = 'tienda-theme';
+export const THEME_KEY = 'madrugal-theme';
 
 // The languages of the site.
 
