@@ -75,6 +75,8 @@ describe('parseLayers', () => {
     'src/[a].ts',
     ':(exclude)src/',
     '/src/',
+    '../x/',
+    'src/./lib/',
     'src\\lib\\',
     '',
     7,

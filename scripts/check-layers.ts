@@ -47,13 +47,18 @@ const EXAMPLE_SETTINGS = new RegExp(`^examples/([^/]+)/${SETTINGS}$`);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** A list of paths as git reads them literally: a wildcard or a magic prefix would match other files there. */
+/**
+ * A list of paths as git reads them literally: a wildcard or a magic prefix would match other files there. With no
+ * . or .. part either, since check-example.ts deletes these paths and must stay inside its copy.
+ */
 function paths(value: unknown, where: string): string[] {
   if (
     !Array.isArray(value) ||
     !value.every(
       (entry): entry is string =>
-        typeof entry === 'string' && /^[^:/*?[\\][^*?[\\]*$/.test(entry),
+        typeof entry === 'string' &&
+        /^[^:/*?[\\][^*?[\\]*$/.test(entry) &&
+        !entry.split('/').some((part) => part === '.' || part === '..'),
     )
   ) {
     throw new Error(
