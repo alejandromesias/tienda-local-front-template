@@ -1,5 +1,6 @@
 // Opening the cart, the menu or the question before an order stops the page's scroll and takes its scrollbar away.
 // The page behind must not move. Playwright hides scrollbars by default, so this file asks for real ones.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import { addProduct, cartButton, expectCartOpen } from './support/cart';
 import { buyableProduct, products, variantInStock } from './support/content';
@@ -72,7 +73,7 @@ test('opening the question before an order does not move the page', async ({
   );
   test.skip(!other, 'no second product is in stock');
   await addProduct(page, inCart, variant, 0);
-  await page.goto(`/producto/${other?.handle}/`);
+  await page.goto(routes.product(other?.handle ?? ''));
   await expectNoShift(page, async () => {
     await page.locator('[data-order-whatsapp] a').click();
     await expect(page.locator('[data-order-ask]')).toHaveAttribute('open', '');

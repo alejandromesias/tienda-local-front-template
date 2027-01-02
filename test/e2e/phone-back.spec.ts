@@ -3,7 +3,9 @@
 // restored page is closed, and the cart drawer keeps its state on purpose. The mobile project starts Chromium with
 // the cache on; every test first checks that Back really restored the page (`pageshow.persisted`), so none of them
 // can pass on a page that was loaded again.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
+import { PRODUCT_PAGE } from './support/pages';
 import { type BackWatch, expect, test } from './support/back-cache';
 import { addProduct, cartButton, cartDrawer } from './support/cart';
 import {
@@ -75,9 +77,9 @@ test.describe('Back to a page the browser kept @mobile', () => {
       name: navDrawerCopy().ariaDrawer,
     });
     const menu = page.getByRole('button', { name: headerCopy().aria.menu });
-    const other = menuPageLink('/contacto/', '/tienda/');
+    const other = menuPageLink(routes.contact(), routes.shop());
     await back.withRetry(async () => {
-      await page.goto('/tienda/');
+      await page.goto(routes.shop());
       await recordRestores(page);
 
       await menu.click();
@@ -89,7 +91,7 @@ test.describe('Back to a page the browser kept @mobile', () => {
       await expect(page).toHaveURL(other.href);
       await goBackToCachedPage(page, back);
 
-      await expect(page).toHaveURL('/tienda/');
+      await expect(page).toHaveURL(routes.shop());
       await expect(drawer).toHaveAttribute('inert', '');
       await expect(drawer).not.toBeInViewport();
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
@@ -122,7 +124,7 @@ test.describe('Back to a page the browser kept @mobile', () => {
       await expect(results.first()).toBeVisible();
       await back.quiet();
       await results.first().click();
-      await expect(page).toHaveURL(/\/producto\//);
+      await expect(page).toHaveURL(PRODUCT_PAGE);
       await goBackToCachedPage(page, back);
 
       await expect(page).toHaveURL('/');
@@ -142,7 +144,7 @@ test.describe('Back to a page the browser kept @mobile', () => {
     const popover = bar.locator('[data-search-popover]');
     const word = searchWord();
     await back.withRetry(async () => {
-      await page.goto('/tienda/');
+      await page.goto(routes.shop());
       await recordRestores(page);
 
       await box.click();
@@ -151,10 +153,10 @@ test.describe('Back to a page the browser kept @mobile', () => {
       await expect(popover).toBeVisible();
       await back.quiet();
       await results.first().click();
-      await expect(page).toHaveURL(/\/producto\//);
+      await expect(page).toHaveURL(PRODUCT_PAGE);
       await goBackToCachedPage(page, back);
 
-      await expect(page).toHaveURL('/tienda/');
+      await expect(page).toHaveURL(routes.shop());
       await expect(popover).toBeHidden();
       await expect(results).toHaveCount(0);
     });
@@ -180,10 +182,10 @@ test.describe('Back to a page the browser kept @mobile', () => {
       ).toBeVisible();
 
       await back.quiet();
-      await page.goto('/contacto/');
+      await page.goto(routes.contact());
       await goBackToCachedPage(page, back);
 
-      await expect(page).toHaveURL(`/producto/${product.handle}/`);
+      await expect(page).toHaveURL(routes.product(product.handle));
       await expect(drawer).toBeInViewport();
       await expect(cartButton(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(

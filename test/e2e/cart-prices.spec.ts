@@ -3,6 +3,7 @@
 // Nothing is ever sent: the fixtures abort every request to WhatsApp and record its address.
 import type { Page } from '@playwright/test';
 import { CART_KEY } from '../../src/lib/store-names';
+import { CURRENCY } from '../../src/store.config';
 import {
   addProduct,
   cartButton,
@@ -44,7 +45,7 @@ async function openStoredCart(
         productHandle: product.handle,
         title: product.title,
         variantTitle: variant.title,
-        price: { amount, currency: 'USD' },
+        price: { amount, currency: CURRENCY },
         quantity: 2,
       },
     },

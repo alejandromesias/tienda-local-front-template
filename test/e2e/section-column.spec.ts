@@ -1,6 +1,7 @@
 // The column of page sections: when a section goes from the middle of a page, the two left beside it keep the page's
 // gap between them. Each section is taken out on a fresh load, so one removal does not change the next. The gap is
 // read from the column; the expected value is the design's, per width (docs/development/implementation.md, section 8).
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import { shownSections } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -64,7 +65,7 @@ test.describe('a page keeps its gap when a section goes', () => {
   test('on Nosotros the two left beside a removed section keep 80 px apart', async ({
     page,
   }) => {
-    await takeOutEachMiddleSection(page, '/nosotros/', 80);
+    await takeOutEachMiddleSection(page, routes.about(), 80);
   });
 
   test('on the home page the two left beside a removed section keep 64 px apart', async ({
@@ -78,7 +79,7 @@ test.describe('a page keeps its gap when a section goes @mobile', () => {
   test('on Nosotros the two left beside a removed section keep 56 px apart', async ({
     page,
   }) => {
-    await takeOutEachMiddleSection(page, '/nosotros/', 56);
+    await takeOutEachMiddleSection(page, routes.about(), 56);
   });
 
   test('on the home page the two left beside a removed section keep 64 px apart', async ({

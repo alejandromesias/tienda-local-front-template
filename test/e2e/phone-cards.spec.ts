@@ -1,5 +1,6 @@
 // The product cards on a 390 px phone: a card with no brand shows the store name in its brand line, and no line of
 // text under a card's title runs over two lines, so a card does not grow and leave its neighbour with a gap.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import {
   brandFallback,
@@ -53,7 +54,7 @@ test.describe('cards on a phone @mobile', () => {
     needsCombos();
     const byHandle = new Map(products().map((p) => [p.handle, p]));
     const fallback = fill(brandFallback(), { store: storeValues().name });
-    await page.goto('/tienda/combos/');
+    await page.goto(routes.combos());
 
     const cards = await readCards(page);
     expect(cards.length).toBeGreaterThan(0);
@@ -67,13 +68,13 @@ test.describe('cards on a phone @mobile', () => {
   });
 
   for (const [name, path] of [
-    ['Tienda', '/tienda/'],
-    ['the combos page', '/tienda/combos/'],
+    ['Tienda', routes.shop()],
+    ['the combos page', routes.combos()],
   ] as const) {
     test(`on ${name} no line of text on a card is over ${MAX_LINES} lines`, async ({
       page,
     }) => {
-      if (path === '/tienda/combos/') needsCombos();
+      if (path === routes.combos()) needsCombos();
       await page.goto(path);
       const cards = await readCards(page);
       expect(cards.length).toBeGreaterThan(0);

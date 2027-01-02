@@ -1,5 +1,6 @@
 // The questions: a footer link opens its question on the home page and scrolls to it. The open question and the
 // scroll are what a browser shows, so the specs run here, on the desktop project.
+import { routes } from '../../src/lib/routes';
 import type { Locator, Page } from '@playwright/test';
 import { footerQuestionLink } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -13,7 +14,7 @@ const summaryTop = (question: Locator) =>
 /** Follows the footer's question link from Nosotros, and checks that the question lands under the header. */
 async function landsUnderHeader(page: Page): Promise<void> {
   const { label, anchor } = footerQuestionLink();
-  await page.goto('/nosotros/');
+  await page.goto(routes.about());
   await page
     .getByRole('contentinfo')
     .getByRole('link', { name: label, exact: true })

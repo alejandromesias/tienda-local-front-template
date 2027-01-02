@@ -1,6 +1,7 @@
 // What a phone shows before any scrolling: Inicio lets the next section peek under the hero, the Tienda search bar
 // sits high and the first cards' photos are in view, and Contacto shows the opening hours with its form not far
 // below. The limits are the ones the pages were built to, measured on the phone viewport of the mobile project.
+import { routes } from '../../src/lib/routes';
 import {
   firstHomeCategoryTitle,
   products,
@@ -56,7 +57,7 @@ test.describe('the first screen of a phone @mobile', () => {
         products().filter((p) => p.photos > 0).length < 2,
         'fewer than two products have a photo',
       );
-      await page.goto('/tienda/');
+      await page.goto(routes.shop());
       const bar = await settledBox(page.getByRole('search'));
       // 201 px was the bar's bottom edge before the green band came back under it; the build gives 193.
       expect(bar.y + bar.height).toBeLessThanOrEqual(201);
@@ -76,7 +77,7 @@ test.describe('the first screen of a phone @mobile', () => {
       page,
     }) => {
       const opening = storeHours();
-      await page.goto('/contacto/');
+      await page.goto(routes.contact());
       const hours = await settledBox(
         page.getByRole('main').getByText(opening).first(),
       );

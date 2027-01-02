@@ -1,4 +1,5 @@
 // Steps that several cart specs share: put a product in the cart from its page, and find the cart drawer.
+import { routes } from '../../../src/lib/routes';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from './fixtures';
 import {
@@ -37,7 +38,7 @@ export async function addProduct(
   more: number,
 ): Promise<void> {
   const copy = productPageCopy();
-  await page.goto(`/producto/${product.handle}/`);
+  await page.goto(routes.product(product.handle));
   // A product with one variant has no choice to make.
   if (product.variants.length > 1) {
     const chip = page.getByRole('button', {

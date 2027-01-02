@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ADDRESS_WORDS, ROOT_LANGUAGE } from '../src/store.config.ts';
 import { middleRow, pageUrls, readReport, siteAddress } from './lighthouse.ts';
 
 describe('pageUrls', () => {
@@ -11,7 +12,7 @@ describe('pageUrls', () => {
 
   it('falls back to the default pages', () => {
     expect(pageUrls('https://example.com', [])).toContain(
-      'https://example.com/tienda/',
+      `https://example.com/${ADDRESS_WORDS[ROOT_LANGUAGE].shop}/`,
     );
   });
 

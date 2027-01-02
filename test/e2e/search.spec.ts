@@ -1,5 +1,6 @@
 // Search: the header box lists matches as you type and Enter opens the results page; the results page reads
 // its text from the address and lists the matching products.
+import { routes } from '../../src/lib/routes';
 import {
   fill,
   searchCopy,
@@ -34,7 +35,7 @@ test('typing in the header box lists matching products, and Enter opens the resu
     expect(expected.some((title) => text.includes(title))).toBe(true);
 
   await box.press('Enter');
-  await expect(page).toHaveURL(`/buscar/?q=${query}`);
+  await expect(page).toHaveURL(routes.search(query));
 });
 
 test('the results page lists the matches of the text in its address', async ({
@@ -42,7 +43,7 @@ test('the results page lists the matches of the text in its address', async ({
 }) => {
   const query = searchWord();
   const expected = searchMatches(query);
-  await page.goto(`/buscar/?q=${query}`);
+  await page.goto(routes.search(query));
 
   // The count is for the query, so the ranking arrived and the page is not showing every product.
   const { one, many } = searchPageCopy().resultCount;
@@ -84,5 +85,5 @@ test('on a phone "Ver todos" sits above the results, beside the count, and opens
   expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(firstBox.y);
 
   await link.click();
-  await expect(page).toHaveURL(`/buscar/?q=${many}`);
+  await expect(page).toHaveURL(routes.search(many));
 });

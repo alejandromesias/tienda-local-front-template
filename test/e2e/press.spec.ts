@@ -2,6 +2,7 @@
 // text link dims. Only a browser shows what is pressed, so it is checked here. The pointer leaves before it is let
 // go, so nothing is clicked, except in the tests near the left edge, which let go on a control and check what the
 // click does.
+import { routes } from '../../src/lib/routes';
 import type { Locator, Page } from '@playwright/test';
 import { cartDrawer, expectCartOpen } from './support/cart';
 import {
@@ -37,7 +38,7 @@ test('a chip and a card shrink while pressed, and a button in a card shrinks alo
   page,
 }) => {
   needsQuickAddCard();
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   const chip = page.locator('main nav a[data-press="chip"]').first();
   await whilePressed(page, chip, () => expect(chip).toHaveCSS('scale', '0.93'));
   await expect(chip).toHaveCSS('scale', 'none');
@@ -81,7 +82,7 @@ test('a pressed button of the stuck buy bar does not slide @mobile', async ({
     productPageCopy().mobileBar !== 'compact',
     'the product page has no compact buy bar',
   );
-  await page.goto(`/producto/${buyableProduct().handle}/`);
+  await page.goto(routes.product(buyableProduct().handle));
   const bar = page.locator('[data-product-bar]');
   const screen = await page.evaluate(() => window.innerWidth);
   await expect(bar).toHaveAttribute('data-bar-state', 'stuck');
@@ -109,7 +110,7 @@ test('a pressed button of the stuck buy bar does not slide @mobile', async ({
 });
 
 test('a flavour of a product shrinks while pressed', async ({ page }) => {
-  await page.goto(`/producto/${productWithFlavours().handle}/`);
+  await page.goto(routes.product(productWithFlavours().handle));
   const flavour = page.locator('button[data-variant-id]:enabled').first();
   await whilePressed(page, flavour, () =>
     expect(flavour).toHaveCSS('scale', '0.93'),
@@ -159,7 +160,7 @@ test("a press near the left edge of a card's add button adds its product", async
   page,
 }) => {
   needsQuickAddCard();
-  await page.goto('/tienda/');
+  await page.goto(routes.shop());
   const card = page
     .locator('article[data-press="card"]')
     .filter({ has: page.locator('button[data-quick-add]:enabled') })
@@ -179,7 +180,7 @@ test('a press near the left edge of the WhatsApp button opens the chat', async (
 }) => {
   // The link is followed, and the fixtures record and stop it. The cart is empty: with something else in it the
   // button asks before it opens the chat.
-  await page.goto(`/producto/${buyableProduct().handle}/`);
+  await page.goto(routes.product(buyableProduct().handle));
   await pressNearLeftEdge(
     page,
     page.getByRole('main').getByRole('link', {
@@ -217,7 +218,7 @@ test('a section link with an arrow takes the chip press', async ({ page }) => {
 test('a text link of the header dims while pressed and does not shrink', async ({
   page,
 }) => {
-  const entry = menuPageLink('/tienda/');
+  const entry = menuPageLink(routes.shop());
   await page.goto('/');
   const link = page
     .getByRole('banner')

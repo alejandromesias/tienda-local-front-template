@@ -1,8 +1,10 @@
 // The cart keeps its lines across a page change and a reload, and "Vaciar" shows only when there is something
 // to clear. An empty cart shows the empty state, and the order history is one collapsed row. Visibility is what
 // the browser computes (a hidden element has no box), never a class name.
+import { routes } from '../../src/lib/routes';
 import type { Page } from '@playwright/test';
 import { ORDERS_KEY } from '../../src/lib/store-names';
+import { CURRENCY } from '../../src/store.config';
 import {
   addProduct,
   cartButton,
@@ -42,7 +44,7 @@ async function seedPastOrder(page: Page, ref: string): Promise<void> {
             productHandle: 'p',
             title: 'Producto',
             variantTitle: 'Default Title',
-            price: { amount: 10, currency: 'USD' },
+            price: { amount: 10, currency: CURRENCY },
             quantity: 1,
           },
         ],
@@ -96,7 +98,7 @@ test('an empty cart shows the empty state instead of the bar, the totals and the
   // The primary button goes to the shop, and four category chips follow the catalog order.
   const shop = drawer.getByRole('link', { name: cart.emptyButtonLabel });
   await expect(shop).toBeVisible();
-  await expect(shop).toHaveAttribute('href', '/tienda/');
+  await expect(shop).toHaveAttribute('href', routes.shop());
   const chips = drawer.locator('#cart-empty ul a');
   await expect(chips).toHaveText(
     categories()
@@ -199,7 +201,7 @@ test('the lines survive a page change and a reload, and "Vaciar" empties them', 
   const cart = cartCopy();
   const product = buyableProduct();
   const variant = variantInStock(product);
-  const contact = menuPageLink('/contacto/');
+  const contact = menuPageLink(routes.contact());
   const line = cartDrawer(page).locator(`[data-line="${variant.id}"]`);
 
   await addProduct(page, product, variant, 0);
