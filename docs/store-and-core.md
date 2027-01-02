@@ -15,7 +15,7 @@ A **store** made from this template changes the files below. Everything else is 
 | `public/` icons and `public/fonts/` | theme | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
 | `src/store.config.ts` | config | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
 | `wrangler.jsonc` | config | The store's Worker |
-| `src/store.translations.ts` | config | The collections and default texts of each [other language](#another-language). Empty here |
+| `src/store.translations.ts` | config | The collections and default texts of each [other language](#another-language), and the default texts of a first language that is not Spanish. Empty here |
 
 The unit tests are core too, both kinds: [core tests and store tests](development/testing.md#core-tests-and-store-tests). A store changes neither.
 

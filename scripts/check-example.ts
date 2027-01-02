@@ -20,8 +20,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { findLinks, linkModules, unlinkLink } from './lib/link-modules.ts';
 
-/** What runs in the copy, one after another. */
-export const STEPS: readonly string[] = ['npm test', 'npm run build'];
+/** What runs in the copy, one after another. The tests of scripts/ are left out: they read nothing of a store. */
+export const STEPS: readonly string[] = [
+  'npm test -- --project app --project store',
+  'npm run build',
+];
 
 /** Runs one command in a folder, and gives its exit code. */
 export type Run = (command: string, cwd: string) => number;

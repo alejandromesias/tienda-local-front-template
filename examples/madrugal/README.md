@@ -11,4 +11,4 @@ cp -R examples/madrugal/src examples/madrugal/public .
 
 The folder holds Madrugal's whole set of store files ([docs/store-and-core.md](../../docs/store-and-core.md)), under the same paths as at the root. Do not copy this README.
 
-`npm run check:example` does this on a temporary copy, then runs the unit tests and the build there. The working tree stays as it is.
+`npm run check:example` does this on a temporary copy, then runs the core and store tests and the build there. The working tree stays as it is.

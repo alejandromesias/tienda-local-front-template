@@ -1,5 +1,5 @@
 # The core must work for any store, not only the one in place. This job puts the files of examples/ over a copy of the
-# repository and runs the unit tests and the build there (scripts/check-example.ts). Required.
+# repository and runs the core and store tests and the build there (scripts/check-example.ts). Required.
 # A store that deletes examples/ deletes this file too (docs/store-and-core.md).
 name: Second store
 
@@ -26,11 +26,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: CI git identity (tests that commit need one)
-        run: |
-          git config --global user.name "CI"
-          git config --global user.email "ci@users.noreply.github.com"
       - name: Install dependencies
         run: npm ci
-      - name: Unit tests and build with the example store
+      - name: Core and store tests and build with the example store
         run: npm run check:example

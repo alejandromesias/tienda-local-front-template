@@ -29,6 +29,7 @@
       "src/astro-modules.d.ts",
       "src/components/",
       "src/content.config.ts",
+      "src/core-values.test.ts",
       "src/integrations/",
       "src/layouts/",
       "src/lib/",

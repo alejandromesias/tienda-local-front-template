@@ -30,7 +30,7 @@ To commit, also run `git config core.hooksPath .githooks`. The hooks need Gitlea
 | `npm run build` | Static build into `dist/` |
 | `npm run preview` | Serves `dist/` after a build |
 | `npm run check` | The fast quality gates |
-| `npm run check:example` | Unit tests and build with the example store, on a copy |
+| `npm run check:example` | Core and store tests and build with the example store, on a copy |
 | `npx vitest run <file>` | Tests of one file |
 | `npm run sku:next -- <CODE>` | The next free SKU of a category code |
 | `npm run content-model` | Rewrites the field tables of `docs/content-model.md` |
