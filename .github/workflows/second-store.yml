@@ -1,6 +1,6 @@
 # The core must work for any store, not only the one in place. This job puts the files of examples/ over a copy of the
 # repository and runs the core and store tests and the build there (scripts/check-example.ts). Required.
-# A store that deletes examples/ deletes this file too (docs/store-and-core.md).
+# A store that was set up has no examples/: the check says so and passes (docs/store-and-core.md).
 name: Second store
 
 on:

@@ -15,13 +15,14 @@ A **store** made from this template changes the files below. Everything else is 
 | `public/` icons and `public/fonts/` | theme | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
 | `src/store.config.ts` | config | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
 | `wrangler.jsonc` | config | The store's Worker |
+| `template.json` | config | The [record](#set-up-a-store) of the template: its repository, version and commit, the saved-data keys, whether the store was set up, and the example's texts |
 | `src/store.translations.ts` | config | The collections and default texts of each [other language](#another-language), and the default texts of a first language that is not Spanish. Empty here |
 
 The unit tests are core too, both kinds: [core tests and store tests](development/testing.md#core-tests-and-store-tests). A store changes neither.
 
 The core is the rest: components, layouts, views, pages, integrations, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
 
-`examples/` is a layer of its own, **example**: another invented store's files, under the same paths, which the site does not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). `npm run check:example` builds and unit-tests a copy of the repository with them in place, and CI does the same (the check `second store`), so that the core does not tie itself to the store in place.
+In the template, `examples/` is a layer of its own, **example**: another invented store's files, under the same paths, which the site does not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). `npm run check:example` builds and unit-tests a copy of the repository with them in place, and CI does the same (the check `second store`), so that the core does not tie itself to the store in place. The [setup](#set-up-a-store) deletes the folder from a store.
 
 ### The layer check
 
@@ -36,42 +37,83 @@ An entry that ends in `/` is a folder and any other is one file, with no wildcar
 - `storeWrites`: core files where a store writes its names. They may hold the name of the store in place, never that of an example.
 - `nameAllowed`: a core file that may hold a name for another reason, with that reason. It is empty.
 
-### Without the example store
+## Set up a store
 
-A store made from the template can delete `examples/`. Then also empty the `example` list of `layers.json`, delete `.github/workflows/second-store.yml`, `scripts/check-example.ts` and `scripts/check-example.test.ts`, take `check:example` out of `package.json`, and take `second store` out of the required checks of the branch.
+A store is a copy of the template with a git history of its own. In it, commit everything, install the packages and run the setup once, before the store is published:
 
-## Change a store's names
+```sh
+npm install
+npm run setup
+```
 
-There is no setup command yet, so do this by hand. Do it before the store is published.
+It asks for the store's name, project name, public address, Worker name, GitHub repository, SKU prefix, order prefix, phone and city, and whether it is a demo. It checks each answer, lists every file and value it will change, and asks before it writes. It can read all the answers from a JSON file instead, kept outside the checkout; `--yes` skips the last question:
 
-1. **`src/store.config.ts`:** `PROJECT_NAME`, `SITE_PLACEHOLDER_URL`, the four saved-data keys (the prefix `tienda-`) and, if the store wants others, the [page address words](#page-addresses). They are written here only, and no test of the core writes them out.
-2. **Files that cannot import that module:**
-   - `package.json`: `name`, `description`, `repository`. Then run `npm install` to update the lockfile.
-   - `wrangler.jsonc`: `name`, the same as the Worker in Cloudflare.
-   - `tooling/security/gitleaks.toml`: `title`.
-   - `.github/workflows/ci.yml`, `mutation-branch.yml`, `mutation-full.yml`: the commit author.
-   - `.devtemplate.json`: name, title, description and repository.
-   - `anangke.json`: the [page addresses](#page-addresses).
-   - `README.md`, `docs/`, `LICENSE`. In `docs/` write the project name, not the store's name, which the [layer check](#the-layer-check) refuses there.
-3. **Content** (the CMS can edit most of it):
-   - `src/content/settings/site.yaml`: `name`, titles, description, `shareImageAlt`. Texts that write `{store}` follow `name`.
-   - `src/content/settings/store.yaml`: phone, address, hours, accounts, map, free shipping, card surcharge, `orderPrefix`, notices.
-   - Search `src/content/` for the example name and for `de ejemplo`: some prose and picture texts write them out.
-   - `src/data/settings/sku.json` and the categories' `skuCode`, then the products and their SKUs. If the prefix or the number of digits changes, run `npm run content-model`: [content-model.md](content-model.md) shows the format.
-4. **Look:** [theming.md](theming.md).
-5. **Take out the private-names check** (below).
-6. **Check:** `npm test` and `npm run check:layers`. The store tests read these files and say what is not sound in them; the layer check names a core file that holds the store's name.
+```sh
+npm run setup -- --answers ../answers.json --yes
+```
 
-### The private-names check
+```json
+{
+  "name": "<the store's name>",
+  "project": "<lowercase-letters-and-hyphens>",
+  "address": "https://<host>",
+  "worker": "<name-of-the-worker>",
+  "repository": "<owner>/<name>",
+  "skuPrefix": "ABC",
+  "orderPrefix": "ABC",
+  "phone": "593990000000",
+  "city": "Cuenca, Ecuador",
+  "demo": false
+}
+```
 
-The template refuses private data of its own (see [development.md](development.md), "Private names"). It also refuses **every Ecuadorian mobile number** but the fake `0990000000`, so a store cannot commit its own phone, and its commits fail without the private list. In the store's repository:
+It refuses a working tree with changes, so `git diff` shows its work and `git restore .` undoes it. It changes these files and no other:
 
-1. Delete `.github/workflows/private-names.yml`, `.githooks/commit-msg`, `scripts/check-private-names.ts` and `scripts/check-private-names.test.ts`.
-2. In `.githooks/pre-commit`, delete the line that runs the script.
-3. Delete the "Private names" section of `docs/development.md` and the mentions of the check in `README.md` ("Install and run"), `AGENTS.md`, `docs/development/ci-pipeline.md` and `docs/development/quality-tooling.md`.
-4. If the branch rules require the check `private names`, remove it from them.
+| Files | What it writes |
+| --- | --- |
+| `src/store.config.ts` | Project name, public address (`SITE_PLACEHOLDER_URL`) and, the first time, the four saved-data keys |
+| `template.json` | Store or demo, the keys, and the template's commit when the checkout's `origin` is still the template's repository |
+| `package.json`, `package-lock.json` | Name; also the description and repository |
+| `wrangler.jsonc` | The Worker's name |
+| `README.md` | The store's own, written the first time; later only its name and city lines |
+| `src/content/settings/site.yaml`, `store.yaml` | Name; city, locality, phone and order prefix |
+| `src/data/settings/sku.json`, the products, `docs/content-model.md` | A new SKU prefix |
+| `examples/` | Deleted, the first time |
 
-A store that has data to protect can keep the check instead, with its own list and without the mobile-number rule.
+Run it again to change an answer: only what differs is written. The saved-data keys are written once, from the first project name, and the SKU prefix of a store that was set up cannot change.
+
+### Left to do by hand
+
+The setup ends with this list:
+
+- **Content:** `src/content/` and `src/assets/`, the logo `src/assets/site/logo.png` included. Some prose and picture texts write the example out. The categories' `skuCode` and the products' SKUs follow the store's catalog.
+- **Look:** the theme and the icons in `public/` ([theming.md](theming.md)).
+- **Store data:** address, opening hours, social accounts and map, in `src/content/settings/store.yaml`.
+- **Services:** the CMS; Cloudflare and its build variables `SITE_URL` and `TEST_WHATSAPP_PHONE`.
+- **GitHub:** the required checks of the branch ([ci-pipeline.md](development/ci-pipeline.md)).
+- **`LICENSE`.**
+
+Some files keep the template's project name, which nothing reads in a store: `.devtemplate.json`, the commit author of the workflows and the title of `tooling/security/gitleaks.toml`. The core's docs stay as they are. A page address word changes `anangke.json` too ([below](#page-addresses)).
+
+### Example data
+
+A production build of a store that was set up **stops** while example data is left, and names each place:
+
+- the fake phone number, in `src/content/`;
+- a `.example` address, as the public address or in `src/content/`;
+- a text of `exampleTexts` in `template.json` (the example store's name, "de ejemplo"), in `src/content/`.
+
+A preview (a Cloudflare build of a branch other than `main`) and a demo store only warn. A build made by hand, CI's included, counts as production, so the check `e2e and browser` fails until the example data is replaced. Pictures are not checked.
+
+### The template's own checks in a store
+
+Nothing of the core is taken out. These read `template.json` and, in a store that was set up, say so in one line:
+
+- **Private names** ([development.md](development.md), "Private names"): with no list of its own it passes. With a list it checks the list. The rule that refuses real mobile numbers is off, since a store writes its own phone.
+- **`check:example`** and the workflow `second store`: with no `examples/` there is nothing to check.
+- **The layer check:** the `example` layer may be empty.
+
+A `template.json` that is missing or broken counts as the template, where these are strictest; a broken one also stops the build.
 
 ## Page addresses
 

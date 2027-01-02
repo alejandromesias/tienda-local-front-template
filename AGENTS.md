@@ -34,7 +34,7 @@ Config that sets the quality bar (review when it changes, since a loosened rule 
 
 Also check in every change:
 
-- **Nothing private.** The repository is public: no real store's data, and no mobile number but the fake one ([docs/development.md](docs/development.md), "Private names"). The automatic check reads known patterns only, and no pictures.
+- **Nothing private.** The template's repository is public: no real store's data, and no mobile number but the fake one ([docs/development.md](docs/development.md), "Private names"). The automatic check reads known patterns only, and no pictures.
 - **Saved-data keys** (`src/store.config.ts`) keep their values.
 - **The store stays replaceable:** no store's name or text in the core ([docs/store-and-core.md](docs/store-and-core.md)); a new file or folder goes in one layer of `layers.json`.
 
