@@ -115,6 +115,15 @@ const cssImports = (css: string): Import[] =>
     css: true as const,
   }));
 
+/** A node as it runs: without the casts and brackets around it. */
+const bare = (node: Node | undefined): Node | undefined =>
+  node &&
+  /^(TS\w+Expression|TSTypeAssertion|ParenthesizedExpression)$/.test(
+    node.type ?? '',
+  )
+    ? bare(node.expression as Node)
+    : node;
+
 /** The imports that one node of a syntax tree makes itself. */
 function nodeImports(node: Node): Import[] {
   const source = node.source as Node | undefined;
@@ -141,12 +150,17 @@ function nodeImports(node: Node): Import[] {
     case 'ImportExpression':
       return dynamicImport(source as Node);
     case 'CallExpression': {
-      const callee = node.callee as Node & {
+      const callee = bare(node.callee as Node) as Node & {
         object?: Node;
         property?: Node;
+        computed?: boolean;
       };
-      return callee.object?.type === 'MetaProperty' &&
-        String(callee.property?.name).startsWith('glob')
+      // import.meta.glob, also written import.meta['glob'].
+      const called = callee.computed
+        ? textOf(callee.property)
+        : callee.property?.name;
+      return bare(callee.object)?.type === 'MetaProperty' &&
+        String(called).startsWith('glob')
         ? [globImport(node.arguments as Node[])]
         : [];
     }
@@ -165,7 +179,13 @@ function nodeImports(node: Node): Import[] {
         ]),
       );
       // An inline script is left as it is: its src is an address the browser asks for.
-      if (!attributes.has('src') || attributes.has('is:inline')) return [];
+      if (attributes.has('is:inline')) return [];
+      // A spread may hold the src, which then cannot be read.
+      const spread = (opening.attributes as Node[]).some(
+        ({ type }) => type === 'JSXSpreadAttribute',
+      );
+      if (spread) return [{ typeOnly: false }];
+      if (!attributes.has('src')) return [];
       const src = textOf(attributes.get('src') ?? undefined);
       return src?.includes('//')
         ? []
@@ -478,6 +498,14 @@ describe('the module rules', () => {
       'import() in an expression of the markup',
       "<p>{await import('../lib/settings')}</p>",
     ],
+    [
+      'import.meta.glob behind a cast',
+      "---\n(import.meta as any).glob('../lib/settings/{index,none}.ts');\n---",
+    ],
+    [
+      'import.meta.glob by its name in brackets',
+      "---\nimport.meta['glob']('../lib/settings/{index,none}.ts');\n---",
+    ],
     ['import() in an attribute', "<p title={import('../lib/settings')}></p>"],
     [
       'import() in markup inside an expression',
@@ -533,6 +561,10 @@ describe('the module rules', () => {
     ],
     ['a glob from a name', "---\nimport.meta.glob('@lib/*');\n---"],
     ['a script src held in a value', '<script src={String(1)}></script>'],
+    [
+      'a script with spread attributes',
+      '---\nconst src = String(1);\n---\n<script {...{ src }}></script>',
+    ],
   ])('refuses inside the theme %s, and nowhere else', (_form, text) => {
     expect(violations(HERO, text)).toContain(
       `theme-path-cannot-be-read: ${HERO}`,
