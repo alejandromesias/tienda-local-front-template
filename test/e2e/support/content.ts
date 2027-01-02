@@ -425,13 +425,10 @@ export function categories(): Category[] {
 
 const flavoured = (): Product | undefined =>
   products().find(
-    (p) =>
-      !p.isCombo &&
-      p.variants.length > 1 &&
-      p.variants.every((v) => v.available),
+    (p) => !p.isCombo && p.variants.filter((v) => v.available).length > 1,
   );
 
-/** A product with two or more flavours or presentations, all of them in stock: one to pick on. */
+/** A product with two or more flavours or presentations in stock: one to pick on (take its variants with variantInStock). */
 export const productWithFlavours = (): Product =>
   need(flavoured(), 'no product has two variants in stock');
 

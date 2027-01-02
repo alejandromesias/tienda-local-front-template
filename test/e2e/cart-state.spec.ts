@@ -245,8 +245,8 @@ test('a removed line and an emptied cart come back with "Deshacer", until the ca
   const cart = cartCopy();
   const drawer = cartDrawer(page);
   const product = productWithFlavours();
-  const [first, second] = product.variants;
-  if (!first || !second) throw new Error('The product needs two variants');
+  const first = variantInStock(product);
+  const second = variantInStock(product, 1);
   await addProduct(page, product, first, 1);
   await addProduct(page, product, second, 0);
   const lines = drawer.locator('[data-line]');

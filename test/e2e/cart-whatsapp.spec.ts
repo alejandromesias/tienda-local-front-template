@@ -17,6 +17,7 @@ import {
   productWithFlavours,
   storePhone,
   storeValues,
+  variantInStock,
   whatsapp,
 } from './support/content';
 import { expect, test } from './support/fixtures';
@@ -33,8 +34,7 @@ test('the cart becomes a WhatsApp order, a sent summary and a past order', async
   const settings = whatsapp();
   const { name, threshold } = storeValues();
   const product = productWithFlavours();
-  const variant = product.variants[1];
-  if (!variant) throw new Error('The product has no second flavour');
+  const variant = variantInStock(product, 1);
   const total = variant.price.amount * QUANTITY;
   await page.clock.setFixedTime(ORDER_TIME);
 
