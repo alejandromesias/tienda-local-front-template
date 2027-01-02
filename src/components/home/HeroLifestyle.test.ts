@@ -3,9 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import HeroLifestyle from './HeroLifestyle.astro';
 
 vi.mock('../../lib/settings', () => ({
-  fillStore: (text: string) => text,
   getSettings: async () => ({}),
-  getStoreValues: async () => ({}),
   getWhatsApp: async () => ({ phone: '', greetingTemplate: '' }),
 }));
 

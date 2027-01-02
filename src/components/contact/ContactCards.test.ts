@@ -13,28 +13,18 @@ let mockStore: Record<string, unknown> = {
   instagram: { handle: '@i', url: 'https://www.instagram.com/i/' },
 };
 
-vi.mock('../../lib/settings', async () => {
-  const { fillStore } = await import('../../lib/settings/values');
-  return {
-    fillStore,
-    getStoreValues: async () => ({
-      store: 'Otra Tienda',
-      city: 'Quito, Ecuador',
-      threshold: '$30',
-      surcharge: '6',
-    }),
-    getWhatsApp: async () => ({ phone: '593990000000' }),
-    getStore: async () => mockStore,
-    getSettings: async () => ({ newTabHint: '(pestaña nueva)' }),
-  };
-});
+vi.mock('../../lib/settings', () => ({
+  getWhatsApp: async () => ({ phone: '593990000000' }),
+  getStore: async () => mockStore,
+  getSettings: async () => ({ newTabHint: '(pestaña nueva)' }),
+}));
 
 const card = (label: string) => ({ label, helper: `${label} ayuda` });
 
 const COPY = {
   whatsapp: {
     ...card('WhatsApp'),
-    prefill: '¡Hola {store}! Quiero hacer una consulta.',
+    prefill: '¡Hola Otra Tienda! Quiero hacer una consulta.',
   },
   phone: card('Teléfono'),
   address: card('Dirección'),
@@ -47,7 +37,7 @@ const COPY = {
 const MAP_LINK = '/contacto/#mapa';
 
 describe('ContactCards', () => {
-  it('opens the WhatsApp card with the prefill and the store name filled in', async () => {
+  it('opens the WhatsApp card with the prefill of its copy', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ContactCards, {
       props: { copy: COPY, addressLink: MAP_LINK },
