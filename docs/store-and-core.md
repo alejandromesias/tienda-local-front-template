@@ -1,6 +1,6 @@
 # Store and core
 
-A **store** made from this template changes the files below. Everything else is the **core**, shared by every store. The example store in the repository, Madrugal, is invented.
+A **store** made from this template changes the files below. Everything else is the **core**, shared by every store. The example store in the repository, Tienda Ejemplo, is invented.
 
 ## Store files
 
@@ -15,6 +15,8 @@ A **store** made from this template changes the files below. Everything else is 
 | `wrangler.jsonc` | The store's Worker |
 
 The core is the rest: components, layouts, views, pages, integrations, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
+
+`examples/` is neither: it holds another invented store's files, under the same paths, which the site and the checks do not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). A store made from the template can delete it, together with `src/lib/ui/headline-font.test.ts`, which checks its fonts.
 
 ## Change a store's names
 
@@ -32,7 +34,7 @@ There is no setup command yet, so do this by hand. Do it before the store is pub
 3. **Content** (the CMS can edit most of it):
    - `src/content/settings/site.yaml`: `name`, titles, description, `shareImageAlt`. Texts that write `{store}` follow `name`.
    - `src/content/settings/store.yaml`: phone, address, hours, accounts, map, free shipping, card surcharge, `orderPrefix`, notices.
-   - Search `src/content/` for the example name and for `demostración`: some prose and picture texts write them out.
+   - Search `src/content/` for the example name and for `de ejemplo`: some prose and picture texts write them out.
    - `src/data/settings/sku.json` and the categories' `skuCode`, then the products and their SKUs.
 4. **Look:** [theming.md](theming.md).
 5. **Take out the private-names check** (below).

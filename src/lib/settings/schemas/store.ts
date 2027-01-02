@@ -137,9 +137,9 @@ export const storeSchema = (language: Language = DEFAULT_LANGUAGE) => {
     businessLine: t(string().optional(), {
       es: [
         'Qué vende la tienda',
-        'En pocas palabras, en minúsculas y sin punto final (por ejemplo, café en grano). Sale en la descripción que se ve al instalar el sitio como app, entre el nombre de la tienda y la ciudad. Opcional: vacío, la descripción solo dice el nombre y la ciudad.',
+        'En pocas palabras, en minúsculas y sin punto final (por ejemplo, útiles de oficina). Sale en la descripción que se ve al instalar el sitio como app, entre el nombre de la tienda y la ciudad. Opcional: vacío, la descripción solo dice el nombre y la ciudad.',
       ],
-      en: 'In a few words, in lower case and without a final period (for example, coffee beans). Shows in the description seen when someone installs the site as an app, between the store name and the city. Optional: empty leaves only the name and the city.',
+      en: 'In a few words, in lower case and without a final period (for example, office supplies). Shows in the description seen when someone installs the site as an app, between the store name and the city. Optional: empty leaves only the name and the city.',
     }),
     orderPrefix: t(
       emptyOr(
