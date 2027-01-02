@@ -271,3 +271,67 @@ describe('checkLayers', () => {
     // Several git runs: more than the default limit on a busy machine.
   }, 60_000);
 });
+
+describe('checkLayers with the example deleted', () => {
+  const record = (setup: string): string =>
+    JSON.stringify({
+      repository: 'someone/template',
+      version: '1.0.0',
+      commit: '',
+      setup,
+      savedDataKeys: {
+        CART_KEY: 'a-cart',
+        ORDERS_KEY: 'a-orders',
+        LEGACY_ORDER_KEY: 'a-last-order',
+        THEME_KEY: 'a-theme',
+      },
+      exampleTexts: [],
+    });
+  const DEAD =
+    'layers.json: "examples/" (example) matches no tracked file. Remove it or correct the path.';
+
+  it.each([
+    ['none', [DEAD], false],
+    ['other', [DEAD], false],
+    ['store', [], true],
+    ['demo', [], true],
+  ])(
+    'with a record set up as %s',
+    (setup, problems, noExample) => {
+      const root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+      const write = (file: string, text: string): void => {
+        mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+        writeFileSync(path.join(root, file), text);
+      };
+      try {
+        execFileSync('git', ['init'], { cwd: root });
+        const layers = layersFile({ storeWrites: [] });
+        write(
+          'layers.json',
+          JSON.stringify({
+            ...layers,
+            layers: {
+              ...layers.layers,
+              config: ['src/store.config.ts', 'template.json'],
+            },
+          }),
+        );
+        write('README.md', '');
+        write('src/lib/a.ts', '');
+        write('src/theme/theme.css', '');
+        write('src/content/settings/site.yaml', 'name: Casa Uno');
+        write('src/store.config.ts', '');
+        write('template.json', record(setup));
+        execFileSync('git', ['add', '-A'], { cwd: root });
+        const result = checkLayers(root);
+        expect([result.problems, result.noExample]).toEqual([
+          problems,
+          noExample,
+        ]);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    },
+    60_000,
+  );
+});

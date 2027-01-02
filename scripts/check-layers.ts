@@ -3,13 +3,15 @@
 //
 // The names looked for are `name` of the settings of the store in place and of each store in examples/, as whole
 // words in any case. A folder path such as examples/<folder>/ is not a name. The files of `storeWrites` may name the
-// store in place, never an example: a store writes its own name there.
+// store in place, never an example: a store writes its own name there. In a store that was set up (template.json)
+// with no examples/, the entries of the example layer may match nothing.
 //
 // Usage: node scripts/check-layers.ts (from the root of a checkout)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readTemplateRecord, wasSetUp } from '../src/lib/template-record.ts';
 // js-yaml (a dev dependency) ships no type declarations; its load() returns the parsed value.
 // @ts-expect-error -- untyped module
 import { load } from 'js-yaml';
@@ -109,6 +111,7 @@ const entriesOf = (map: LayerMap, file: string) =>
 export function layerProblems(
   map: LayerMap,
   files: readonly string[],
+  { noExample = false } = {},
 ): string[] {
   const untidy = files.flatMap((file) => {
     const found = entriesOf(map, file);
@@ -123,7 +126,9 @@ export function layerProblems(
       `${file}: listed twice in layers.json (${where.join(', ')}). Keep one.`,
     ];
   });
-  const dead = LAYERS.flatMap((layer) =>
+  const dead = LAYERS.filter(
+    (layer) => !(noExample && layer === 'example'),
+  ).flatMap((layer) =>
     map.layers[layer]
       .filter((entry) => !files.some((file) => covers(entry, file)))
       .map(
@@ -241,10 +246,14 @@ export function nameProblems(
   return [...found, ...unused];
 }
 
-/** Every problem of the checkout at `root`, and how many tracked files it holds. */
+/**
+ * Every problem of the checkout at `root`, how many tracked files it holds, and whether it is a store with its example
+ * deleted, whose example layer is then not checked.
+ */
 export function checkLayers(root: string): {
   files: number;
   problems: string[];
+  noExample: boolean;
 } {
   const files = execFileSync('git', ['ls-files', '-z'], {
     cwd: root,
@@ -260,10 +269,16 @@ export function checkLayers(root: string): {
     return text.includes('\0') ? undefined : text;
   };
   const map = parseLayers(readFileSync(path.join(root, 'layers.json'), 'utf8'));
+  const noExample =
+    wasSetUp(readTemplateRecord(root)) &&
+    !files.some((file) =>
+      map.layers.example.some((entry) => covers(entry, file)),
+    );
   return {
     files: files.length,
+    noExample,
     problems: [
-      ...layerProblems(map, files),
+      ...layerProblems(map, files, { noExample }),
       ...nameProblems(map, files, read, storeNames(files, read)),
     ],
   };
@@ -275,8 +290,11 @@ if (
   import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   try {
-    const { files, problems } = checkLayers(process.cwd());
+    const { files, problems, noExample } = checkLayers(process.cwd());
     for (const problem of problems) console.error(problem);
+    if (noExample) {
+      console.log('layers: no example store, as this store was set up.');
+    }
     console.log(
       `layers: ${files} tracked files, ${problems.length} problem(s)`,
     );

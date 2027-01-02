@@ -4,6 +4,8 @@
 // tree is not touched, and the copy is deleted also after a failure. The packages are linked from this checkout's
 // node_modules, as scripts/lib/link-modules.ts does for a mutation run, or installed when it has none.
 //
+// A store that was set up (template.json) has no example: there is then nothing to check, and it says so.
+//
 // Usage: node scripts/check-example.ts [<folder of examples/>]   (from the root; the only example needs no name)
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -18,6 +20,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readTemplateRecord, wasSetUp } from '../src/lib/template-record.ts';
 import { findLinks, linkModules, unlinkLink } from './lib/link-modules.ts';
 
 /** What runs in the copy, one after another. The tests of scripts/ are left out: they read nothing of a store. */
@@ -42,14 +45,23 @@ const run: Run = (command, cwd) =>
     shell: true,
   }).status ?? 1;
 
-/** The example to use: the one asked for, or the only one. */
-export function pickExample(root: string, asked?: string): string {
+/** The examples in examples/. */
+function exampleFolders(root: string): string[] {
   const examples = path.join(root, 'examples');
-  const folders = existsSync(examples)
+  return existsSync(examples)
     ? readdirSync(examples, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name)
     : [];
+}
+
+/** True for a store that was set up and has no example: the only case with nothing to check. */
+export const nothingToCheck = (root: string): boolean =>
+  exampleFolders(root).length === 0 && wasSetUp(readTemplateRecord(root));
+
+/** The example to use: the one asked for, or the only one. */
+export function pickExample(root: string, asked?: string): string {
+  const folders = exampleFolders(root);
   const found =
     asked === undefined && folders.length === 1
       ? folders[0]
@@ -57,7 +69,7 @@ export function pickExample(root: string, asked?: string): string {
   if (found !== undefined) return found;
   if (folders.length === 0) {
     throw new Error(
-      'There is no example in examples/. A store that has deleted them deletes this check and its workflow too (docs/store-and-core.md).',
+      'There is no example in examples/. Only a store that was set up has none (docs/store-and-core.md).',
     );
   }
   throw new Error(
@@ -136,10 +148,16 @@ if (
   process.on('SIGINT', () => {});
   try {
     const root = process.cwd();
-    const example = pickExample(root, process.argv[2]);
-    const passed = checkExample(root, example);
-    if (passed) console.log(`\ncheck:example: ${example} passed.`);
-    process.exitCode = passed ? 0 : 1;
+    if (nothingToCheck(root)) {
+      console.log(
+        'check:example: nothing to check, this store was set up and has no example.',
+      );
+    } else {
+      const example = pickExample(root, process.argv[2]);
+      const passed = checkExample(root, example);
+      if (passed) console.log(`\ncheck:example: ${example} passed.`);
+      process.exitCode = passed ? 0 : 1;
+    }
   } catch (error) {
     console.error(
       `check:example: ${error instanceof Error ? error.message : String(error)}`,
