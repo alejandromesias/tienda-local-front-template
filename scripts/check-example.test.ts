@@ -54,7 +54,24 @@ const makeCheckout = (): void => {
   write('.gitignore', 'node_modules/\n.env\n');
   write('src/content/first.yaml', 'first');
   write('src/theme/theme.css', 'plain');
+  write('src/theme/first-only.css', 'first');
+  write('src/assets/first.webp', 'first');
+  write('src/store.config.ts', 'config');
   write('src/core.ts', 'committed');
+  write(
+    'layers.json',
+    JSON.stringify({
+      layers: {
+        core: ['src/core.ts'],
+        theme: ['src/theme/'],
+        content: ['src/assets/', 'src/content/'],
+        config: ['src/store.config.ts'],
+        example: ['examples/'],
+      },
+      storeWrites: [],
+      nameAllowed: {},
+    }),
+  );
   write('gone.txt', 'deleted below');
   write('examples/other/README.md', 'how');
   write('examples/other/src/content/second.yaml', 'second');
@@ -89,6 +106,9 @@ describe('checkExample', () => {
           'src/content/first.yaml',
           'src/content/second.yaml',
           'src/theme/theme.css',
+          'src/theme/first-only.css',
+          'src/assets/first.webp',
+          'src/store.config.ts',
           'public/icon.svg',
           'README.md',
           'node_modules/some-package/index.js',
@@ -109,6 +129,9 @@ describe('checkExample', () => {
       'src/content/first.yaml': undefined,
       'src/content/second.yaml': 'second',
       'src/theme/theme.css': 'dark',
+      'src/theme/first-only.css': undefined,
+      'src/assets/first.webp': undefined,
+      'src/store.config.ts': 'config',
       'public/icon.svg': 'icon',
       'README.md': undefined,
       'node_modules/some-package/index.js': 'installed',

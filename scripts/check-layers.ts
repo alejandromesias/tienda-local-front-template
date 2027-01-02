@@ -174,13 +174,13 @@ export function storeNames(files: readonly string[], read: Read): StoreNames {
   };
 }
 
-/** The name as whole words, in any case and with any space between its words. */
+/** The name as whole words, in any case, with any space, hyphen or underscore between its words. */
 function wholeName(name: string): RegExp {
   const words = name
-    .split(/\s+/)
+    .split(/[\s_-]+/)
     .map((word) => word.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&'));
   return new RegExp(
-    `(?<![\\p{L}\\p{N}])${words.join('\\s+')}(?![\\p{L}\\p{N}])`,
+    `(?<![\\p{L}\\p{N}])${words.join('[\\s_-]+')}(?![\\p{L}\\p{N}])`,
     'giu',
   );
 }
