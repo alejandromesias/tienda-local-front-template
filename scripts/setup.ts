@@ -401,7 +401,9 @@ function showPlan(setup: Setup, plan: Plan): void {
     for (const note of notes) setup.print(`    ${note}`);
   }
   if (plan.contentModel) {
-    setup.print(`  ${CONTENT_MODEL}\n    the SKU format in its tables`);
+    setup.print(
+      `  ${CONTENT_MODEL}\n    its tables, written again (npm run content-model)`,
+    );
   }
   if (plan.remove.length > 0) {
     setup.print(`  examples/\n    deleted (${plan.remove.length} files)`);

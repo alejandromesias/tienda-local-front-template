@@ -97,7 +97,7 @@ Some files keep the template's project name, which nothing reads in a store: `.d
 
 ### Example data
 
-A production build of a store that was set up **stops** while example data is left, and names each place:
+A production build (`npm run build`) of a store that was set up **stops** while example data is left, and names each place:
 
 - the fake phone number, in `src/content/`;
 - a `.example` address, as the public address or in `src/content/`;

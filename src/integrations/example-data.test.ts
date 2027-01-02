@@ -77,22 +77,21 @@ describe('contentLeftovers', () => {
 
 describe('exampleDataIntegration', () => {
   const build = ({
-    command = 'build',
     site = 'https://casa.ec',
     branch = undefined as string | undefined,
   } = {}) => {
     const warn = vi.fn();
-    const hook = exampleDataIntegration(
+    const { hooks } = exampleDataIntegration(
       branch === undefined ? {} : { WORKERS_CI_BRANCH: branch },
-    ).hooks['astro:config:setup'] as (options: unknown) => void;
+    );
+    const done = hooks['astro:config:done'] as (options: unknown) => void;
+    const start = hooks['astro:build:start'] as (options: unknown) => void;
     return {
       warn,
-      run: () =>
-        hook({
-          command,
-          config: { root: pathToFileURL(`${root}/`), site },
-          logger: { warn },
-        }),
+      run: () => {
+        done({ config: { root: pathToFileURL(`${root}/`), site } });
+        start({ logger: { warn } });
+      },
     };
   };
   const leftOver = () =>
@@ -128,15 +127,22 @@ describe('exampleDataIntegration', () => {
   });
 
   it.each([
-    ['the template', 'none', 'build', true],
-    ['the dev server', 'store', 'dev', true],
-    ['a finished store', 'store', 'build', false],
-  ])('says nothing for %s', (_, setup, command, withLeftover) => {
+    ['the template', 'none', true],
+    ['a finished store', 'store', false],
+  ])('says nothing for %s', (_, setup, withLeftover) => {
     writeRecord(setup);
     if (withLeftover) leftOver();
-    const { run, warn } = build({ command });
+    const { run, warn } = build();
     run();
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  // The dev server, sync and the tools that only read the config run no build.
+  it('looks only when a build starts', () => {
+    expect(Object.keys(exampleDataIntegration().hooks)).toEqual([
+      'astro:config:done',
+      'astro:build:start',
+    ]);
   });
 
   it('stops on a record it cannot read, and passes a copy with none', () => {

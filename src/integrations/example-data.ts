@@ -99,16 +99,23 @@ function addressLeftover(site: string | undefined): string[] {
     : [];
 }
 
-/** The integration astro.config.mjs adds. */
+/**
+ * The integration astro.config.mjs adds. It looks when a build starts, not when the config is read: other tools load
+ * the config as for a build (Knip does, through the Vitest config), and must not stop there.
+ */
 export function exampleDataIntegration(
   env?: Parameters<typeof isPreviewBuild>[0],
 ): AstroIntegration {
+  let root = '';
+  let site: string | undefined;
   return {
     name: 'example-data',
     hooks: {
-      'astro:config:setup': ({ command, config, logger }) => {
-        if (command !== 'build') return;
-        const root = fileURLToPath(config.root);
+      'astro:config:done': ({ config }) => {
+        root = fileURLToPath(config.root);
+        site = config.site;
+      },
+      'astro:build:start': ({ logger }) => {
         const record = readTemplateRecord(root);
         if (!record) {
           if (!existsSync(path.join(root, RECORD_FILE))) return;
@@ -118,7 +125,7 @@ export function exampleDataIntegration(
         }
         if (record.setup === 'none') return;
         const leftovers = [
-          ...addressLeftover(config.site),
+          ...addressLeftover(site),
           ...contentLeftovers(root, record),
         ];
         if (leftovers.length === 0) return;
