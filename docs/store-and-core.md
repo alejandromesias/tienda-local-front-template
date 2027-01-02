@@ -1,25 +1,44 @@
 # Store and core
 
-A **store** made from this template changes the files below. Everything else is the **core**, shared by every store. The example store in the repository, Tienda Ejemplo, is invented.
+A **store** made from this template changes the files below. Everything else is the **core**, shared by every store. The example store in the repository is invented.
 
 ## Store files
 
-| Path | What it holds |
-| --- | --- |
-| `src/content/` | The texts, in Spanish: pages, settings, categories, products, information pages (`src/content/info/`, any number). Every file of `pages/` and `settings/` must exist, or the build fails; only `settings/analytics.yaml` is optional |
-| `src/assets/` | Pictures: products, site photos, the logo `src/assets/site/logo.png`, the optional `logo-dark.png`, Instagram tiles and TikTok screenshots |
-| `src/data/settings/sku.json` | The SKU prefix and the minimum number of digits |
-| `src/theme/` | The theme: tokens, the fonts' rules, the store's own CSS and the page sections it replaces ([theming.md](theming.md)) |
-| `public/` icons and `public/fonts/` | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
-| `src/store.config.ts` | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
-| `wrangler.jsonc` | The store's Worker |
-| `src/store.translations.ts` | The collections and default texts of each [other language](#another-language). Empty here |
+[`layers.json`](../layers.json) is the list of which layer each tracked path belongs to; this page explains it. A store's files are in three layers: **theme**, **content** and **config** (its names and settings).
+
+| Path | Layer | What it holds |
+| --- | --- | --- |
+| `src/content/` | content | The texts, in Spanish: pages, settings, categories, products, information pages (`src/content/info/`, any number). Every file of `pages/` and `settings/` must exist, or the build fails; only `settings/analytics.yaml` is optional |
+| `src/assets/` | content | Pictures: products, site photos, the logo `src/assets/site/logo.png`, the optional `logo-dark.png`, Instagram tiles and TikTok screenshots |
+| `src/data/settings/sku.json` | config | The SKU prefix and the minimum number of digits |
+| `src/theme/` | theme | The theme: tokens, the fonts' rules, the store's own CSS and the page sections it replaces ([theming.md](theming.md)) |
+| `public/` icons and `public/fonts/` | theme | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
+| `src/store.config.ts` | config | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
+| `wrangler.jsonc` | config | The store's Worker |
+| `src/store.translations.ts` | config | The collections and default texts of each [other language](#another-language). Empty here |
 
 The unit tests are core too, both kinds: [core tests and store tests](development/testing.md#core-tests-and-store-tests). A store changes neither.
 
 The core is the rest: components, layouts, views, pages, integrations, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
 
-`examples/` is neither: it holds another invented store's files, under the same paths, which the site and the checks do not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). A store made from the template can delete it.
+`examples/` is a layer of its own, **example**: another invented store's files, under the same paths, which the site does not read ([examples/madrugal/README.md](../examples/madrugal/README.md)). `npm run check:example` builds and unit-tests a copy of the repository with them in place, and CI does the same (the check `second store`), so that the core does not tie itself to the store in place.
+
+### The layer check
+
+`npm run check:layers`, a fast gate, holds `layers.json` to the tree. It fails when:
+
+- a tracked file has no layer, or is listed twice: a new file or folder goes in one layer;
+- an entry matches no tracked file;
+- a core file holds a store's name: the `name` of `src/content/settings/site.yaml`, or that of a store in `examples/`, as whole words in any case. Write "the example store", or the folder path (`examples/<folder>/`), which is allowed.
+
+An entry that ends in `/` is a folder and any other is one file, with no wildcard, so each is also a git pathspec. Two lists go with the layers:
+
+- `storeWrites`: core files where a store writes its names. They may hold the name of the store in place, never that of an example.
+- `nameAllowed`: a core file that may hold a name for another reason, with that reason. It is empty.
+
+### Without the example store
+
+A store made from the template can delete `examples/`. Then also empty the `example` list of `layers.json`, delete `.github/workflows/second-store.yml`, `scripts/check-example.ts` and `scripts/check-example.test.ts`, take `check:example` out of `package.json`, and take `second store` out of the required checks of the branch.
 
 ## Change a store's names
 
@@ -33,7 +52,7 @@ There is no setup command yet, so do this by hand. Do it before the store is pub
    - `.github/workflows/ci.yml`, `mutation-branch.yml`, `mutation-full.yml`: the commit author.
    - `.devtemplate.json`: name, title, description and repository.
    - `anangke.json`: the [page addresses](#page-addresses).
-   - `README.md`, `docs/`, `LICENSE`.
+   - `README.md`, `docs/`, `LICENSE`. In `docs/` write the project name, not the store's name, which the [layer check](#the-layer-check) refuses there.
 3. **Content** (the CMS can edit most of it):
    - `src/content/settings/site.yaml`: `name`, titles, description, `shareImageAlt`. Texts that write `{store}` follow `name`.
    - `src/content/settings/store.yaml`: phone, address, hours, accounts, map, free shipping, card surcharge, `orderPrefix`, notices.
@@ -41,7 +60,7 @@ There is no setup command yet, so do this by hand. Do it before the store is pub
    - `src/data/settings/sku.json` and the categories' `skuCode`, then the products and their SKUs. If the prefix or the number of digits changes, run `npm run content-model`: [content-model.md](content-model.md) shows the format.
 4. **Look:** [theming.md](theming.md).
 5. **Take out the private-names check** (below).
-6. **Check:** `npm test`. The store tests read these files and say what is not sound in them.
+6. **Check:** `npm test` and `npm run check:layers`. The store tests read these files and say what is not sound in them; the layer check names a core file that holds the store's name.
 
 ### The private-names check
 

@@ -11,6 +11,7 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | | | `mutation-diff` | Stryker on the source files the branch changed, then the judgement ("Mutation testing" below); pull requests and manual starts only, not a push to `main`; ends at once when `mutation.level` is `off` | 240 min |
 | `mutation-full.yml` | nightly, by hand | `gate`, `shard` per group, `merge` | only with `mutation.level` `full`: every file of every group, judged as one run, with a per-file baseline and a trend of the last 10 runs | 120 min per shard |
 | `mutation-branch.yml` | by hand (`ref`, `base`) | `mutation` | `mutation-diff` for a pushed branch with no pull request yet; runs even when `mutation.level` is `off` (someone asked for it) | 240 min |
+| `second-store.yml` | push to `main`, pull request | `second store` | `npm run check:example`: the unit tests and the build with the example store's files in place of the store's ([store-and-core.md](../store-and-core.md)) | 20 min |
 | `security.yml` | push to `main`, pull request, weekly, by hand | `codeql`, `osv-sarif`, `audit` | CodeQL, and osv-scanner results as SARIF in the Security tab; the weekly run also runs the audit as a gate | 30 min |
 | `private-names.yml` | push to `main`, pull request | `private names` | `scripts/check-private-names.ts` on every tracked file, and on each commit of the pull request | 5 min |
 | `windows.yml`, `macos.yml` | weekly, by hand | `unit` | `npm run coverage` on that system (not a gate) | 40 min |
@@ -29,10 +30,11 @@ How the checks run on GitHub Actions, which ones block a merge, and how to read 
 | --- | --- |
 | `fast` | yes |
 | `e2e` | yes |
+| `second store` | yes |
 | `mutation-diff` (pull requests and manual runs) | no for the merge button; read it before you ask for review (rules below) |
 | `mutation-full` | no. It runs after the merge; a release is tagged only when it is green |
 
-The repository ruleset on `main` requires a pull request, merge commits only, no force push, no deletion, and the required checks: `fast gates`, `private names`, and `e2e and browser` once there are browser tests. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`). Setting up the ruleset is in DevTemplate's `stages/github-manual.md`.
+The repository ruleset on `main` requires a pull request, merge commits only, no force push, no deletion, and the required checks: `fast gates`, `private names`, `second store`, and `e2e and browser` once there are browser tests. The `pre-push` hook refuses a push to `main` (except one that changes only `internal/`). Setting up the ruleset is in DevTemplate's `stages/github-manual.md`.
 
 ### Mutation check rules
 
