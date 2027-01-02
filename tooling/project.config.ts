@@ -21,6 +21,7 @@ const config: ProjectConfig = {
       { name: 'knip', command: 'npm run knip' },
       { name: 'depcruise', command: 'npm run depcruise' },
       { name: 'comment ids', command: 'npm run check:comments' },
+      { name: 'layers', command: 'npm run check:layers' },
       {
         name: 'osv-scanner',
         command: 'npm run audit',

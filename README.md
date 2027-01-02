@@ -2,7 +2,7 @@
 
 A white-label online store for Ecuadorian businesses. Astro and Tailwind, static, in Spanish, prices in USD. Visitors browse, fill a cart and send the order by WhatsApp: there is no backend and no payment on the site. The content is edited in files or in AnangkeCMS.
 
-It ships with an example store, **Tienda Ejemplo**, an invented general store with a fake phone number. To make a real store from it, read [docs/store-and-core.md](docs/store-and-core.md). A second example with a look of its own, the coffee shop Madrugal, is kept whole in [examples/madrugal/](examples/madrugal/README.md).
+It ships with an example store, an invented general store with a fake phone number. To make a real store from it, read [docs/store-and-core.md](docs/store-and-core.md). A second example with a look of its own, an invented coffee shop, is kept whole in [examples/madrugal/](examples/madrugal/README.md).
 
 ## Requirements
 
@@ -30,6 +30,7 @@ To commit, also run `git config core.hooksPath .githooks`. The hooks need Gitlea
 | `npm run build` | Static build into `dist/` |
 | `npm run preview` | Serves `dist/` after a build |
 | `npm run check` | The fast quality gates |
+| `npm run check:example` | Core and store tests and build with the example store, on a copy |
 | `npx vitest run <file>` | Tests of one file |
 | `npm run sku:next -- <CODE>` | The next free SKU of a category code |
 | `npm run content-model` | Rewrites the field tables of `docs/content-model.md` |
