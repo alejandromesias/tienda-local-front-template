@@ -34,8 +34,8 @@ describe('with other address words', () => {
       ...config,
       SITE_LANGUAGES: [config.ROOT_LANGUAGE],
       ADDRESS_WORDS: {
-        es: {
-          ...config.ADDRESS_WORDS.es,
+        [config.ROOT_LANGUAGE]: {
+          ...config.ADDRESS_WORDS[config.ROOT_LANGUAGE],
           shop: 'catalogo',
           product: 'articulo',
         },

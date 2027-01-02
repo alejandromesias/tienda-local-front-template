@@ -369,7 +369,7 @@ describe('Layout locale and shell', () => {
         html.slice(html.indexOf('<head>'), html.indexOf('</head>')),
         'property="og:locale"',
       ).get('content'),
-    ).toBe(ogLocale('es'));
+    ).toBe(ogLocale(LANGUAGE));
     expect(html).toContain('<meta property="og:locale" content="es_EC">');
   });
 

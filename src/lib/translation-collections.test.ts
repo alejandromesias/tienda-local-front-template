@@ -8,6 +8,7 @@ const registered = vi.hoisted(() => ({
 vi.mock('../store.translations', () => registered);
 vi.mock('../store.config.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof config>()),
+  ...(await import('../../test/core-values')).CORE_VALUES,
   SITE_LANGUAGES: ['es', 'xx'],
 }));
 vi.mock('astro:content', () => ({
