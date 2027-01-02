@@ -10,7 +10,8 @@ import { productFacts } from '../../lib/catalog/product-page';
 import { whatsappCheckoutUrl } from '../../lib/checkout/whatsapp';
 import { cmsMark } from '../../lib/cms-mark';
 import { formatMoney } from '../../lib/money';
-import { BUY_TEXT_DEFAULTS } from '../../lib/content-defaults';
+import { textDefaults } from '../../lib/translations';
+import type { SiteLanguage } from '../../store.config.ts';
 import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
 import { getWhatsApp } from '../../lib/settings';
@@ -24,14 +25,16 @@ import QuantityStepper from '../ui/QuantityStepper.astro';
 import OrderAsk from './OrderAsk.astro';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   product: Product;
   copy: Page<'product'>;
 }
 
-const { product, copy } = Astro.props;
+const { product, copy, lang } = Astro.props;
 // Content parsed before these fields existed lacks them.
-const buyText = { ...BUY_TEXT_DEFAULTS, ...copy };
-const whatsapp = await getWhatsApp();
+const buyText = { ...textDefaults(lang).buy, ...copy };
+const whatsapp = await getWhatsApp(lang);
 const order = orderProductOf(product);
 const selected = defaultVariant(order.variants);
 if (!selected) throw new Error(`Product ${product.handle} has no variant to order`);

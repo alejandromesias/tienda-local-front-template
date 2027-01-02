@@ -2,20 +2,23 @@
  * The sitemap of the site, and the list of the pages the build writes. The catalog lists come in as
  * arguments, so the endpoint and the tests share this code.
  */
+import type { SiteLanguage } from '../../store.config.ts';
 import { hasCombos } from '../catalog/listing';
 import type { Collection, Product } from '../commerce/types';
-import { routes } from '../routes';
+import { routesFor } from '../routes';
 
 /**
  * The paths of the pages the build writes for these categories and products: the fixed pages, the combos
  * page when the catalog has a combo, then one page per category and per product, in the order given, the
- * contact and about pages, and one page per information page.
+ * contact and about pages, and one page per information page. Those of one language; the first without one.
  */
 export function pagePaths(
   collections: readonly Pick<Collection, 'handle'>[],
   products: readonly Pick<Product, 'handle' | 'isCombo'>[],
   infoPages: readonly { readonly id: string }[] = [],
+  lang?: SiteLanguage,
 ): string[] {
+  const routes = routesFor(lang);
   return [
     routes.home(),
     routes.shop(),

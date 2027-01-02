@@ -2,18 +2,25 @@
  * Links in page copy and in the text of the information pages. In a copy file of src/content/pages/, the value of
  * an `href` field is a link address: a path of the site (one slash, then no space: /contacto, /nosotros/) is
  * checked, with or without its final slash (`pageOfAddress`). Any other text of the copy is checked only for a
- * catalog address (/tienda/<category>/, /producto/<product>/, /info/<page>/), so a text such as "/mes" is not a
- * link. In the text of an information page, every link to a path of the site.
+ * catalog address (/tienda/<category>/, /producto/<product>/, /info/<page>/, in any language of the site), so a
+ * text such as "/mes" is not a link. In the text of an information page, every link to a path of the site.
  * The sitemap endpoint checks them once per build, with the menu and footer links: an address that
  * names no page the build writes stops the publish, and so does a link to a hidden category, product or
  * information page (the message names it), or to the combos page of a catalog with no combo. The check is
  * not in the pages themselves, so a half-typed address does not blank the CMS preview.
  */
-import { ADDRESS_WORDS, ROOT_LANGUAGE } from '../../store.config.ts';
+import { ADDRESS_WORDS } from '../../store.config.ts';
 import type { Collection, Product } from '../commerce/types';
 import { message } from '../content-messages';
 import { LANGUAGES, type Language } from '../content-text';
-import { isFilePath, pageOfAddress, pathOfAddress, routes } from '../routes';
+import {
+  isFilePath,
+  langOf,
+  pageOfAddress,
+  pathOfAddress,
+  rootOf,
+  routesFor,
+} from '../routes';
 import { linksInHtml, sitePathOf } from './text-links';
 
 /** The hidden entries a link can name, with the title the message shows. */
@@ -52,16 +59,14 @@ export interface CopyLinkProblem {
   readonly title?: string;
 }
 
-const WORDS = ADDRESS_WORDS[ROOT_LANGUAGE];
-
-// The build refuses a word with any character a pattern would read as its own.
-/** A catalog address, with an optional trailing slash, query or fragment: kind and handle. */
-const CATALOG_PATH = new RegExp(
-  `^/(${WORDS.shop}|${WORDS.product}|${WORDS.info})/([^/?#]+)/?(?:[?#].*)?$`,
-);
-
-/** An address under the shop or a product, where the message can say what is missing. */
-const SHOP_PATH = new RegExp(`^/(?:${WORDS.shop}|${WORDS.product})/`);
+/** True for an address under the shop or a product, where the message can say what is missing. */
+function isShopAddress(href: string): boolean {
+  const lang = langOf(href);
+  const { shop, product } = ADDRESS_WORDS[lang];
+  return [shop, product].some((word) =>
+    href.startsWith(`${rootOf(lang)}${word}/`),
+  );
+}
 
 /** A string of a copy file: its text, and whether it is a link address (it sits under an `href` key). */
 interface CopyText {
@@ -93,15 +98,23 @@ function handleOf(segment: string): string {
 }
 
 /**
- * The page a catalog address names, written the way the build writes it (`routes`), or undefined for
+ * The page a catalog address names, written the way the build writes it (`routesFor`), or undefined for
  * any other text. The combos address names the category page of `combos`, which is the combos page.
  */
 export function catalogPageOf(text: string): string | undefined {
-  const [, kind, segment = ''] = CATALOG_PATH.exec(text) ?? [];
+  const lang = langOf(text);
+  const words = ADDRESS_WORDS[lang];
+  // The build refuses a word with any character a pattern would read as its own.
+  // A catalog address, with an optional trailing slash, query or fragment: kind and handle.
+  const address = new RegExp(
+    `^${rootOf(lang)}(${words.shop}|${words.product}|${words.info})/([^/?#]+)/?(?:[?#].*)?$`,
+  );
+  const [, kind, segment = ''] = address.exec(text) ?? [];
   if (kind === undefined) return undefined;
   const handle = handleOf(segment);
-  if (kind === WORDS.info) return routes.info(handle);
-  return kind === WORDS.shop ? routes.category(handle) : routes.product(handle);
+  const routes = routesFor(lang);
+  if (kind === words.info) return routes.info(handle);
+  return kind === words.shop ? routes.category(handle) : routes.product(handle);
 }
 
 /** A whole text that is a path of the site: one slash, then no space or backslash, as the menu's addresses are. */
@@ -144,6 +157,7 @@ function reasonOf(
   page: string,
   hidden: HiddenCatalog,
 ): Pick<CopyLinkProblem, 'reason' | 'title'> {
+  const routes = routesFor(langOf(page));
   const category = hidden.categories.find(
     (item) => routes.category(item.handle) === page,
   );
@@ -211,7 +225,7 @@ function problemText(problem: CopyLinkProblem, language: Language): string {
       return message('comboLinkNoCombos', language, values);
     case 'notPage':
       return message(
-        SHOP_PATH.test(problem.href) ? 'copyLinkNotPage' : 'textLinkNotPage',
+        isShopAddress(problem.href) ? 'copyLinkNotPage' : 'textLinkNotPage',
         language,
         values,
       );

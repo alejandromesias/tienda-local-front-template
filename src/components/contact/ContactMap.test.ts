@@ -65,9 +65,13 @@ vi.mock('../../lib/settings', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('../../lib/commerce', () => ({
-  commerce: { listCollections: async () => [], listProducts: async () => [] },
-}));
+vi.mock('../../lib/commerce', () => {
+  const commerce = {
+    listCollections: async () => [],
+    listProducts: async () => [],
+  };
+  return { commerce, commerceFor: () => commerce };
+});
 
 // The footer reads the home page's questions; this file has no home page to read.
 vi.mock('../../lib/pages', () => ({

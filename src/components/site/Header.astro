@@ -10,10 +10,11 @@ import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
 import { hasCombos } from '../../lib/catalog/listing';
 import { commerce } from '../../lib/commerce';
+import type { SiteLanguage } from '../../store.config.ts';
 import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { getPage } from '../../lib/pages';
 import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
-import { currentNavHref, routes } from '../../lib/routes';
+import { currentNavHref, routesFor } from '../../lib/routes';
 import { homeAnchorsOf } from '../../lib/pages/home-anchors';
 import { isExternalLink } from '../../lib/site/address';
 import { navLinks } from '../../lib/site/links';
@@ -24,15 +25,22 @@ import Icon from '../icons/Icon.astro';
 import SearchPanel from './SearchPanel.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-const header = await getSettings('header');
-const search = await getSettings('search');
-const site = await getSettings('site');
-const whatsapp = await getWhatsApp();
+interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
+}
+
+const { lang } = Astro.props;
+const routes = routesFor(lang);
+const header = await getSettings('header', lang);
+const search = await getSettings('search', lang);
+const site = await getSettings('site', lang);
+const whatsapp = await getWhatsApp(lang);
 const links = navLinks(header, {
   withCombos: hasCombos(await commerce.listProducts()),
-  anchors: homeAnchorsOf(await getPage('home')),
+  anchors: homeAnchorsOf(await getPage('home', lang)),
 });
-const logoLabel = fillStore(header.aria.logo, await getStoreValues());
+const logoLabel = fillStore(header.aria.logo, await getStoreValues(lang));
 const path = Astro.url.pathname;
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const currentHref = currentNavHref(
@@ -111,7 +119,7 @@ const shown = SWITCH[linkWidth];
       >
         <Icon name="search" size={20} />
       </button>
-      <ThemeToggle class="hidden nav:inline-flex" />
+      <ThemeToggle lang={lang} class="hidden nav:inline-flex" />
       <button
         id="cart-button"
         type="button"
@@ -138,7 +146,7 @@ const shown = SWITCH[linkWidth];
       </button>
     </div>
   </div>
-  <SearchPanel />
+  <SearchPanel lang={lang} />
 </header>
 
 <script>

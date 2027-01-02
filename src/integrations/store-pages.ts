@@ -60,9 +60,10 @@ const notPlain = (what: string, word: string): string =>
 
 /**
  * Why the words cannot be used, one line each; none when they can. `reserved` lists the names that src/pages/ and
- * public/ already serve at the root. A page's word may not be one of them, or a language code, and the pages of a
- * language need an address each. `fixed` lists the words that are the same in every language (anchors and query
- * words), which only need to be plain.
+ * public/ already serve at the root. A page's word may not be one of them, or a language code, unless the page sits
+ * below the shop (combos). No word may be `index`, and the pages of a language need an address each. The combos
+ * word must be the first language's in every other one. `fixed` lists the words that are the same in every
+ * language (anchors and query words), which only need to be plain.
  */
 export function addressWordProblems<Language extends string>(
   languages: readonly Language[],
@@ -75,22 +76,33 @@ export function addressWordProblems<Language extends string>(
   const problems = Object.entries(fixed)
     .filter(([, word]) => !PLAIN_WORD.test(word))
     .map(([name, word]) => notPlain(name, word));
+  const first = words[languages[0] as Language].combos;
   for (const language of languages) {
+    if (words[language].combos !== first) {
+      problems.push(
+        `The ${language} address word of "combos" is "${words[language].combos}": it must be "${first}", the same in every language.`,
+      );
+    }
     const pageAt = new Map<string, string>();
     for (const [page, word] of Object.entries(words[language]) as [
       string,
       string,
     ][]) {
       const what = `The ${language} address word of "${page}"`;
+      const atRoot = page !== 'combos';
       if (!PLAIN_WORD.test(word)) problems.push(notPlain(what, word));
-      else if (codes.has(word))
+      else if (word === 'index')
+        problems.push(
+          `${what} is "index", which a web server reads as the page of the folder above.`,
+        );
+      else if (atRoot && codes.has(word))
         problems.push(`${what} is "${word}", which is a language code.`);
-      else if (taken.has(word))
+      else if (atRoot && taken.has(word))
         problems.push(
           `${what} is "${word}", which src/pages/ or public/ already serves at the root.`,
         );
       // The combos page sits below the shop, so its word cannot take the address of a page at the root.
-      const path = page === 'combos' ? `${words[language].shop}/${word}` : word;
+      const path = atRoot ? word : `${words[language].shop}/${word}`;
       const other = pageAt.get(path);
       if (other === undefined) pageAt.set(path, page);
       else

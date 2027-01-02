@@ -11,13 +11,16 @@ import type { SectionProps } from '../../lib/pages/sections';
 import { getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
   copy: SectionProps<'contact'>['copy']['form'];
+  /** The language of the page. */
+  lang: SiteLanguage;
 }
 
-const { copy } = Astro.props;
-const whatsapp = await getWhatsApp();
+const { copy, lang } = Astro.props;
+const whatsapp = await getWhatsApp(lang);
 // Without digits the store cannot be reached, so the submit button stays disabled.
 const hasPhone = whatsappPhone(whatsapp.phone) !== '';
 ---

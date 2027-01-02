@@ -104,15 +104,15 @@ describe('the search page markup', () => {
   it('puts the inline search bar and the full listing on the page', () => {
     const page = read('views/Search.astro');
     expect(page).toContain(
-      '<SearchBox mode="inline" idPrefix="results-search" />',
+      '<SearchBox lang={lang} mode="inline" idPrefix="results-search" />',
     );
-    expect(page).toContain('<ProductListing products={products}');
-    expect(page).toContain('commerce.listProducts()');
+    expect(page).toContain('<ProductListing lang={lang} products={products}');
+    expect(page).toContain('commerceFor(lang).listProducts()');
   });
 
   it('takes its copy from the page file, with no text of its own', () => {
     const page = read('views/Search.astro');
-    expect(page).toContain("getPage('search')");
+    expect(page).toContain("getPage('search', lang)");
     expect(page).not.toMatch(/>\s*[A-ZÁÉÍÓÚ][a-záéíóúñ ]+\s*</);
   });
 
@@ -138,7 +138,7 @@ describe('the search page markup', () => {
     const page = read('views/Search.astro');
     expect(page).toContain('<div slot="empty">');
     expect(page).toContain('data-search-empty-link href={routes.shop()}');
-    expect(page).toContain('<SearchIdle terms="links" />');
+    expect(page).toContain('<SearchIdle lang={lang} terms="links" />');
   });
 
   it.each([

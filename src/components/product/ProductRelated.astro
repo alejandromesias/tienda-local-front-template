@@ -4,15 +4,18 @@ import type { Product } from '../../lib/commerce';
 import type { Page } from '../../lib/pages';
 import ProductCard from '../ProductCard.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   products: Product[];
   copy: Page<'product'>;
   /** The product's category page; without one the heading has no link. */
   categoryHref?: string;
 }
 
-const { products, copy, categoryHref } = Astro.props;
+const { products, lang, copy, categoryHref } = Astro.props;
 ---
 
 {
@@ -28,7 +31,7 @@ const { products, copy, categoryHref } = Astro.props;
       </div>
       <div data-grow class="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 max-sm:[&>*:nth-child(n+3)]:hidden md:grid-cols-4 md:gap-x-5">
         {products.map((product) => (
-          <ProductCard product={product} />
+          <ProductCard lang={lang} product={product} />
         ))}
       </div>
     </section>

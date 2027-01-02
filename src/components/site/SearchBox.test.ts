@@ -28,8 +28,8 @@ vi.mock('../../lib/settings', () => ({
   getSettings: async (kind: string) => (kind === 'search' ? SEARCH : CARD),
 }));
 
-vi.mock('../../lib/commerce', () => ({
-  commerce: {
+vi.mock('../../lib/commerce', () => {
+  const commerce = {
     listProducts: async () => [
       { handle: 'whey', collectionHandles: ['proteinas'] },
     ],
@@ -37,8 +37,9 @@ vi.mock('../../lib/commerce', () => ({
       { handle: 'frontpage', title: 'Portada' },
       { handle: 'proteinas', title: 'Proteínas' },
     ],
-  },
-}));
+  };
+  return { commerce, commerceFor: () => commerce };
+});
 
 /** The opening tag of the first element whose opening tag matches `pattern`. */
 function openingTag(html: string, pattern: RegExp): string {

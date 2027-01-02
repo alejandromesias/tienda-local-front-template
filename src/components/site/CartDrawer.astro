@@ -9,17 +9,25 @@ import Icon from '../icons/Icon.astro';
 import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
 import { listedCategories } from '../../lib/catalog/listed-categories';
-import { commerce } from '../../lib/commerce';
-import { routes } from '../../lib/routes';
+import { commerce, commerceFor } from '../../lib/commerce';
+import type { SiteLanguage } from '../../store.config.ts';
+import { routesFor } from '../../lib/routes';
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 
-const cart = await getSettings('cart');
-const values = await getStoreValues();
+interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
+}
+
+const { lang } = Astro.props;
+const routes = routesFor(lang);
+const cart = await getSettings('cart', lang);
+const values = await getStoreValues(lang);
 const freeShipping = values.threshold !== undefined;
 // The empty state offers the first four categories in catalog order; the frontpage collection is not one.
 const EMPTY_CATEGORIES = 4;
 const categories = listedCategories(
-  await commerce.listCollections(),
+  await commerceFor(lang).listCollections(),
   await commerce.listProducts(),
 )
   .filter((c) => c.handle !== 'frontpage')

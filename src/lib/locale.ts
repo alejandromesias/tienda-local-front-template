@@ -3,7 +3,7 @@
  * number are written. The values are in src/store.config.ts; a store in another market changes them there.
  * Pure and browser-safe, so client scripts and server code read the same values.
  */
-import { REGION, ROOT_LANGUAGE } from '../store.config.ts';
+import { REGION, ROOT_LANGUAGE, type SiteLanguage } from '../store.config.ts';
 
 export {
   CURRENCY,
@@ -18,8 +18,12 @@ export {
 /** The site's language (the root one), as a BCP 47 language tag. */
 export const LANGUAGE = ROOT_LANGUAGE;
 
-/** The Open Graph locale, language and region joined with an underscore: "es_EC". */
-export const OG_LOCALE = `${LANGUAGE}_${REGION}`;
+/** The Open Graph locale of a page, language and region joined with an underscore: "es_EC". */
+export function ogLocale(lang: SiteLanguage = ROOT_LANGUAGE): string {
+  return `${lang}_${REGION}`;
+}
 
 /** The locale of times and dates the visitor reads, language and region joined with a hyphen: "es-EC". */
-export const TIME_LOCALE = `${LANGUAGE}-${REGION}`;
+export function timeLocale(lang: SiteLanguage = ROOT_LANGUAGE): string {
+  return `${lang}-${REGION}`;
+}

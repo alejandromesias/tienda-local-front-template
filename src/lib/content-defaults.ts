@@ -1,7 +1,8 @@
 /**
  * The defaults of texts and switches that a store's files may leave out: the schema of each field reads its
  * default from here when the file has no value. One file, grouped by document, so a store in another language
- * swaps this file and nothing else. The values are Spanish site text.
+ * swaps this file and nothing else. The values are Spanish site text. A second language gives its own in
+ * src/store.translations.ts.
  *
  * A value the file writes always wins. Most of these fields are hidden in the CMS (`uiHints` in anangke.json),
  * so an editor does not see them; a developer who wants another value writes it in the file.

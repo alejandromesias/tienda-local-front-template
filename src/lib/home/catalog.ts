@@ -8,10 +8,11 @@
  */
 import type { ImageMetadata } from 'astro';
 import type { z } from 'astro/zod';
+import type { SiteLanguage } from '../../store.config.ts';
 import { isListed } from '../catalog/listed-categories';
 import type { CatalogRef } from '../commerce/schema';
 import type { Collection, CommerceProvider, Product } from '../commerce/types';
-import { routes } from '../routes';
+import { routesFor } from '../routes';
 
 export type Accent = NonNullable<Collection['accent']>;
 
@@ -56,7 +57,9 @@ export async function categoryTiles(
   links: readonly CatalogLink[],
   getCollection: CommerceProvider['getCollection'],
   products: readonly Product[],
+  lang?: SiteLanguage,
 ): Promise<CategoryTile[]> {
+  const routes = routesFor(lang);
   const tiles = await Promise.all(
     links.map(async (link): Promise<CategoryTile | undefined> => {
       const handle = handleOf(link);

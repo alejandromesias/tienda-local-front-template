@@ -5,7 +5,7 @@
  */
 import type { Product } from '../lib/commerce';
 import { fillStore, getSettings, getStore, getStoreValues } from '../lib/settings';
-import { routes } from '../lib/routes';
+import { routesFor } from '../lib/routes';
 import { fill } from '../lib/text';
 import { cardBadges, cardMeta, comboRest, hasChoices, priceIsFrom } from '../lib/catalog/card';
 import { cmsMark } from '../lib/cms-mark';
@@ -16,21 +16,25 @@ import Marked from './ui/Marked.astro';
 import Price from './ui/Price.astro';
 import ProductPhoto from './ui/ProductPhoto.astro';
 import Icon from './icons/Icon.astro';
+import type { SiteLanguage } from '../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   product: Product;
   /** The card title's heading level: 3 under a section heading (the default), 2 on a listing whose only heading is the h1. */
   headingLevel?: 2 | 3;
 }
 
-const { product, headingLevel = 3 } = Astro.props;
+const { product, lang, headingLevel = 3 } = Astro.props;
+const routes = routesFor(lang);
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
-const T = await getSettings('product-card');
-const store = await getStore();
+const T = await getSettings('product-card', lang);
+const store = await getStore(lang);
 const img = product.images[0];
 // A card with no brand shows the brand fallback (the store name by default) in its brand line, so the line keeps
 // its height and the titles of a row line up. The product page and its structured data never use it.
-const brand = product.brand || fillStore(T.brandFallback, await getStoreValues());
+const brand = product.brand || fillStore(T.brandFallback, await getStoreValues(lang));
 const badges = cardBadges(product, store.freeShippingThreshold);
 const soldOut = badges.includes('agotado');
 const meta = cardMeta(product, T.counts);

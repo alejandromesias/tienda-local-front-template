@@ -2,8 +2,9 @@
  * Pure helpers of the product page: the breadcrumb, the facts line under the title and the products
  * shown after it.
  */
+import type { SiteLanguage } from '../../store.config.ts';
 import type { Collection, Product } from '../commerce/types';
-import { routes } from '../routes';
+import { routesFor } from '../routes';
 import { fill } from '../text';
 
 /** One item of the breadcrumb; the last one, the current page, has no link. */
@@ -22,7 +23,9 @@ export function productCrumbs(
   category: Pick<Collection, 'title' | 'handle'> | null,
   homeLabel: string,
   shopLabel: string,
+  lang?: SiteLanguage,
 ): Crumb[] {
+  const routes = routesFor(lang);
   return [
     { label: homeLabel, href: routes.home() },
     { label: shopLabel, href: routes.shop() },

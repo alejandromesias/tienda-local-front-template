@@ -19,7 +19,7 @@ import {
   type SearchEntry,
   searchEntries,
 } from '../catalog/search';
-import { routes } from '../routes';
+import { langOf, routes, routesFor } from '../routes';
 import type { Settings } from '../settings/schema';
 import { fill, isRecord, isText } from '../text';
 import { barScrollEnv, scrollBarUnderHeader } from './bar-scroll';
@@ -190,7 +190,7 @@ export function nextActiveIndex(
 
 /** The page that lists every match for the text: where "Ver todos" and Enter without a selection go. */
 export function searchResultsUrl(query: string): string {
-  return routes.search(query.trim());
+  return routesFor(langOf(location.pathname)).search(query.trim());
 }
 
 /** The address of the full results for the text, or null when the text is too short to search. */

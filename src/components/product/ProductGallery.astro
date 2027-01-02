@@ -7,13 +7,16 @@
  * (ProductPhotoChooser.astro). With one photo or none there is only the frame.
  */
 import type { ProductImage } from '../../lib/commerce';
-import { PHOTO_BUTTON_LABEL } from '../../lib/content-defaults';
+import { textDefaults } from '../../lib/translations';
+import type { SiteLanguage } from '../../store.config.ts';
 import type { ZoomLabels } from '../../lib/ui/photo-zoom';
 import ProductPhoto from '../ui/ProductPhoto.astro';
 import ProductPhotoChooser from './ProductPhotoChooser.astro';
 import ProductPhotoZoom from './ProductPhotoZoom.astro';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   images?: readonly ProductImage[];
   badge?: string;
   /** The labels of the zoom button; leave it out for a page without the zoom. */
@@ -24,7 +27,7 @@ interface Props {
   chooseLabel?: string;
 }
 
-const { images = [], badge, zoom, name, chooseLabel = PHOTO_BUTTON_LABEL } = Astro.props;
+const { images = [], badge, zoom, name, lang, chooseLabel = textDefaults(lang).pages.product.photoButtonLabel } = Astro.props;
 const [image, ...more] = images;
 const zoomed = image !== undefined && zoom !== undefined ? zoom : undefined;
 const several = more.length > 0;

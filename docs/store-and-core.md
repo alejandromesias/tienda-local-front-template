@@ -13,6 +13,7 @@ A **store** made from this template changes the files below. Everything else is 
 | `public/` icons and `public/fonts/` | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
 | `src/store.config.ts` | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
 | `wrangler.jsonc` | The store's Worker |
+| `src/store.translations.ts` | The collections and default texts of each [other language](#another-language). Empty here |
 
 The core is the rest: components, layouts, views, pages, integrations, `src/lib/`, the other styles, `public/_headers`, `scripts/`, `tooling/`, `.github/`, `.githooks/`, `docs/`, `anangke.json`, `astro.config.mjs` and `package.json`. A change to the core belongs in the template, so that every store can take it. Shopify is a part of the core that comes off ([catalog-sources.md](catalog-sources.md)).
 
@@ -52,7 +53,7 @@ A store that has data to protect can keep the check instead, with its own list a
 
 ## Page addresses
 
-`ADDRESS_WORDS` in `src/store.config.ts` names the word of each page's address (`tienda`, `producto`, `combos`, `buscar`, `nosotros`, `contacto`, `info`). The anchors (`MAP_ANCHOR`, `FAQ_ANCHOR`) and query words (`SEARCH_PARAM`, `VARIANT_PARAM`) are beside them. The routes, the pages, the menu and the sitemap follow. A word is lowercase letters, digits and hyphens; the build stops on any other, on two pages at one address, and on a language code or a name that `src/pages/` or `public/` serves.
+`ADDRESS_WORDS` in `src/store.config.ts` names the word of each page's address (`tienda`, `producto`, `combos`, `buscar`, `nosotros`, `contacto`, `info`). The anchors (`MAP_ANCHOR`, `FAQ_ANCHOR`) and query words (`SEARCH_PARAM`, `VARIANT_PARAM`) are beside them. The routes, the pages, the menu and the sitemap follow. A word is lowercase letters, digits and hyphens; the build stops on any other, on two pages at one address, and on a language code or a name that `src/pages/` or `public/` serves. The word of `combos` must be the same in every language.
 
 Change these by hand with the word:
 
@@ -64,6 +65,19 @@ Change these by hand with the word:
 ## Another market
 
 `src/store.config.ts` holds the language, country, currency, price format and phone format (Ecuador, USD). The Spanish defaults of the texts a content file may leave out are in `src/lib/content-defaults.ts`. Tests of the core expect these values.
+
+## Another language
+
+The site is in the first language of `SITE_LANGUAGES`, at the root. A store adds one under `/<code>/` without editing the core:
+
+1. **`src/store.config.ts`:** add the code to `SITE_LANGUAGES`, and its words to `ADDRESS_WORDS` (same `combos` word).
+2. **`src/store.translations.ts`:** under the code, `textDefaults` (every text of `src/lib/content-defaults.ts`; the type names them) and `collections`, a name of your own for each kind to translate: `products`, `categories`, `pages`, `settings`, `info`. `src/content.config.ts` declares them.
+3. **Files:** in `src/content/<code>/<kind>/`, with the file names of the main ones. A page, settings or information file is written whole, like the main one; texts it may leave out come from `textDefaults`. `settings/store.yaml` holds the phone, the amounts and the address beside the opening hours. Left untranslated, its texts show in the first language; translated, every value is written twice and must be changed in both. A product holds only `title`, `variants` (`id` and `title`), `benefits`, `includes`, `promo` and the description as the body. A category holds `title` and `description`.
+4. **CMS:** in `anangke.json`, add the collections with the `permalink` of their pages, the addresses of the new pages under `pages`, and the search page under `reload`. `src/lib/cms-addresses.test.ts` names what is missing.
+
+A file with no translation shows the **whole main one**; nothing is mixed field by field. A text that a product's translation leaves out (benefits, contents, offer, description) is not shown in that language; only a variant left out keeps its main name. A translated file or variant id that matches no main one is ignored without a message. Prices, SKUs, stock and photos always come from the main product, and whether an information page is hidden, and its order, from the main file.
+
+A page reads its language from its address (`langOf` in `src/lib/routes.ts`) and passes it to the components and readers; `routesFor(lang)` builds the addresses. The sitemap and the link checks go through every language. Not per language yet: the search index and the cart prices (`search-index.json`, `cart-prices.json`), the 404 page, the web manifest and the structured data of the business.
 
 ## What must not change once a store is live
 

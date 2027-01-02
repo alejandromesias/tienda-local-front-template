@@ -7,7 +7,7 @@ import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import { getInfoPage, listInfoPages } from '../lib/info';
 import { moreHelp } from '../lib/info/list';
 import { getPage } from '../lib/pages';
-import { routes } from '../lib/routes';
+import { langOf, routesFor } from '../lib/routes';
 import { parseEmphasis, plainHeading } from '../lib/text';
 
 export async function getStaticPaths() {
@@ -19,15 +19,17 @@ export async function getStaticPaths() {
 
 // Read by id at render time (not via getStaticPaths props) so a CMS preview that overlays draft
 // content renders the draft.
-const page = await getInfoPage(Astro.params.id!);
+const lang = langOf(Astro.url.pathname);
+const routes = routesFor(lang);
+const page = await getInfoPage(Astro.params.id!, lang);
 if (!page || (page.draft && !import.meta.env.CMS_PREVIEW)) return Astro.redirect('/404');
-const T = await getPage('info');
+const T = await getPage('info', lang);
 const { Content } = await render(page.entry);
-const others = moreHelp(await listInfoPages(), page.id);
+const others = moreHelp(await listInfoPages(lang), page.id);
 const name = plainHeading(page.title);
 ---
 
-<Layout title={page.seoTitle || name} description={page.seoDescription || page.summary}>
+<Layout lang={lang} title={page.seoTitle || name} description={page.seoDescription || page.summary}>
   <div class="page-container pb-12 pt-4 sm:pb-20 md:pt-6">
     <Breadcrumb ariaLabel={T.breadcrumbLabel} items={[{ label: T.homeLabel, href: routes.home() }, { label: name }]} />
     <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16">
@@ -44,7 +46,7 @@ const name = plainHeading(page.title);
           <Content />
         </InfoText>
       </article>
-      <InfoAside copy={T} others={others} />
+      <InfoAside lang={lang} copy={T} others={others} />
     </div>
   </div>
 </Layout>

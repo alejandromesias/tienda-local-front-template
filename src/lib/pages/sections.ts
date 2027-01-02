@@ -3,6 +3,7 @@
  * what it takes from the catalog beside its copy. SectionList renders the result with one component per
  * section type.
  */
+import type { SiteLanguage } from '../../store.config.ts';
 import { distinctBrands } from '../commerce/brands';
 import type { CommerceProvider, Product } from '../commerce/types';
 import {
@@ -66,8 +67,12 @@ export type SectionProps<T extends SectionType> = Extract<
   { type: T }
 >;
 
-/** What SectionList gives a section's component: the props, and whether it is the first section on the page. */
+/**
+ * What SectionList gives a section's component: the props, the language of the page, and whether it is the
+ * first section on it.
+ */
 export type SectionComponentProps<T extends SectionType> = SectionProps<T> & {
+  lang: SiteLanguage;
   first: boolean;
 };
 
@@ -84,9 +89,11 @@ export type SectionReplacements = {
   ) => unknown;
 };
 
-/** The full product list, and the readers of one entry by name. */
+/** The full product list, and the readers of one entry by name, all in the language of the page. */
 export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
   products: readonly Product[];
+  /** The language of the page: its addresses and its order of names. */
+  lang?: SiteLanguage;
 };
 
 async function withCatalog(
@@ -111,6 +118,7 @@ async function withCatalog(
           section.handles,
           catalog.getCollection,
           catalog.products,
+          catalog.lang,
         ),
       };
     case 'featured':
@@ -150,6 +158,7 @@ async function withCatalog(
         copy: section,
         brands: distinctBrands(
           catalog.products.map((product) => product.brand),
+          catalog.lang,
         ),
       };
     case 'closing':
@@ -163,6 +172,7 @@ async function withCatalog(
         addressLink: addressLink(
           mapShown,
           storeMapUrl(store.address, store.city, store.location),
+          catalog.lang,
         ),
       };
     case 'map':

@@ -4,21 +4,25 @@
  * categories, the result list with its "see all" link, and the template the script clones for each
  * result row. Shared by the header's panel and the inline bar.
  */
-import { routes } from '../../lib/routes';
+import { routesFor } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { cmsMark } from '../../lib/cms-mark';
 import { searchIds } from '../../lib/ui/search-box';
 import Button from '../ui/Button.astro';
 import SearchIdle from './SearchIdle.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   idPrefix: string;
   /** Classes for the wrapper of the sections, which the box that holds them sets. */
   class?: string;
 }
 
-const { idPrefix, class: wrapperClass } = Astro.props;
-const search = await getSettings('search');
+const { idPrefix, lang, class: wrapperClass } = Astro.props;
+const routes = routesFor(lang);
+const search = await getSettings('search', lang);
 const ids = searchIds(idPrefix);
 ---
 
@@ -27,7 +31,7 @@ const ids = searchIds(idPrefix);
   <p data-search-empty hidden class="break-words pb-4 pt-2 text-body font-medium text-ink"></p>
 
   <div data-search-idle class="grid gap-5">
-    <SearchIdle terms="buttons" />
+    <SearchIdle lang={lang} terms="buttons" />
   </div>
 
 
