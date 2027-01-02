@@ -1,6 +1,6 @@
 /**
  * The lookup of what the store registers for another language (src/store.translations.ts). Without a language,
- * or for one that registers nothing, the answers are those of the first language.
+ * or for one that registers nothing, the answers are those of the first language (src/lib/content-defaults.ts).
  */
 import type { SiteLanguage } from '../store.config.ts';
 import { TRANSLATIONS } from '../store.translations';
