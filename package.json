@@ -34,6 +34,7 @@
     "check:layers": "node scripts/check-layers.ts",
     "check:example": "node scripts/check-example.ts",
     "content-model": "node scripts/content-model.ts",
+    "setup": "node scripts/setup.ts",
     "audit": "osv-scanner scan source -L package-lock.json --config tooling/security/osv-scanner.toml",
     "graph": "node scripts/graph.ts",
     "lighthouse": "node scripts/lighthouse.ts",
