@@ -7,7 +7,9 @@
 
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import type { SiteLanguage } from '../../store.config.ts';
 import { withoutTags } from '../text';
+import { translatedCollection } from '../translations';
 import { type FilledVariant, fillCodes } from './codes';
 import type {
   Collection,
@@ -159,16 +161,87 @@ export function toCollection(entry: CategoryEntry): Collection {
 }
 
 /**
+ * The translations of a kind of catalog entry, by the file name they share with the main one; none when the
+ * language registers no collection. The collection is read whole, because asking it by name for an entry that
+ * is not translated logs a warning each time.
+ */
+async function translationsOf<K extends 'products' | 'categories'>(
+  kind: K,
+  lang: SiteLanguage | undefined,
+): Promise<ReadonlyMap<string, CollectionEntry<K>>> {
+  const name = translatedCollection(kind, lang);
+  if (!name) return new Map();
+  // The name is the store's own, so the generated types do not know it.
+  const entries = (await getCollection(
+    name as 'products',
+  )) as CollectionEntry<K>[];
+  return new Map(entries.map((entry) => [entry.id, entry]));
+}
+
+/** What a translated product holds: its texts alone, keyed by the variant ids of the main document. */
+interface ProductTexts {
+  title: string;
+  variants: { id: string; title: string }[];
+  benefits?: string[];
+  includes?: string[];
+  promo?: string;
+}
+
+/** The product with the texts of its translation. Prices, SKUs, stock and photos stay those of the main one. */
+function productIn(
+  entry: ProductEntry,
+  translation: ProductEntry | undefined,
+): Product {
+  const product = toProduct(entry);
+  if (!translation) return product;
+  const texts = translation.data as unknown as ProductTexts;
+  const names = new Map(texts.variants.map((v) => [v.id, v.title]));
+  const body = translation.body?.trim() ? translation.body : undefined;
+  return {
+    ...product,
+    title: texts.title,
+    ...(body !== undefined && {
+      description: plainText(body),
+      descriptionHtml: translation.rendered?.html || undefined,
+    }),
+    variants: product.variants.map((variant) => ({
+      ...variant,
+      title: names.get(variant.id) ?? variant.title,
+    })),
+    ...(texts.benefits && { benefits: filled(texts.benefits) }),
+    ...(texts.includes && { includes: filled(texts.includes) }),
+    ...(texts.promo && { promo: texts.promo }),
+  };
+}
+
+/** The category with the title and description of its translation; the rest is the main document's. */
+function categoryIn(
+  entry: CategoryEntry,
+  translation: CategoryEntry | undefined,
+): Collection {
+  const collection = toCollection(entry);
+  if (!translation) return collection;
+  const { title, description } = translation.data;
+  return { ...collection, title, description };
+}
+
+/**
  * The catalog in listing order. A hidden product (`draft`) is in no list unless `drafts` asks for it:
  * only the code that must still know about one does.
  */
 export async function listProducts(
-  opts: { collection?: string; limit?: number; drafts?: boolean } = {},
+  opts: {
+    collection?: string;
+    limit?: number;
+    drafts?: boolean;
+    lang?: SiteLanguage;
+  } = {},
 ): Promise<Product[]> {
+  const translations = await translationsOf('products', opts.lang);
   let out = (await getCollection('products'))
     .filter((entry) => opts.drafts || !entry.data.draft)
     .sort(byProductOrder)
-    .map(toProduct);
+    .map((entry) => productIn(entry, translations.get(entry.id)));
   const { collection } = opts;
   if (collection)
     out = out.filter((p) => p.collectionHandles.includes(collection));
@@ -178,29 +251,32 @@ export async function listProducts(
 /** One product by handle; null for a handle that names none, and for a hidden product unless `drafts` asks for it. */
 export async function getProduct(
   handle: string,
-  opts: { drafts?: boolean } = {},
+  opts: { drafts?: boolean; lang?: SiteLanguage } = {},
 ): Promise<Product | null> {
   const entry = await getEntry('products', handle);
   if (!entry || (entry.data.draft && !opts.drafts)) return null;
-  return toProduct(entry);
+  const translations = await translationsOf('products', opts.lang);
+  return productIn(entry, translations.get(entry.id));
 }
 
 /** The categories in listing order. A hidden one (`draft`) is left out unless `drafts` asks for it. */
 export async function listCollections(
-  opts: { drafts?: boolean } = {},
+  opts: { drafts?: boolean; lang?: SiteLanguage } = {},
 ): Promise<Collection[]> {
+  const translations = await translationsOf('categories', opts.lang);
   return (await getCollection('categories'))
     .filter((entry) => opts.drafts || !entry.data.draft)
     .sort(byCategoryOrder)
-    .map(toCollection);
+    .map((entry) => categoryIn(entry, translations.get(entry.id)));
 }
 
 /** One category by handle; null for a handle that names none, and for a hidden one unless `drafts` asks for it. */
 export async function getCollectionByHandle(
   handle: string,
-  opts: { drafts?: boolean } = {},
+  opts: { drafts?: boolean; lang?: SiteLanguage } = {},
 ): Promise<Collection | null> {
   const entry = await getEntry('categories', handle);
   if (!entry || (entry.data.draft && !opts.drafts)) return null;
-  return toCollection(entry);
+  const translations = await translationsOf('categories', opts.lang);
+  return categoryIn(entry, translations.get(entry.id));
 }

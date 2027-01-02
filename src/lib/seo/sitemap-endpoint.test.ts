@@ -18,6 +18,12 @@ vi.mock('../pages', () => ({ getPage }));
 
 const { listInfoPages } = vi.hoisted(() => ({ listInfoPages: vi.fn() }));
 vi.mock('../info', () => ({ listInfoPages }));
+// Which file a document was read from, without loading the content collections.
+vi.mock('../translated-entry', () => ({
+  readDocument: async (collection: string, id: string) => ({
+    path: `src/content/${collection}/${id}`,
+  }),
+}));
 
 /** The route context with only the site address, which is all the endpoint reads. */
 function contextFor(site: URL | undefined): APIContext {

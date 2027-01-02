@@ -12,11 +12,12 @@ import { getSettings } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import ArrowLink from '../ui/ArrowLink.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
-type Props = SectionProps<'categories'>;
+type Props = SectionProps<'categories'> & { lang: SiteLanguage };
 
-const { copy, tiles } = Astro.props;
-const { counts } = await getSettings('product-card');
+const { copy, tiles, lang } = Astro.props;
+const { counts } = await getSettings('product-card', lang);
 
 const TILE: Record<Accent, string> = {
   default: 'border-line bg-surface-raised hover:border-primary hover:bg-primary-tint-strong',

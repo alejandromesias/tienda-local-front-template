@@ -8,7 +8,8 @@
 import type { Collection } from '../commerce/types';
 import { message } from '../content-messages';
 import { LANGUAGES } from '../content-text';
-import { pageOfAddress, routes, withFinalSlash } from '../routes';
+import type { SiteLanguage } from '../../store.config.ts';
+import { langOf, pageOfAddress, routesFor, withFinalSlash } from '../routes';
 import type { Settings } from '../settings/schema';
 import { isExternalLink } from './address';
 
@@ -31,18 +32,21 @@ export interface LinkContext {
  * page is left out when the catalog has no combo. An item to `/#name` goes to the questions section (`/#preguntas`)
  * when the home page does not draw `name`: a hidden section or question, or one with no anchor, as the footer
  * always did. Any other address keeps its query and anchor, so a link to a path with an anchor is never hidden.
+ * Each address follows the rules of its own language: /xx/#name goes to the questions of /xx/.
  */
 function siteLinks(
   items: readonly SiteLink[],
   context: LinkContext,
 ): SiteLink[] {
   return items.flatMap((item) => {
+    const routes = routesFor(langOf(item.href));
     if (pageOfAddress(item.href) === routes.combos() && !context.withCombos) {
       return [];
     }
+    const anchor = `${routes.home()}#`;
     if (
-      item.href.startsWith('/#') &&
-      !context.anchors.has(item.href.slice(2))
+      item.href.startsWith(anchor) &&
+      !context.anchors.has(item.href.slice(anchor.length))
     ) {
       return [{ label: item.label, href: routes.faq() }];
     }
@@ -80,6 +84,8 @@ export interface UnknownLink {
   readonly hiddenTitle?: string;
   /** The title of the hidden information page a link goes to. */
   readonly hiddenPageTitle?: string;
+  /** The language of the settings file the link is in, when that file is a translation. */
+  readonly translation?: SiteLanguage;
 }
 
 /**
@@ -90,6 +96,7 @@ export function hiddenCategoryTitle(
   link: SiteLink,
   hidden: readonly Pick<Collection, 'handle' | 'title'>[],
 ): string | undefined {
+  const routes = routesFor(langOf(link.href));
   return hidden.find(
     (c) => pageOfAddress(link.href) === routes.category(c.handle),
   )?.title;
@@ -100,6 +107,7 @@ export function hiddenInfoTitle(
   link: SiteLink,
   hidden: readonly Pick<Collection, 'handle' | 'title'>[],
 ): string | undefined {
+  const routes = routesFor(langOf(link.href));
   return hidden.find(
     (page) => pageOfAddress(link.href) === routes.info(page.handle),
   )?.title;
@@ -111,11 +119,9 @@ export function hiddenInfoTitle(
  */
 export function unknownLinksError(unknown: readonly UnknownLink[]): string {
   return LANGUAGES.flatMap((language) =>
-    unknown.map(({ list, link, hiddenTitle, hiddenPageTitle }) => {
-      const listName = message(
-        list === 'menu' ? 'menuList' : 'helpList',
-        language,
-      );
+    unknown.map(({ list, link, hiddenTitle, hiddenPageTitle, translation }) => {
+      const name = message(list === 'menu' ? 'menuList' : 'helpList', language);
+      const listName = translation ? `${name} [${translation}]` : name;
       if (hiddenPageTitle !== undefined) {
         return message('hiddenInfoListLink', language, {
           label: link.label,
@@ -184,7 +190,9 @@ export function storeMapEmbedUrl(
 export function addressLink(
   mapShown: boolean,
   directions: string | undefined,
+  lang?: SiteLanguage,
 ): string {
+  const routes = routesFor(lang);
   if (mapShown) return routes.contactMap();
   return directions ?? routes.contact();
 }

@@ -3,7 +3,9 @@
  * filled into the title, the summary and the search-engine texts. The text of a page is left as written.
  */
 import { type CollectionEntry, getCollection, getEntry } from 'astro:content';
+import type { SiteLanguage } from '../../store.config.ts';
 import { checkStoreValueTexts, fillStore, getStoreValues } from '../settings';
+import { readDocument } from '../translated-entry';
 import { byPageOrder } from './list';
 
 export interface InfoPage {
@@ -22,12 +24,28 @@ export interface InfoPage {
   readonly entry: CollectionEntry<'info'>;
 }
 
-async function pageOf(entry: CollectionEntry<'info'>): Promise<InfoPage> {
-  await checkStoreValueTexts(`src/content/info/${entry.id}.md`, entry.data);
-  const values = await getStoreValues();
-  const { title, summary, meta, draft, order } = entry.data;
+/**
+ * The page of a main file, in a language. The texts come from its translation when there is one; whether it is
+ * hidden and its place in the order always come from the main file, so every language has the same pages.
+ */
+async function pageOf(
+  main: CollectionEntry<'info'>,
+  lang: SiteLanguage | undefined,
+): Promise<InfoPage> {
+  // The main file is already read, so it is read again only for a translation.
+  const translated = lang
+    ? await readDocument('info', main.id, lang)
+    : undefined;
+  const entry = translated?.entry ?? main;
+  const path = translated?.entry
+    ? translated.path
+    : `src/content/info/${main.id}`;
+  await checkStoreValueTexts(`${path}.md`, entry.data, lang);
+  const values = await getStoreValues(lang);
+  const { title, summary, meta } = entry.data;
+  const { draft, order } = main.data;
   return {
-    id: entry.id,
+    id: main.id,
     title: fillStore(title, values),
     summary: fillStore(summary, values),
     seoTitle: fillStore(meta.title ?? '', values),
@@ -40,13 +58,18 @@ async function pageOf(entry: CollectionEntry<'info'>): Promise<InfoPage> {
 }
 
 /** Every information page, the hidden ones too, in their order. */
-export async function listInfoPages(): Promise<InfoPage[]> {
-  const pages = await Promise.all((await getCollection('info')).map(pageOf));
+export async function listInfoPages(lang?: SiteLanguage): Promise<InfoPage[]> {
+  const pages = await Promise.all(
+    (await getCollection('info')).map((entry) => pageOf(entry, lang)),
+  );
   return pages.sort(byPageOrder);
 }
 
 /** The information page of the file `id`, hidden or not, or undefined when there is none. */
-export async function getInfoPage(id: string): Promise<InfoPage | undefined> {
+export async function getInfoPage(
+  id: string,
+  lang?: SiteLanguage,
+): Promise<InfoPage | undefined> {
   const entry = await getEntry('info', id);
-  return entry ? pageOf(entry) : undefined;
+  return entry ? pageOf(entry, lang) : undefined;
 }

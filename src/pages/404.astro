@@ -3,15 +3,18 @@ import Button from '../components/ui/Button.astro';
 import CategoryChips from '../components/shop/CategoryChips.astro';
 import SearchBox from '../components/site/SearchBox.astro';
 import Layout from '../layouts/Layout.astro';
-import { commerce } from '../lib/commerce';
+import { commerceFor } from '../lib/commerce';
 import { listedCategories } from '../lib/catalog/listed-categories';
 import { firstCategories } from '../lib/catalog/listing';
 import { getPage } from '../lib/pages';
+import { langOf } from '../lib/routes';
 import { fillStore, getStoreValues } from '../lib/settings';
 
-const T = await getPage('not-found');
-const listing = await getPage('collection');
-const values = await getStoreValues();
+const lang = langOf(Astro.url.pathname);
+const commerce = commerceFor(lang);
+const T = await getPage('not-found', lang);
+const listing = await getPage('collection', lang);
+const values = await getStoreValues(lang);
 const collections = await commerce.listCollections({ drafts: true });
 const categories = firstCategories(
   listedCategories(collections, await commerce.listProducts()),
@@ -19,7 +22,7 @@ const categories = firstCategories(
 );
 ---
 
-<Layout noindex title={fillStore(T.meta.title ?? '', values)}>
+<Layout lang={lang} noindex title={fillStore(T.meta.title ?? '', values)}>
   <section class="page-container py-24">
     <div class="mx-auto max-w-2xl text-center">
       <div data-grow="1">
@@ -31,9 +34,10 @@ const categories = firstCategories(
         </div>
       </div>
       <div data-grow class="mt-10 text-left">
-        <SearchBox mode="inline" idPrefix="not-found" />
+        <SearchBox lang={lang} mode="inline" idPrefix="not-found" />
         <div class="mt-6">
           <CategoryChips
+            lang={lang}
             categories={categories}
             labels={{ all: listing.allLabel, combos: listing.combosLabel, ariaLabel: listing.categoriesLabel }}
             shopChips={false}

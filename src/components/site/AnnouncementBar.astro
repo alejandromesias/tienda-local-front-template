@@ -7,11 +7,19 @@
  */
 import { fillStore, getSettings, getStoreValues } from '../../lib/settings';
 import { parseEmphasis } from '../../lib/text';
+import type { SiteLanguage } from '../../store.config.ts';
 
-const announcement = await getSettings('announcement');
+interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
+}
+
+const { lang } = Astro.props;
+
+const announcement = await getSettings('announcement', lang);
 // A file saved before the switch has no key, which means on.
 const shown = announcement.show !== false;
-const values = await getStoreValues();
+const values = await getStoreValues(lang);
 const parts = parseEmphasis(fillStore(announcement.text, values));
 // `||`, not `??`: a form may save the empty phone text as an empty string.
 const phoneParts = parseEmphasis(fillStore(announcement.phoneText || announcement.text, values));

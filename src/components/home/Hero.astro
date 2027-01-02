@@ -4,10 +4,11 @@
  * behind the copy) or producto (packshots beside the copy). Both take the section's props.
  */
 import type { SectionProps } from '../../lib/pages/sections';
+import type { SiteLanguage } from '../../store.config.ts';
 import HeroLifestyle from './HeroLifestyle.astro';
 import HeroProducto from './HeroProducto.astro';
 
-type Props = SectionProps<'hero'>;
+type Props = SectionProps<'hero'> & { lang: SiteLanguage };
 
 const { copy } = Astro.props;
 ---

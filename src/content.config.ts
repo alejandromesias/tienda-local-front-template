@@ -16,6 +16,7 @@ import {
 import { infoSchema } from './lib/info/schema';
 import { pagesSchema } from './lib/pages/schema';
 import { settingsSchema } from './lib/settings/schema';
+import { translationCollections } from './lib/translation-collections';
 
 // The language of the field labels, help and messages a CMS shows (CMS_LANGUAGE), read once here.
 const language = contentLanguage();
@@ -100,7 +101,9 @@ const info = defineCollection({
   schema: infoSchema(language),
 });
 
+// The translated ones come from what the store registers; the main names win over them.
 export const collections = {
+  ...translationCollections(language, catalog.pageLinks),
   products,
   categories,
   info,

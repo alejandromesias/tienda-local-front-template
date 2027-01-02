@@ -1,11 +1,14 @@
 /**
  * Readers of the `settings` collection (src/content/settings/<kind>.yaml). Each call reads the entry
  * again, so a CMS preview that overlays a draft shows the draft on the next render. Components and
- * pages call these in their frontmatter; no other module reads the files.
+ * pages call these in their frontmatter; no other module reads the files. Each reader takes the language
+ * of the page: a translated file is read first, and the main one when there is none.
  */
 import { getEntry } from 'astro:content';
+import type { SiteLanguage } from '../../store.config.ts';
 import { isPreviewBuild, isProductionBuild } from '../seo/preview';
 import { fill } from '../text';
+import { readDocument } from '../translated-entry';
 import type {
   ResolvedWhatsApp,
   Settings,
@@ -26,9 +29,10 @@ export { fillStore, type StoreValues } from './values';
 export async function checkStoreValueTexts(
   file: string,
   data: unknown,
+  lang?: SiteLanguage,
 ): Promise<void> {
   await assertStoreValuesSet(file, data, async () => {
-    const store = (await getEntry('settings', 'store'))?.data;
+    const store = (await readDocument('settings', 'store', lang)).entry?.data;
     return store?.kind === 'store' ? store : undefined;
   });
 }
@@ -39,23 +43,23 @@ export async function checkStoreValueTexts(
  */
 export async function getSettings<K extends SettingsKind>(
   kind: K,
+  lang?: SiteLanguage,
 ): Promise<Settings<K>> {
-  const entry = await getEntry('settings', kind);
-  if (!entry)
-    throw new Error(`Missing settings: src/content/settings/${kind}.yaml`);
+  const { entry, path } = await readDocument('settings', kind, lang);
+  const file = `${path}.yaml`;
+  if (!entry) throw new Error(`Missing settings: ${file}`);
   if (entry.data.kind !== kind) {
     throw new Error(
-      `src/content/settings/${kind}.yaml has kind "${entry.data.kind}"; it must be "${kind}".`,
+      `${file} has kind "${entry.data.kind}"; it must be "${kind}".`,
     );
   }
-  const file = `src/content/settings/${kind}.yaml`;
-  await checkStoreValueTexts(file, entry.data);
+  await checkStoreValueTexts(file, entry.data, lang);
   if (isProductionBuild() && 'phone' in entry.data)
     assertLivePhone(entry.data.phone, file);
   return entry.data as Settings<K>;
 }
 
-export const getStore = () => getSettings('store');
+export const getStore = (lang?: SiteLanguage) => getSettings('store', lang);
 
 /**
  * The analytics settings. Every field is optional and the file itself may be missing (a content
@@ -77,10 +81,12 @@ export async function getAnalytics(): Promise<Settings<'analytics'>> {
  * resolved one: the WhatsApp settings' own, else the store's phone; a preview of a branch gets the test
  * number instead.
  */
-export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
-  const whatsapp = await getSettings('whatsapp');
-  const { name } = await getSettings('site');
-  const store = await getStore();
+export async function getWhatsApp(
+  lang?: SiteLanguage,
+): Promise<ResolvedWhatsApp> {
+  const whatsapp = await getSettings('whatsapp', lang);
+  const { name } = await getSettings('site', lang);
+  const store = await getStore(lang);
   const filled = Object.fromEntries(
     Object.entries(whatsapp).map(([key, value]) => [
       key,
@@ -97,8 +103,10 @@ export async function getWhatsApp(): Promise<ResolvedWhatsApp> {
 }
 
 /** The values copy names by placeholder ({store}, {threshold}, {surcharge}), read for this render. */
-export async function getStoreValues(): Promise<StoreValues> {
-  return storeValues(await getSettings('site'), await getStore());
+export async function getStoreValues(
+  lang?: SiteLanguage,
+): Promise<StoreValues> {
+  return storeValues(await getSettings('site', lang), await getStore(lang));
 }
 
 /** The values of a settings entry without its `kind`: what a payload for the browser carries. */

@@ -1,0 +1,365 @@
+// A store with a second, made-up language, `xx`: what registering it changes, with no change to the core. The
+// modules are imported at the top, so no test spends its own time limit on loading them.
+import type { APIContext } from 'astro';
+import { describe, expect, it, vi } from 'vitest';
+import { GET } from '../pages/sitemap.xml';
+import type { SiteLanguage } from '../store.config.ts';
+import { commerce, commerceFor } from './commerce';
+import { TEXT_DEFAULTS } from './content-defaults';
+import { PAGE_DOCUMENTS } from './fixed-set-loader';
+import { getInfoPage } from './info';
+import { catalogPageOf } from './pages/catalog-links';
+import { currentNavHref, langOf, routes, routesFor } from './routes';
+import { readDocument } from './translated-entry';
+import type { TextDefaults, Translations } from './translation-types';
+import { textDefaults, withTextDefaults } from './translations';
+
+const XX = 'xx' as SiteLanguage;
+
+/** The content of each collection, by id, and the stand-in for `astro:content` that reads it. */
+const { put, astroContent } = vi.hoisted(() => {
+  const store = new Map<string, Map<string, Record<string, unknown>>>();
+  return {
+    put: (collection: string, id: string, entry: object) => {
+      const entries = store.get(collection) ?? new Map();
+      store.set(collection, entries.set(id, { id, ...entry }));
+    },
+    astroContent: {
+      getEntry: async (collection: string, id: string) =>
+        store.get(collection)?.get(id),
+      getCollection: async (collection: string) => [
+        ...(store.get(collection)?.values() ?? []),
+      ],
+    },
+  };
+});
+
+vi.mock('astro:content', () => astroContent);
+
+vi.mock('../store.config.ts', async (importOriginal) => {
+  const config = await importOriginal<typeof import('../store.config.ts')>();
+  const words = {
+    shop: 'xshop',
+    product: 'xitem',
+    combos: 'combos',
+    search: 'xsearch',
+    about: 'xabout',
+    contact: 'xcontact',
+    info: 'xinfo',
+  };
+  return {
+    ...config,
+    SITE_LANGUAGES: ['es', 'xx'],
+    ADDRESS_WORDS: { ...config.ADDRESS_WORDS, xx: words },
+  };
+});
+
+vi.mock('../store.translations', async () => {
+  const { BUY_TEXT_DEFAULTS, CART_TEXT_DEFAULTS, TEXT_DEFAULTS } = await import(
+    './content-defaults'
+  );
+  /** Default texts of the made-up language: those of the first one, marked. */
+  const marked = <T>(value: T): T =>
+    typeof value === 'string'
+      ? (`xx ${value}` as T)
+      : (Object.fromEntries(
+          Object.entries(value as object).map(([key, item]) => [
+            key,
+            marked(item),
+          ]),
+        ) as T);
+  const { analytics: _analytics, ...settings } = TEXT_DEFAULTS.settings;
+  const {
+    mobileBar: _bar,
+    imageZoom: _zoom,
+    ...product
+  } = TEXT_DEFAULTS.pages.product;
+  const textDefaults: TextDefaults = marked({
+    cart: CART_TEXT_DEFAULTS,
+    buy: BUY_TEXT_DEFAULTS,
+    settings,
+    pages: { ...TEXT_DEFAULTS.pages, product },
+  });
+  const TRANSLATIONS = {
+    xx: {
+      collections: {
+        products: 'productsXx',
+        categories: 'categoriesXx',
+        pages: 'pagesXx',
+        info: 'infoXx',
+      },
+      textDefaults,
+    },
+  } as Translations;
+  return { TRANSLATIONS };
+});
+
+const usd = (amount: number) => ({ amount, currency: 'USD' });
+const image = { src: { src: '/cup.webp' }, alt: 'cup' };
+
+put('products', 'cup', {
+  data: {
+    title: 'Taza',
+    sku: 'TDA-CUP-001',
+    images: [image],
+    price: usd(10),
+    variants: [
+      {
+        id: 'red',
+        sku: 'TDA-CUP-001-R',
+        title: 'Roja',
+        price: usd(10),
+        available: false,
+      },
+      {
+        id: 'blue',
+        sku: 'TDA-CUP-001-B',
+        title: 'Azul',
+        price: usd(12),
+        available: true,
+      },
+    ],
+    tags: [],
+    categories: ['cups'],
+    benefits: ['Resiste'],
+  },
+  body: 'Una taza.',
+});
+put('products', 'plate', {
+  data: {
+    title: 'Plato',
+    sku: 'TDA-PLA-001',
+    images: [image],
+    price: usd(5),
+    variants: [],
+    tags: [],
+    categories: ['cups'],
+  },
+  body: 'Un plato.',
+});
+put('productsXx', 'cup', {
+  data: { title: 'Xcup', variants: [{ id: 'red', title: 'Xred' }] },
+  body: 'A xcup.',
+});
+put('categories', 'cups', {
+  data: { title: 'Tazas', description: 'Las tazas.' },
+});
+put('categoriesXx', 'cups', {
+  data: { title: 'Xcups', description: 'All the xcups.' },
+});
+put('settings', 'site', { data: { kind: 'site', name: 'Tienda' } });
+put('settings', 'store', { data: { kind: 'store', city: 'Ciudad' } });
+for (const template of PAGE_DOCUMENTS) {
+  put('pages', template, { data: { template, from: 'main', sections: [] } });
+}
+put('pagesXx', 'about', {
+  data: { template: 'about', from: 'xx', sections: [] },
+});
+put('settings', 'header', { data: { kind: 'header', nav: [] } });
+put('settings', 'footer', { data: { kind: 'footer', help: [] } });
+put('info', 'shipping', {
+  data: {
+    title: 'Envíos',
+    summary: 'Como',
+    draft: false,
+    order: 2,
+    meta: {},
+  },
+  body: 'x',
+  rendered: { html: '<p>es</p>' },
+});
+
+describe('the addresses of the other language', () => {
+  it('reads the language from the whole first segment of a path', async () => {
+    expect(
+      [
+        '/xx/',
+        '/xx',
+        '/xx/xshop/?q=a',
+        '/xx#top',
+        '/tienda/xx/',
+        '/xxl/',
+        '/producto/xx/',
+        '/especiales/',
+        '/',
+      ].map(langOf),
+    ).toEqual(['xx', 'xx', 'xx', 'xx', 'es', 'es', 'es', 'es', 'es']);
+  });
+
+  it('builds them from its prefix and words, and leaves the first language as it was', async () => {
+    const xx = routesFor(XX);
+
+    expect([
+      xx.home(),
+      xx.shop(),
+      xx.category('cups'),
+      xx.combos(),
+      xx.product('cup', 'red'),
+      xx.search(),
+      xx.about(),
+      xx.contact(),
+      xx.info('shipping'),
+    ]).toEqual([
+      '/xx/',
+      '/xx/xshop/',
+      '/xx/xshop/cups/',
+      '/xx/xshop/combos/',
+      '/xx/xitem/cup/?sabor=red',
+      '/xx/xsearch/',
+      '/xx/xabout/',
+      '/xx/xcontact/',
+      '/xx/xinfo/shipping/',
+    ]);
+    expect([routes.shop(), routes.product('cup')]).toEqual([
+      '/tienda/',
+      '/producto/cup/',
+    ]);
+  });
+
+  it('marks the current menu link among the addresses of the language', async () => {
+    const menu = ['/xx/', '/xx/xshop/', '/xx/xabout/'];
+
+    expect([
+      currentNavHref('/xx/xshop/cups/', menu),
+      currentNavHref('/xx/xitem/cup/', menu),
+      currentNavHref('/xx/xcontact/', menu),
+    ]).toEqual(['/xx/xshop/', '/xx/xshop/', undefined]);
+  });
+
+  it('reads a catalog address of the language in a link of the page copy', async () => {
+    expect(
+      ['/xx/xitem/cup', '/xx/xshop/cups', '/xx/tienda/cups/'].map(
+        catalogPageOf,
+      ),
+    ).toEqual(['/xx/xitem/cup/', '/xx/xshop/cups/', undefined]);
+  });
+});
+
+describe('the readers in the other language', () => {
+  it('reads the translated document, and the main one when there is none', async () => {
+    const translated = await readDocument('pages', 'about', XX);
+    const missing = await readDocument('pages', 'contacts', XX);
+    const first = await readDocument('pages', 'about', undefined);
+
+    expect([translated.entry?.data, translated.path]).toEqual([
+      { template: 'about', from: 'xx', sections: [] },
+      'src/content/xx/pages/about',
+    ]);
+    expect([missing.entry?.data, missing.path]).toEqual([
+      { template: 'contacts', from: 'main', sections: [] },
+      'src/content/pages/contacts',
+    ]);
+    expect(first.entry?.data).toEqual({
+      template: 'about',
+      from: 'main',
+      sections: [],
+    });
+  });
+
+  it('takes the texts of a translated product and keeps its price, SKUs and stock', async () => {
+    const main = await commerce.getProduct('cup');
+    const other = await commerceFor(XX).getProduct('cup');
+
+    expect(other).toEqual({
+      ...main,
+      title: 'Xcup',
+      description: 'A xcup.',
+      descriptionHtml: undefined,
+      variants: [
+        { ...main?.variants[0], title: 'Xred' },
+        { ...main?.variants[1] },
+      ],
+    });
+    expect([
+      other?.sku,
+      other?.price,
+      other?.variants.map((v) => [v.sku, v.price.amount, v.available]),
+    ]).toEqual([
+      'TDA-CUP-001',
+      usd(10),
+      [
+        ['TDA-CUP-001-R', 10, false],
+        ['TDA-CUP-001-B', 12, true],
+      ],
+    ]);
+  });
+
+  it('gives the whole main product when it is not translated', async () => {
+    expect(await commerceFor(XX).getProduct('plate')).toEqual(
+      await commerce.getProduct('plate'),
+    );
+  });
+
+  it('takes the title and description of a translated category', async () => {
+    const [category] = await commerceFor(XX).listCollections();
+
+    expect([category?.handle, category?.title, category?.description]).toEqual([
+      'cups',
+      'Xcups',
+      'All the xcups.',
+    ]);
+  });
+
+  it('keeps the hidden switch and the order of the main information page', async () => {
+    put('infoXx', 'shipping', {
+      data: {
+        title: 'Xshipping',
+        summary: 'Xhow',
+        draft: true,
+        order: 9,
+        meta: {},
+      },
+      body: 'y',
+      rendered: { html: '<p>xx</p>' },
+    });
+    const page = await getInfoPage('shipping', XX);
+
+    expect([page?.title, page?.html, page?.draft, page?.order]).toEqual([
+      'Xshipping',
+      '<p>xx</p>',
+      false,
+      2,
+    ]);
+  });
+
+  it('gives the default texts of the language', async () => {
+    expect(textDefaults(XX).pages.product.photoButtonLabel).toBe(
+      `xx ${TEXT_DEFAULTS.pages.product.photoButtonLabel}`,
+    );
+    expect(textDefaults('es').pages.product.photoButtonLabel).toBe(
+      TEXT_DEFAULTS.pages.product.photoButtonLabel,
+    );
+    expect(withTextDefaults('pages', { template: 'info' }, XX)).toEqual({
+      template: 'info',
+      breadcrumbLabel: `xx ${TEXT_DEFAULTS.pages.info.breadcrumbLabel}`,
+    });
+  });
+});
+
+describe('the sitemap', () => {
+  it('lists the pages of each language', async () => {
+    const response = await GET({
+      site: new URL('https://tienda.example'),
+    } as unknown as APIContext);
+    const addresses = [
+      ...(await response.text()).matchAll(/<loc>(.*?)<\/loc>/g),
+    ].map(([, address]) => address?.replace('https://tienda.example', ''));
+
+    expect(addresses.filter((a) => a?.startsWith('/xx/'))).toEqual(
+      addresses
+        .filter((a) => !a?.startsWith('/xx/'))
+        .map((a) =>
+          a
+            ?.replace('/tienda/', '/xshop/')
+            .replace('/producto/', '/xitem/')
+            .replace('/nosotros/', '/xabout/')
+            .replace('/contacto/', '/xcontact/')
+            .replace('/info/', '/xinfo/')
+            .replace(/^/, '/xx'),
+        ),
+    );
+    expect(addresses).toContain('/xx/xitem/cup/');
+    expect(addresses).toContain('/xx/xinfo/shipping/');
+    expect(addresses).toContain('/producto/cup/');
+  });
+});

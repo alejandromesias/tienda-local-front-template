@@ -19,6 +19,12 @@ const { getSettings, getPage, listInfoPages } = vi.hoisted(() => ({
 vi.mock('./lib/settings', () => ({ getSettings }));
 vi.mock('./lib/pages', () => ({ getPage }));
 vi.mock('./lib/info', () => ({ listInfoPages }));
+// Which file a document was read from, without loading the content collections.
+vi.mock('./lib/translated-entry', () => ({
+  readDocument: async (collection: string, id: string) => ({
+    path: `src/content/${collection}/${id}`,
+  }),
+}));
 
 describe('the theme key', () => {
   it('is the one the script of each page reads', () => {

@@ -5,6 +5,7 @@
  * Every color and text size is a theme token (docs/theming.md), so dark mode follows.
  */
 import type { HTMLAttributes } from 'astro/types';
+import { langOf } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import Icon from '../icons/Icon.astro';
 import type { IconName } from '../icons/icon-paths';
@@ -48,8 +49,11 @@ const {
   ...rest
 } = Astro.props;
 
-// Screen readers are told that an external link opens a new tab; the hint is not drawn.
-const newTabHint = external ? (await getSettings('site')).newTabHint : undefined;
+// Screen readers are told that an external link opens a new tab; the hint is not drawn. This button is used all
+// over the site, so it reads the language from the page's address itself rather than take it from every caller.
+const newTabHint = external
+  ? (await getSettings('site', langOf(Astro.url.pathname))).newTabHint
+  : undefined;
 
 const BASE =
   'inline-flex items-center justify-center rounded-pill font-body whitespace-nowrap cursor-pointer transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-soft disabled:cursor-not-allowed aria-disabled:cursor-not-allowed';

@@ -8,28 +8,30 @@
  */
 import { Image } from 'astro:assets';
 import type { SectionProps } from '../../lib/pages/sections';
+import type { SiteLanguage } from '../../store.config.ts';
 import { cardMeta } from '../../lib/catalog/card';
 import { cmsMark } from '../../lib/cms-mark';
 import { usd } from '../../lib/money';
 import { whatsappPhone, whatsappTextUrl } from '../../lib/checkout/whatsapp';
-import { routes } from '../../lib/routes';
+import { routesFor } from '../../lib/routes';
 import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
 import Button from '../ui/Button.astro';
 import ProductPhoto from '../ui/ProductPhoto.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import Icon from '../icons/Icon.astro';
 
-type Props = SectionProps<'hero'>;
+type Props = SectionProps<'hero'> & { lang: SiteLanguage };
 
-const { copy, product, packshots } = Astro.props;
-const whatsapp = await getWhatsApp();
-const values = await getStoreValues();
+const { copy, product, packshots, lang } = Astro.props;
+const routes = routesFor(lang);
+const whatsapp = await getWhatsApp(lang);
+const values = await getStoreValues(lang);
 // An empty number leaves the button disabled rather than linking to nothing.
 const whatsappHref = whatsappPhone(whatsapp.phone)
   ? whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate)
   : undefined;
 const productImage = product?.images[0];
-const productMeta = product && cardMeta(product, (await getSettings('product-card')).counts);
+const productMeta = product && cardMeta(product, (await getSettings('product-card', lang)).counts);
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24 pt-6 md:pt-8 max-md:-mb-7">

@@ -10,15 +10,18 @@ import { SEARCH_PARAM } from '../../lib/routes';
 import { getSettings } from '../../lib/settings';
 import { searchIds } from '../../lib/ui/search-box';
 import Icon from '../icons/Icon.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
 interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
   idPrefix: string;
   /** The inline bar: no Esc hint, and room for the clear button only once there is text. */
   inline?: boolean;
 }
 
-const { idPrefix, inline = false } = Astro.props;
-const search = await getSettings('search');
+const { idPrefix, lang, inline = false } = Astro.props;
+const search = await getSettings('search', lang);
 const ids = searchIds(idPrefix);
 
 const INPUT =

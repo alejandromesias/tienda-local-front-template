@@ -6,17 +6,19 @@
  */
 import { cmsMark } from '../../lib/cms-mark';
 import type { SectionProps } from '../../lib/pages/sections';
-import { routes } from '../../lib/routes';
+import { routesFor } from '../../lib/routes';
 import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
-type Props = SectionProps<'brands'>;
+type Props = SectionProps<'brands'> & { lang: SiteLanguage };
 
 /** How many brands a phone shows before the button. */
 const FIRST = 10;
 
-const { copy, brands } = Astro.props;
+const { copy, brands, lang } = Astro.props;
+const routes = routesFor(lang);
 const { eyebrow, title, moreLabel } = copy;
 ---
 

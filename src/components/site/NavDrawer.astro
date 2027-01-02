@@ -9,10 +9,11 @@ import { Image } from 'astro:assets';
 import logo from '../../assets/site/logo.png';
 import { hasCombos } from '../../lib/catalog/listing';
 import { commerce } from '../../lib/commerce';
+import type { SiteLanguage } from '../../store.config.ts';
 import { whatsappTextUrl } from '../../lib/checkout/whatsapp';
 import { getPage } from '../../lib/pages';
 import { fillStore, getSettings, getStoreValues, getWhatsApp } from '../../lib/settings';
-import { currentNavHref, routes } from '../../lib/routes';
+import { currentNavHref, routesFor } from '../../lib/routes';
 import { homeAnchorsOf } from '../../lib/pages/home-anchors';
 import { isExternalLink } from '../../lib/site/address';
 import { navLinks } from '../../lib/site/links';
@@ -21,15 +22,22 @@ import Button from '../ui/Button.astro';
 import Icon from '../icons/Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-const header = await getSettings('header');
-const navDrawer = await getSettings('nav-drawer');
-const site = await getSettings('site');
-const whatsapp = await getWhatsApp();
+interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
+}
+
+const { lang } = Astro.props;
+const routes = routesFor(lang);
+const header = await getSettings('header', lang);
+const navDrawer = await getSettings('nav-drawer', lang);
+const site = await getSettings('site', lang);
+const whatsapp = await getWhatsApp(lang);
 const links = navLinks(header, {
   withCombos: hasCombos(await commerce.listProducts()),
-  anchors: homeAnchorsOf(await getPage('home')),
+  anchors: homeAnchorsOf(await getPage('home', lang)),
 });
-const logoLabel = fillStore(header.aria.logo, await getStoreValues());
+const logoLabel = fillStore(header.aria.logo, await getStoreValues(lang));
 const path = Astro.url.pathname;
 const whatsappHref = whatsappTextUrl(whatsapp.phone, whatsapp.greetingTemplate);
 const currentHref = currentNavHref(
@@ -58,7 +66,7 @@ const currentHref = currentNavHref(
       )}
     </a>
     <div class="flex items-center gap-1">
-      <ThemeToggle class="inline-flex -my-0.5" />
+      <ThemeToggle lang={lang} class="inline-flex -my-0.5" />
       <button id="nav-close" type="button" aria-label={navDrawer.ariaClose} class="-my-0.5 inline-flex size-11 items-center justify-center rounded-icon-button text-ink-muted hover:text-ink">
         <Icon name="close" size={18} />
       </button>

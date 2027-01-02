@@ -11,9 +11,9 @@ import { variantLabel } from '../catalog/variant';
 import type { CartCopy } from '../checkout/browser-config';
 import { type CartTotals, cartTotals, lineTotal } from '../checkout/totals';
 import type { CartLine } from '../commerce/types';
-import { TIME_LOCALE } from '../locale';
+import { timeLocale } from '../locale';
 import { formatMoney, thresholdText } from '../money';
-import { routes } from '../routes';
+import { langOf, routesFor } from '../routes';
 import { escapeHtml, fill } from '../text';
 
 export interface CartViewOptions {
@@ -75,6 +75,7 @@ function lineHref(line: CartLine): string | undefined {
   const variantId = variantLabel(line.variantTitle)
     ? line.variantId
     : undefined;
+  const routes = routesFor(langOf(location.pathname));
   return escapeHtml(routes.product(line.productHandle, variantId));
 }
 
@@ -168,7 +169,8 @@ export function bindClear(doc: Document, clear: () => void): void {
 
 /** The local time of day of an order, such as 10:42, in Ecuadorian Spanish and 24 hours. `timeZone` is for tests; the browser's own is used by default. */
 export function orderTime(createdAt: number, timeZone?: string): string {
-  return new Date(createdAt).toLocaleTimeString(TIME_LOCALE, {
+  const locale = timeLocale(langOf(location.pathname));
+  return new Date(createdAt).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

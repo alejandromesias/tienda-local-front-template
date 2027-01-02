@@ -6,10 +6,11 @@ import type { SectionProps } from '../../lib/pages/sections';
 import ProductCard from '../ProductCard.astro';
 import ArrowLink from '../ui/ArrowLink.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import type { SiteLanguage } from '../../store.config.ts';
 
-type Props = SectionProps<'featured'>;
+type Props = SectionProps<'featured'> & { lang: SiteLanguage };
 
-const { copy, products } = Astro.props;
+const { copy, products, lang } = Astro.props;
 ---
 
 <section id={copy.anchor} class="page-container scroll-mt-24">
@@ -21,7 +22,7 @@ const { copy, products } = Astro.props;
     {
       products.map((product) => (
         <li>
-          <ProductCard product={product} />
+          <ProductCard lang={lang} product={product} />
         </li>
       ))
     }

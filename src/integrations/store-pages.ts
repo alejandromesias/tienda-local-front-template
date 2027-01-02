@@ -61,8 +61,9 @@ const notPlain = (what: string, word: string): string =>
 /**
  * Why the words cannot be used, one line each; none when they can. `reserved` lists the names that src/pages/ and
  * public/ already serve at the root. A page's word may not be one of them, or a language code, unless the page sits
- * below the shop (combos). No word may be `index`, and the pages of a language need an address each. `fixed` lists
- * the words that are the same in every language (anchors and query words), which only need to be plain.
+ * below the shop (combos). No word may be `index`, and the pages of a language need an address each. The combos
+ * word must be the first language's in every other one. `fixed` lists the words that are the same in every
+ * language (anchors and query words), which only need to be plain.
  */
 export function addressWordProblems<Language extends string>(
   languages: readonly Language[],
@@ -75,7 +76,13 @@ export function addressWordProblems<Language extends string>(
   const problems = Object.entries(fixed)
     .filter(([, word]) => !PLAIN_WORD.test(word))
     .map(([name, word]) => notPlain(name, word));
+  const first = words[languages[0] as Language].combos;
   for (const language of languages) {
+    if (words[language].combos !== first) {
+      problems.push(
+        `The ${language} address word of "combos" is "${words[language].combos}": it must be "${first}", the same in every language.`,
+      );
+    }
     const pageAt = new Map<string, string>();
     for (const [page, word] of Object.entries(words[language]) as [
       string,

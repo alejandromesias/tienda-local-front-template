@@ -4,12 +4,12 @@ import {
   CURRENCY_SIGN,
   LANGUAGE,
   MONEY_LOCALE,
-  OG_LOCALE,
+  ogLocale,
   PHONE_CODE,
   PHONE_LOCAL_DIGITS,
   PHONE_TRUNK,
   REGION,
-  TIME_LOCALE,
+  timeLocale,
 } from './locale';
 
 describe('locale', () => {
@@ -28,13 +28,13 @@ describe('locale', () => {
   });
 
   it('derives each spelling from the language and the region', () => {
-    expect(OG_LOCALE).toBe('es_EC');
-    expect(TIME_LOCALE).toBe('es-EC');
+    expect(ogLocale('es')).toBe('es_EC');
+    expect(timeLocale('es')).toBe('es-EC');
   });
 
   it('writes a number the way the money locale does, not the way the site locale does', () => {
     expect(new Intl.NumberFormat(MONEY_LOCALE).format(1234.5)).toBe('1,234.5');
-    expect(new Intl.NumberFormat(TIME_LOCALE).format(1234.5)).not.toBe(
+    expect(new Intl.NumberFormat(timeLocale('es')).format(1234.5)).not.toBe(
       '1,234.5',
     );
   });

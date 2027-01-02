@@ -4,6 +4,14 @@
  * the ids the header's search button points at (`search-panel`).
  */
 import SearchBox from './SearchBox.astro';
+import type { SiteLanguage } from '../../store.config.ts';
+
+interface Props {
+  /** The language of the page. */
+  lang: SiteLanguage;
+}
+
+const { lang } = Astro.props;
 ---
 
-<SearchBox mode="dropdown" idPrefix="search" />
+<SearchBox lang={lang} mode="dropdown" idPrefix="search" />

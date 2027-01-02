@@ -129,17 +129,27 @@ describe('addressWordProblems', () => {
     ]);
   });
 
+  /** The problems of a store with one language, so that a changed combos word differs from no other. */
+  const alone = (changed: Partial<AddressWords>) =>
+    addressWordProblems(['es'], { es: words(changed) }, ['fonts']);
+
   it.each([['contacto'], ['en'], ['fonts']])(
     'allows the combos word %s, taken only at the root, since combos sit below the shop',
     (word) => {
-      expect(problems({ combos: word })).toEqual([]);
+      expect(alone({ combos: word })).toEqual([]);
     },
   );
+
+  it('refuses a combos word that differs between languages', () => {
+    expect(problems({ combos: 'bundles' })).toEqual([
+      'The en address word of "combos" is "combos": it must be "bundles", the same in every language.',
+    ]);
+  });
 
   it.each([['shop'], ['combos']] as const)(
     'refuses index as the word of %s',
     (page) => {
-      expect(problems({ [page]: 'index' })).toEqual([
+      expect(alone({ [page]: 'index' })).toEqual([
         `The es address word of "${page}" is "index", which a web server reads as the page of the folder above.`,
       ]);
     },
