@@ -63,7 +63,7 @@ export function pickExample(root: string, asked?: string): string {
 }
 
 /** Copies the checkout at `root` as it is now: tracked files and new ones, and nothing git ignores. */
-export function copyCheckout(root: string, copy: string): void {
+function copyCheckout(root: string, copy: string): void {
   const files = execFileSync(
     'git',
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
@@ -79,7 +79,7 @@ export function copyCheckout(root: string, copy: string): void {
   }
 }
 
-export function placeExample(copy: string, example: string): void {
+function placeExample(copy: string, example: string): void {
   const from = path.join(copy, 'examples', example);
   // The other store's products and categories must not stay beside the example's.
   rmSync(path.join(copy, 'src', 'content'), { recursive: true, force: true });
@@ -90,7 +90,7 @@ export function placeExample(copy: string, example: string): void {
 }
 
 /** Deletes the copy. Its links are removed first, by themselves: what they point at is this checkout's. */
-export function removeCopy(copy: string): void {
+function removeCopy(copy: string): void {
   for (const link of findLinks(copy)) unlinkLink(link);
   rmSync(copy, { recursive: true, force: true, maxRetries: 5 });
 }
