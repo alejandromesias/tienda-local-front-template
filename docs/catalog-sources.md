@@ -29,7 +29,7 @@ Set these build variables. With `COMMERCE_PROVIDER=shopify` the product and cate
 3. In `src/lib/ui/hosted-checkouts.ts`, empty the map: `new Map<string, () => Promise<CheckoutUrl>>([]);`
 4. In `package.json`, delete the script `test:shopify`.
 5. Remove the `PUBLIC_SHOPIFY_*` and `SHOPIFY_STOREFRONT_ENDPOINT` variables where the store is built, and their lines in `.env.example`. A `COMMERCE_PROVIDER=shopify` left behind now means the repository's files; `CHECKOUT_PROVIDER=shopify` fails the build.
-6. Take Shopify out of [README.md](../README.md).
+6. Take Shopify out of [publishing.md](publishing.md).
 
 Then `npm run build` and `npm run check -- --fast` pass.
 

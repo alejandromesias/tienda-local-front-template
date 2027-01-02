@@ -30,7 +30,7 @@ Node 26 (`.node-version`) and git.
 This repository is public. `scripts/check-private-names.ts` refuses the names, addresses, brands and phone numbers of a private list, and every Ecuadorian mobile number except the fake one, `0990000000` (`593990000000`). It reads every kind of text file and every file path. It cannot look inside a picture: check those by eye.
 
 - The list of names is private, so it is not in the repository. Each clone needs it once, in `info/private-names` of its git folder (`git rev-parse --git-common-dir`); worktrees share it. The owner keeps the original.
-- Without the list the check fails, and so does the commit.
+- Without the list the check fails, and so does the commit. A store that was set up, in a repository of its own, is the exception: it passes there ([store-and-core.md](store-and-core.md#the-templates-own-checks-in-a-store)).
 - It runs on the staged changes in the pre-commit hook, on the message in the commit-msg hook, and on the whole tree and every commit of a pull request in CI (`private-names.yml`). A finding gives the file and the number of the list's line, not the text. Nothing checks the title and text of a pull request or the name of a branch: write them with care.
 - After a change to the list, update both secrets named `PRIVATE_NAMES`: the one for Actions and the one for Dependabot.
 

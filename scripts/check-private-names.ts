@@ -7,6 +7,10 @@
 // list fails: a check that looked for nothing must not pass. Ecuadorian mobile numbers need no list: every one except
 // the fake number is refused.
 //
+// A store that was set up (template.json) has no data of the template to keep out and writes its own phone: the
+// mobile-number rule is off there, and with no list of its own the check says so and passes. Not while the checkout
+// still belongs to the template's repository: what it pushes would be public there.
+//
 // Usage: node scripts/check-private-names.ts [--staged | --message <file> | --range <from>..<to>]
 //   (none)     every tracked file, its path included
 //   --staged   the lines and paths of the staged changes (the pre-commit hook)
@@ -18,6 +22,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readTemplateRecord, wasSetUp } from '../src/lib/template-record.ts';
+import { originName, sameRepository } from './lib/repository.ts';
 
 /** One pattern to look for, and how a finding names it. */
 export interface Rule {
@@ -92,12 +98,15 @@ export function parseList(list: string): Rule[] {
 export function findPrivate(
   lines: readonly Line[],
   rules: readonly Rule[],
+  { mobileNumbers = true } = {},
 ): string[] {
   return lines.flatMap(({ place, text }) => [
     ...rules
       .filter(({ pattern }) => pattern.test(text))
       .map(({ name }) => `${place}: ${name}`),
-    ...(holdsRealMobile(text) ? [`${place}: a real mobile number`] : []),
+    ...(mobileNumbers && holdsRealMobile(text)
+      ? [`${place}: a real mobile number`]
+      : []),
     ...(text === UNREADABLE
       ? [`${place}: not plain text, so it cannot be checked`]
       : []),
@@ -187,16 +196,19 @@ function git(cwd: string, ...args: string[]): Buffer {
   });
 }
 
-/** The private list: the environment variable first, then the file in the git folder. */
-function readList(): string {
+const listFile = (): string =>
+  path.resolve(
+    git('.', 'rev-parse', '--git-common-dir').toString().trim(),
+    'info',
+    'private-names',
+  );
+
+/** The private list: the environment variable first, then the file in the git folder; nothing when there is none. */
+function readList(): string | undefined {
   const fromEnvironment = process.env.PRIVATE_NAMES;
   if (fromEnvironment) return fromEnvironment;
-  const folder = git('.', 'rev-parse', '--git-common-dir').toString().trim();
-  const file = path.resolve(folder, 'info', 'private-names');
-  if (existsSync(file)) return readFileSync(file, 'utf8');
-  throw new Error(
-    `The private list is missing. Put it in ${file}, or in PRIVATE_NAMES (docs/development.md, "Private names").`,
-  );
+  const file = listFile();
+  return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 }
 
 /**
@@ -257,11 +269,35 @@ export function linesToScan(argv: readonly string[], cwd = '.'): Line[] {
 }
 
 function main(argv: readonly string[]): number {
-  const rules = parseList(readList());
+  const list = readList();
   // The root of the checkout: from a subfolder git would list that folder alone.
   const root = git('.', 'rev-parse', '--show-toplevel').toString().trim();
+  const record = readTemplateRecord(root);
+  const template =
+    record !== undefined &&
+    [process.env.GITHUB_REPOSITORY ?? '', originName(root)].some((name) =>
+      sameRepository(name, record.repository),
+    );
+  const store = wasSetUp(record) && !template;
+  if (wasSetUp(record) && template) {
+    console.error(
+      "private names: this store was set up, but its repository is still the template's, which is public, so the check is as strict as there. Point `origin` at the store's own repository (docs/store-and-core.md).",
+    );
+  }
+  if (list === undefined) {
+    if (store) {
+      console.log(
+        'private names: not checked, this store was set up and has no private list of its own.',
+      );
+      return 0;
+    }
+    throw new Error(
+      `The private list is missing. Put it in ${listFile()}, or in PRIVATE_NAMES (docs/development.md, "Private names").`,
+    );
+  }
+  const rules = parseList(list);
   const lines = linesToScan(argv, root);
-  const problems = findPrivate(lines, rules);
+  const problems = findPrivate(lines, rules, { mobileNumbers: !store });
   for (const problem of problems) console.error(problem);
   console.log(
     `private names: ${lines.length} lines, ${rules.length} patterns, ${problems.length} problem(s)`,

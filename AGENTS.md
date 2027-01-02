@@ -30,11 +30,11 @@ Our own code, in rough priority order. Keep this table in step with the code: ad
 | `scripts/`, `.githooks/` | The quality-check runner, the layer and example-store checks, the worktree and mutation scripts, the git hooks |
 | `examples/` | Another invented store's files. CI builds the store with them, so they follow the schemas too |
 
-Config that sets the quality bar (review when it changes, since a loosened rule silently weakens every other review): `biome.json`, `knip.json`, `tsconfig*.json`, `tooling/project.config.ts`, `tooling/dependency-cruiser/dependency-cruiser.cjs`, `tooling/stryker/stryker.config.json`, `tooling/mutation-waivers.json`, `tooling/security/*`, `layers.json`, `astro.config.mjs`, `wrangler.jsonc`, `vitest.config.ts` (coverage floors), `.github/workflows/*`, `package.json`.
+Config that sets the quality bar (review when it changes, since a loosened rule silently weakens every other review): `biome.json`, `knip.json`, `tsconfig*.json`, `tooling/project.config.ts`, `tooling/dependency-cruiser/dependency-cruiser.cjs`, `tooling/stryker/stryker.config.json`, `tooling/mutation-waivers.json`, `tooling/security/*`, `layers.json`, `template.json` (a store's record quiets checks), `astro.config.mjs`, `wrangler.jsonc`, `vitest.config.ts` (coverage floors), `.github/workflows/*`, `package.json`.
 
 Also check in every change:
 
-- **Nothing private.** The repository is public: no real store's data, and no mobile number but the fake one ([docs/development.md](docs/development.md), "Private names"). The automatic check reads known patterns only, and no pictures.
+- **Nothing private.** The template's repository is public: no real store's data, and no mobile number but the fake one ([docs/development.md](docs/development.md), "Private names"). The automatic check reads known patterns only, and no pictures.
 - **Saved-data keys** (`src/store.config.ts`) keep their values.
 - **The store stays replaceable:** no store's name or text in the core ([docs/store-and-core.md](docs/store-and-core.md)); a new file or folder goes in one layer of `layers.json`.
 

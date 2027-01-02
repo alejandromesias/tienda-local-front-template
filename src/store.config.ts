@@ -14,9 +14,9 @@ export const PROJECT_NAME = 'tienda-local-template';
 export const SITE_PLACEHOLDER_URL = 'https://tienda.example';
 
 // The keys of the data the site keeps in the visitor's browser. An existing store never changes one: the visitor's
-// cart and orders sit under it, and a new key would open empty.
+// cart and orders sit under it, and a new key would open empty. template.json records the four keys.
 //
-// Each key starts with the store's prefix, tienda-. The keys are written out in full, not built from a prefix
+// Each key starts with the store's own prefix. The keys are written out in full, not built from a prefix
 // constant: the bundled browser code would then hold the bare prefix as a string of its own.
 
 /** The cart lines (src/lib/cart.ts). */

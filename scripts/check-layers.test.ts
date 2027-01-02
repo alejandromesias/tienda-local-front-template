@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   checkLayers,
+  coreFilesNaming,
   type LayerMap,
   layerProblems,
   nameProblems,
@@ -75,6 +76,8 @@ describe('parseLayers', () => {
     'src/[a].ts',
     ':(exclude)src/',
     '/src/',
+    '../x/',
+    'src/./lib/',
     'src\\lib\\',
     '',
     7,
@@ -274,5 +277,101 @@ describe('checkLayers', () => {
       rmSync(root, { recursive: true, force: true });
     }
     // Several git runs: more than the default limit on a busy machine.
+  }, 60_000);
+});
+
+describe('checkLayers with the example deleted', () => {
+  const record = (setup: string): string =>
+    JSON.stringify({
+      repository: 'someone/template',
+      version: '1.0.0',
+      commit: '',
+      setup,
+      savedDataKeys: {
+        CART_KEY: 'a-cart',
+        ORDERS_KEY: 'a-orders',
+        LEGACY_ORDER_KEY: 'a-last-order',
+        THEME_KEY: 'a-theme',
+      },
+      exampleTexts: [],
+    });
+  const DEAD =
+    'layers.json: "examples/" (example) matches no tracked file. Remove it or correct the path.';
+
+  it.each([
+    ['none', [DEAD], false],
+    ['other', [DEAD], false],
+    ['store', [], true],
+    ['demo', [], true],
+  ])(
+    'with a record set up as %s',
+    (setup, problems, noExample) => {
+      const root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+      const write = (file: string, text: string): void => {
+        mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+        writeFileSync(path.join(root, file), text);
+      };
+      try {
+        execFileSync('git', ['init'], { cwd: root });
+        const layers = layersFile({ storeWrites: [] });
+        write(
+          'layers.json',
+          JSON.stringify({
+            ...layers,
+            layers: {
+              ...layers.layers,
+              config: ['src/store.config.ts', 'template.json'],
+            },
+          }),
+        );
+        write('README.md', '');
+        write('src/lib/a.ts', '');
+        write('src/theme/theme.css', '');
+        write('src/content/settings/site.yaml', 'name: Casa Uno');
+        write('src/store.config.ts', '');
+        write('template.json', record(setup));
+        execFileSync('git', ['add', '-A'], { cwd: root });
+        const result = checkLayers(root);
+        expect([result.problems, result.noExample]).toEqual([
+          problems,
+          noExample,
+        ]);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    },
+    60_000,
+  );
+});
+
+describe('coreFilesNaming', () => {
+  it('names the core files that hold a name, and no file that may hold it', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+    const write = (file: string, text: string): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+    };
+    try {
+      execFileSync('git', ['init'], { cwd: root });
+      write(
+        'layers.json',
+        JSON.stringify(
+          layersFile({ nameAllowed: { 'src/lib/allowed.ts': 'why' } }),
+        ),
+      );
+      write('README.md', 'Nube Roja');
+      write('src/lib/a.ts', 'the nube-roja key');
+      write('src/lib/allowed.ts', 'Nube Roja');
+      write('src/lib/nube_roja.ts', '');
+      write('src/lib/other.ts', 'Nube Rojas, examples/nube');
+      write('src/content/a.md', 'Nube Roja');
+      execFileSync('git', ['add', '-A'], { cwd: root });
+      expect(coreFilesNaming(root, 'Nube Roja')).toEqual([
+        'src/lib/a.ts',
+        'src/lib/nube_roja.ts',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   }, 60_000);
 });

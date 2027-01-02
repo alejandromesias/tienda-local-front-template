@@ -11,7 +11,12 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkExample, pickExample, STEPS } from './check-example.ts';
+import {
+  checkExample,
+  nothingToCheck,
+  pickExample,
+  STEPS,
+} from './check-example.ts';
 
 let base: string;
 let root: string;
@@ -221,5 +226,40 @@ describe('pickExample', () => {
     expect(() => pickExample(root)).toThrow(
       'There is no example in examples/.',
     );
+  });
+});
+
+describe('nothingToCheck', () => {
+  const record = (setup: string): string =>
+    JSON.stringify({
+      repository: 'someone/template',
+      version: '1.0.0',
+      commit: '',
+      setup,
+      savedDataKeys: {
+        CART_KEY: 'a-cart',
+        ORDERS_KEY: 'a-orders',
+        LEGACY_ORDER_KEY: 'a-last-order',
+        THEME_KEY: 'a-theme',
+      },
+      exampleTexts: [],
+    });
+
+  it.each([
+    ['store', true],
+    ['demo', true],
+    ['none', false],
+    ['other', false],
+  ])('with no example and a record set up as %s: %o', (setup, expected) => {
+    write('template.json', record(setup));
+    expect(nothingToCheck(root)).toBe(expected);
+  });
+
+  it('is false with no record, and in a store that still has an example', () => {
+    write('a', '');
+    expect(nothingToCheck(root)).toBe(false);
+    write('template.json', record('store'));
+    write('examples/one/a', '');
+    expect(nothingToCheck(root)).toBe(false);
   });
 });

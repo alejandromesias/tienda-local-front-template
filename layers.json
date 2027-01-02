@@ -61,21 +61,11 @@
       "src/data/settings/sku.json",
       "src/store.config.ts",
       "src/store.translations.ts",
+      "template.json",
       "wrangler.jsonc"
     ],
     "example": ["examples/"]
   },
-  "storeWrites": [
-    ".devtemplate.json",
-    ".github/workflows/ci.yml",
-    ".github/workflows/mutation-branch.yml",
-    ".github/workflows/mutation-full.yml",
-    "LICENSE",
-    "README.md",
-    "anangke.json",
-    "package-lock.json",
-    "package.json",
-    "tooling/security/gitleaks.toml"
-  ],
+  "storeWrites": ["LICENSE", "README.md", "package-lock.json", "package.json"],
   "nameAllowed": {}
 }

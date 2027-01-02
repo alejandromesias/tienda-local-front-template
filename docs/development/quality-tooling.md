@@ -12,7 +12,7 @@ Run everything from the repo root. Agents working on a feature run only the targ
 | ESLint for `.astro` | accessibility and Astro mistakes in the template markup of the `.astro` files, which Biome does not read | `eslint.config.mjs`; `eslint-plugin-astro` | gate | local (`npm run lint:astro`, and inside `npm run check`), CI `fast`; not in pre-commit |
 | Strict `tsc` | type holes | `tsconfig.json`; `tooling/tsconfig.scripts.json` for the scripts | gate | pre-commit, local, CI `fast` |
 | gitleaks | no secret in a commit | `tooling/security/gitleaks.toml` | gate | pre-commit, CI `fast` |
-| Private names | no name, address, brand or phone of the private list, and no real mobile number | `scripts/check-private-names.ts`; the list is private ([development](../development.md#private-names)) | gate | pre-commit, commit-msg, CI `private-names.yml` |
+| Private names | no name, address, brand or phone of the private list, and no real mobile number; quiet in a store that was set up ([store-and-core.md](../store-and-core.md#the-templates-own-checks-in-a-store)) | `scripts/check-private-names.ts`; the list is private ([development](../development.md#private-names)) | gate | pre-commit, commit-msg, CI `private-names.yml` |
 | Biome | style and common mistakes | `biome.json` | gate | pre-commit, local, CI `fast` |
 | Unit tests and coverage floors | the unit tests pass, and coverage stays at 80 lines, 90 functions, 80 branches, 80 statements | `vitest.config.ts`, `vitest.projects.ts`, `vitest.app.config.ts` | gate | local, CI `fast` |
 | Schemas at the boundaries | untrusted input (requests, responses, storage, forms) | code pattern | gate (tested at runtime) | in the unit tests |
@@ -47,6 +47,7 @@ npm run check -- --e2e        # the fast gates, then the e2e and browser suites 
 npm run check -- --mutation   # Stryker on the files the branch changed (commit first)
 npm run check -- --all        # all of it
 npm run check:example         # the core and store tests and the build with the example store, on a copy
+npm run setup                 # a store's names, into a copy of the template (store-and-core.md)
 npm run graph                 # reports/graph/modules.html (people) and deps.txt (agents)
 npx vitest run <file>         # one test file: what an agent runs
 ```

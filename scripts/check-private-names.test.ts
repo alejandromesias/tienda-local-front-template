@@ -356,6 +356,98 @@ describe('linesToScan, on a real repository', () => {
     });
   });
 
+  describe('in a checkout with a template record', () => {
+    const script = path.resolve(import.meta.dirname, 'check-private-names.ts');
+    const run = (list: string | undefined, repository?: string) =>
+      spawnSync(process.execPath, [script], {
+        cwd: repo,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PRIVATE_NAMES: list,
+          GITHUB_REPOSITORY: repository,
+        },
+      });
+    // Put together so that no real-looking number is written here.
+    const mobile = ['09', '8765', '4321'].join('');
+    const record = (setup: string): string =>
+      JSON.stringify({
+        repository: 'someone/template',
+        version: '1.0.0',
+        commit: '',
+        setup,
+        savedDataKeys: {
+          CART_KEY: 'a-cart',
+          ORDERS_KEY: 'a-orders',
+          LEGACY_ORDER_KEY: 'a-last-order',
+          THEME_KEY: 'a-theme',
+        },
+        exampleTexts: [],
+      });
+
+    it.each([
+      ['no set-up', record('none')],
+      ['a broken', '{'],
+      ['an unknown set-up', record('other')],
+    ])(
+      'stays strict with %s record',
+      (_, text) => {
+        write('template.json', text);
+        expect(run(undefined).status).toBe(2);
+        write('b.txt', `${mobile}\n`);
+        const result = run('acme');
+        expect(result.status).toBe(1);
+        expect(result.stderr).toBe('b.txt:1: a real mobile number\n');
+      },
+      60_000,
+    );
+
+    it.each(['store', 'demo'])(
+      'is quiet in a %s with no list, and reads a list of its own with no rule about mobiles',
+      (setup) => {
+        write('template.json', record(setup));
+        write('b.txt', `${mobile}\n`);
+        const quiet = run(undefined);
+        expect([quiet.status, quiet.stdout, quiet.stderr]).toEqual([
+          0,
+          'private names: not checked, this store was set up and has no private list of its own.\n',
+          '',
+        ]);
+        expect(run('nothing-here').status).toBe(0);
+        expect(run('0987').stderr).toBe(
+          'b.txt:1: line 1 of the private list\n',
+        );
+        expect(run('# only a comment').status).toBe(2);
+      },
+      60_000,
+    );
+
+    it.each([
+      ['origin', 'https://github.com/Someone/Template.git', undefined],
+      ['GITHUB_REPOSITORY', undefined, 'someone/template'],
+    ])(
+      'stays strict in a store whose %s is still the template',
+      (_, origin, repository) => {
+        write('template.json', record('store'));
+        write('b.txt', `${mobile}\n`);
+        if (origin) git('remote', 'add', 'origin', origin);
+        expect(run(undefined, repository).status).toBe(2);
+        const result = run('acme', repository);
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('b.txt:1: a real mobile number\n');
+        expect(result.stderr).toContain("still the template's");
+      },
+      60_000,
+    );
+
+    it('is quiet in a store with a repository of its own', () => {
+      write('template.json', record('store'));
+      write('b.txt', `${mobile}\n`);
+      git('remote', 'add', 'origin', 'git@github.com:someone/casa.git');
+      expect(run(undefined, 'someone/casa').status).toBe(0);
+    }, 60_000);
+  });
+
   it('refuses arguments it does not know', () => {
     expect(() => problems('--range')).toThrow('Usage');
   });

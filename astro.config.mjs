@@ -2,6 +2,7 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { exampleDataIntegration } from './src/integrations/example-data';
 import { storePagesIntegration } from './src/integrations/store-pages';
 import { SITE_PLACEHOLDER_URL } from './src/lib/store-names';
 
@@ -17,7 +18,8 @@ export default defineConfig({
   // already skips other origins and, unless a link asks for a tap, data-saver and slow connections.
   prefetch: { prefetchAll: false },
   // The pages are views in src/views/, put at the addresses src/store.config.ts names.
-  integrations: [storePagesIntegration()],
+  // The second stops a store that was set up from publishing the example's data.
+  integrations: [storePagesIntegration(), exampleDataIntegration()],
   vite: {
     plugins: [tailwindcss()],
     // Scripts sent to the browser cannot read the environment. The CMS preview server makes this same

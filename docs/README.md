@@ -13,5 +13,6 @@
 | [motion.md](motion.md) | What moves on the site |
 | [animation-guidelines.md](animation-guidelines.md) | Rules for any animation |
 | [catalog-sources.md](catalog-sources.md) | Other catalogs and checkouts, and how to remove Shopify |
+| [publishing.md](publishing.md) | How to connect AnangkeCMS and publish on Cloudflare |
 | [store-and-core.md](store-and-core.md) | Which files belong to a store, how to change its names, what must never change |
 | [decisions.md](decisions.md) | The design decisions and their reasons |
