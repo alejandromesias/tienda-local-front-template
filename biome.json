@@ -13,6 +13,7 @@
       "!**/.astro",
       "!**/test/fixtures",
       "!internal",
+      "!examples",
       "!reports"
     ]
   },

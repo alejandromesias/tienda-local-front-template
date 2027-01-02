@@ -1,29 +1,29 @@
 template: "about"
 meta:
   title: "Nosotros"
-  description: "Madrugal es una tienda de café inventada para mostrar el sitio."
+  description: "Quiénes somos y cómo pedir en nuestra tienda."
 sections:
   - type: "story"
     eyebrow: "Nosotros"
-    headline: "Café para *madrugar*"
+    headline: "Cosas útiles, sin *vueltas*"
     paragraphs:
-      - "Madrugal es una tienda de café inventada. Sirve para mostrar cómo se ve y cómo funciona el sitio."
-      - "Eliges, envías el pedido por WhatsApp y ahí termina la demostración."
+      - "Reunimos cosas sencillas para la casa, el estudio y la calle."
+      - "Eliges lo que necesitas, envías tu pedido por WhatsApp y coordinamos la entrega."
     buttons:
       - label: "Ver productos"
         href: "/tienda/"
       - label: "Escríbenos"
         href: "/contacto/"
     image:
-      src: "../../assets/site/shelf-all-coffees.jpg"
-      alt: "Las bolsas de café Madrugal en fila sobre una repisa"
+      src: "../../assets/site/about-shelf.jpg"
+      alt: "Repisa con una lámpara, frascos, cuadernos, una maceta y un bolso"
   - type: "values"
     eyebrow: "Cómo funciona"
-    title: "Qué *muestra* esta tienda"
+    title: "Comprar es *fácil*"
     items:
       - icon: "leaf"
-        title: "Orígenes y mezclas"
-        text: "Diez cafés en tres presentaciones, accesorios y combos."
+        title: "De todo un poco"
+        text: "Hogar, papelería, bolsos y combos."
       - icon: "heart"
         title: "Pedido por WhatsApp"
         text: "El carrito arma el mensaje por ti."
@@ -35,7 +35,7 @@ sections:
     title: "Marcas de la *tienda*"
     moreLabel: "Ver todas las marcas"
   - type: "closing"
-    title: "¿Probamos un pedido?"
+    title: "¿Armamos tu pedido?"
     shop:
       label: "Ver productos"
       href: "/tienda/"

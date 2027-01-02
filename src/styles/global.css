@@ -10,3 +10,5 @@
 @source not "../../docs";
 /* Nor may the repository's scripts. */
 @source not "../../scripts";
+/* Nor the other example stores kept beside this one. */
+@source not "../../examples";

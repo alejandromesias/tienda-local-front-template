@@ -9,6 +9,7 @@
     "src/views/*.astro"
   ],
   "ignoreDependencies": ["@swc/core"],
+  "ignore": ["examples/**"],
   "stryker": {
     "config": ["tooling/stryker/stryker.*.{json,mjs}"]
   }

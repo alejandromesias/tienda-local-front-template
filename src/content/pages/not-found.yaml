@@ -1,11 +1,11 @@
 template: "not-found"
 meta:
   title: "Página no encontrada"
-title: "Esta taza está vacía."
-text: "La página cambió de lugar o nunca existió. El café está a un clic."
+title: "Aquí no hay nada."
+text: "La página cambió de lugar o nunca existió."
 ctaPrimary:
   label: "Volver al inicio"
   href: "/"
 ctaSecondary:
-  label: "Ver los cafés"
+  label: "Ver productos"
   href: "/tienda/"
