@@ -14,7 +14,7 @@ describe('themeFontFile', () => {
   });
 
   // A preload of a file that no @font-face declares would download a font the page never uses.
-  it.each(['src/styles/theme.css'])(
+  it.each(['src/theme/theme.css'])(
     'preloads only files that %s declares and public/ holds',
     (theme) => {
       const css = readFileSync(join(ROOT, theme), 'utf8');

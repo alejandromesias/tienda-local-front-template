@@ -9,7 +9,7 @@ A **store** made from this template changes the files below. Everything else is 
 | `src/content/` | The texts, in Spanish: pages, settings, categories, products, information pages (`src/content/info/`, any number). Every file of `pages/` and `settings/` must exist, or the build fails; only `settings/analytics.yaml` is optional |
 | `src/assets/` | Pictures: products, site photos, the logo `src/assets/site/logo.png`, the optional `logo-dark.png`, Instagram tiles and TikTok screenshots |
 | `src/data/settings/sku.json` | The SKU prefix and the minimum number of digits |
-| `src/styles/theme.css` | The theme ([theming.md](theming.md)) |
+| `src/theme/` | The theme: tokens, the fonts' rules, the store's own CSS and the page sections it replaces ([theming.md](theming.md)) |
 | `public/` icons and `public/fonts/` | `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, and the font files |
 | `src/store.config.ts` | Project name, placeholder address, saved-data keys, market, languages, page address words, default catalog and checkout |
 | `wrangler.jsonc` | The store's Worker |
@@ -70,7 +70,7 @@ The site is in the first language of `SITE_LANGUAGES`, at the root. A store adds
 
 1. **`src/store.config.ts`:** add the code to `SITE_LANGUAGES`, and its words to `ADDRESS_WORDS` (same `combos` word).
 2. **`src/store.translations.ts`:** under the code, `textDefaults` (every text of `src/lib/content-defaults.ts`; the type names them) and `collections`, a name of your own for each kind to translate: `products`, `categories`, `pages`, `settings`, `info`. `src/content.config.ts` declares them.
-3. **Files:** in `src/content/<code>/<kind>/`, with the file names of the main ones. A page, settings or information file is written whole, like the main one; texts it may leave out come from `textDefaults`. A product holds only `title`, `variants` (`id` and `title`), `benefits`, `includes`, `promo` and the description as the body. A category holds `title` and `description`.
+3. **Files:** in `src/content/<code>/<kind>/`, with the file names of the main ones. A page, settings or information file is written whole, like the main one; texts it may leave out come from `textDefaults`. Leave `settings/store.yaml` untranslated if you can: the phone, the amounts and the address would be written twice. A product holds only `title`, `variants` (`id` and `title`), `benefits`, `includes`, `promo` and the description as the body. A category holds `title` and `description`.
 4. **CMS:** add the collections to `anangke.json`.
 
 A file with no translation shows the **whole main one**; nothing is mixed field by field, except that a variant a product translation leaves out keeps its name. Prices, SKUs, stock and photos always come from the main product, and whether an information page is hidden, and its order, from the main file.

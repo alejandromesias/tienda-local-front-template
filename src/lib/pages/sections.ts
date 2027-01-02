@@ -67,6 +67,28 @@ export type SectionProps<T extends SectionType> = Extract<
   { type: T }
 >;
 
+/**
+ * What SectionList gives a section's component: the props, the language of the page, and whether it is the
+ * first section on it.
+ */
+export type SectionComponentProps<T extends SectionType> = SectionProps<T> & {
+  lang: SiteLanguage;
+  first: boolean;
+};
+
+/**
+ * A theme's own components, by the section type each one draws (src/theme/sections.ts). `astro check` holds
+ * each component's props to its section's. The two unused parameters are for plain `tsc`, which types every
+ * .astro import as Astro's factory of three arguments and so checks no props there.
+ */
+export type SectionReplacements = {
+  [T in SectionType]?: (
+    props: SectionComponentProps<T>,
+    result?: never,
+    slots?: never,
+  ) => unknown;
+};
+
 /** The full product list, and the readers of one entry by name, all in the language of the page. */
 export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
   products: readonly Product[];

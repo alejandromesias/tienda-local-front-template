@@ -660,7 +660,7 @@ describe('initListing: the moves of "Ver más" and the sort', () => {
   });
 
   it('starts from the size and opacity of the theme', () => {
-    const theme = readFileSync(resolve('src/styles/theme.css'), 'utf8');
+    const theme = readFileSync(resolve('src/theme/theme.css'), 'utf8');
     expect(theme).toContain('--grow-scale: 0.9;');
     expect(theme).toContain('--grow-opacity: 0.35;');
   });

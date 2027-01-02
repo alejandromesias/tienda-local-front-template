@@ -4,7 +4,7 @@ What moves on the site. The rules behind any animation are in [animation-guideli
 
 ## Grow in
 
-Every page has one reveal: a block starts at 90% size and 35% opacity and grows to full in 700 ms. The look is in `src/styles/motion.css`, its amounts and curves in `src/styles/theme.css`, the scroll part in `src/lib/ui/grow.ts`.
+Every page has one reveal: a block starts at 90% size and 35% opacity and grows to full in 700 ms. The look is in `src/styles/motion.css`, its amounts and curves in `src/theme/theme.css`, the scroll part in `src/lib/ui/grow.ts`.
 
 - **A block** is a section's heading, then its whole grid or list as one piece. Mark the group with `data-grow`, never each card in it. The header, footer, breadcrumb, a phone's buy bar, and on the shop pages the search bar, title banner and category chips stay still.
 - **First screen.** CSS alone grows the blocks from the first paint. The block marked `data-grow="1"` moves at once and the others 100 ms later.

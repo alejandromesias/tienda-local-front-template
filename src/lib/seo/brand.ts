@@ -1,12 +1,12 @@
 /**
  * The brand values that the document head, the web manifest and the icons share. They are read from the
- * theme file (src/styles/theme.css) while the site is built, as photo-theme.ts reads its tokens: the page
+ * theme file (src/theme/theme.css) while the site is built, as photo-theme.ts reads its tokens: the page
  * background of each theme, and the icon tile. No colour is written here by hand.
  */
 import { readFileSync } from 'node:fs';
 
 // From the project root, where the build and the tests run: a bundled module has no useful path of its own.
-const THEME_FILE = 'src/styles/theme.css';
+const THEME_FILE = 'src/theme/theme.css';
 
 /** The blocks of the theme file: the light tokens (`@theme`), the dark re-map (`.dark`), and `:root`. */
 const BLOCKS = {

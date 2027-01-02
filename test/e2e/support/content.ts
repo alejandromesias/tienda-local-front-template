@@ -14,6 +14,7 @@ import { load } from 'js-yaml';
 import { LISTING_PAGE_SIZE } from '../../../src/lib/catalog/listing';
 import { distinctBrands } from '../../../src/lib/commerce/brands';
 import { TEXT_DEFAULTS } from '../../../src/lib/content-defaults';
+import { CONTACT_MAP_ANCHOR } from '../../../src/lib/routes';
 import { resolveWhatsAppPhone } from '../../../src/lib/settings/whatsapp-phone';
 import {
   linkWidthOf,
@@ -554,16 +555,43 @@ function hasContent(section: Section): boolean {
       return categories().some((c) => section.handles?.includes(c.handle));
     case 'brands':
       return products().some((p) => p.brand.trim() !== '');
+    case 'social':
+      return hasSocialAccount();
+    case 'map':
+      return Boolean(storeLocation() || storeMapEmbedFallback());
     default:
       return true;
   }
 }
 
+/** Whether the store settings give an account the social section can show: a handle and its link. */
+function hasSocialAccount(): boolean {
+  const { instagram, tiktok } = readYaml<
+    Partial<Record<'instagram' | 'tiktok', { handle?: string; url?: string }>>
+  >(join(CONTENT, 'settings', 'store.yaml'));
+  return [instagram, tiktok].some((account) =>
+    Boolean(account?.handle && account.url),
+  );
+}
+
 /** The sections a page shows: not hidden, and with something to show. */
-export function shownSections(page: 'home' | 'about'): Section[] {
+export function shownSections(page: 'home' | 'about' | 'contacts'): Section[] {
   return readYaml<{ sections: Section[] }>(
     join(CONTENT, 'pages', `${page}.yaml`),
   ).sections.filter((section) => !section.hidden && hasContent(section));
+}
+
+/**
+ * The ids a page's sections must draw, since links point at them: each shown section's anchor, its
+ * questions' and the map's fixed one.
+ */
+export function sectionAnchors(page: 'home' | 'about' | 'contacts'): string[] {
+  return shownSections(page).flatMap((section) =>
+    [
+      section.type === 'map' ? CONTACT_MAP_ANCHOR : section.anchor,
+      ...(section.items ?? []).map((item) => item.anchor),
+    ].flatMap((anchor) => anchor || []),
+  );
 }
 
 /** The section of one type that Inicio shows; the test is skipped without it. */

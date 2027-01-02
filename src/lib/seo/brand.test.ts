@@ -9,7 +9,7 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 /** The value of a custom property inside the block that opens with `opener`, in theme.css, read apart from brand.ts. */
 function valueIn(opener: RegExp, name: string): string | undefined {
-  const css = readFileSync(join(ROOT, 'src/styles/theme.css'), 'utf8');
+  const css = readFileSync(join(ROOT, 'src/theme/theme.css'), 'utf8');
   const block = css.match(opener)?.[1] ?? '';
   const value = block.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6});`));
   return value?.[1];

@@ -24,7 +24,7 @@ Our own code, in rough priority order. Keep this table in step with the code: ad
 | `src/lib/` | The logic: cart, checkout, WhatsApp messages, catalog, settings, search engine data |
 | `src/store.config.ts`, `src/integrations/` | The store's names and page addresses, and what injects the pages at them |
 | `src/components/`, `src/layouts/`, `src/views/`, `src/pages/` | The markup. Colors and text sizes come from theme tokens only |
-| `src/styles/` | The theme (`theme.css`) and the shared styles |
+| `src/theme/`, `src/styles/` | The theme (tokens, own CSS, replaced sections) and the shared styles |
 | `src/content/`, `src/content.config.ts`, `anangke.json` | The example content, the schemas and the CMS settings. The three must agree |
 | `**/test/e2e/`, `**/*.browser.test.ts` | End-to-end and browser tests. Look for flaky or weakened assertions |
 | `scripts/`, `.githooks/` | The quality-check runner, the worktree and mutation scripts, the git hooks |
