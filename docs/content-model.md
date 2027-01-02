@@ -1126,7 +1126,7 @@ The main menu (`header.yaml`, `nav`) and the help column (`footer.yaml`, `help`)
 | `badges.combo` | text | ✓ |  |  | Badge of a combo. | Insignia: combo |
 | `badges.oferta` | text | ✓ |  |  | Badge of a product on offer. | Insignia: oferta |
 | `badges.envio` | text | ✓ |  |  | Badge of a product with free shipping. | Insignia: envío gratis |
-| `badges.agotado` | text | ✓ |  |  | Badge of a sold-out product. | Insignia: agotado |
+| `badges.agotado` | text | ✓ |  |  | Badge of a sold-out product, on its card and beside the price on its page. | Insignia: agotado |
 | `counts` | group | ✓ |  |  | Counts in the line under a product name and on the category tiles. {n} becomes the number. | Conteos |
 | `counts.flavor` | group | ✓ |  |  | Number of flavors, e.g. "{n} sabores". | Conteo de sabores |
 | `counts.flavor.one` | text | ✓ |  |  | Text for exactly one. Placeholder: {n}. | Uno |
