@@ -1,7 +1,7 @@
 /**
  * The sections of a page as the page shows them: each visible section of its list, in list order, with
- * what it takes from the catalog beside its copy. SectionList renders the result with one component per
- * section type.
+ * the store's values filled into its copy and what it takes from the catalog beside it. SectionList renders
+ * the result with one component per section type.
  */
 import type { SiteLanguage } from '../../store.config.ts';
 import { distinctBrands } from '../commerce/brands';
@@ -14,6 +14,7 @@ import {
   linkedProducts,
 } from '../home/catalog';
 import type { Settings } from '../settings/schema';
+import { fillStore, type StoreValues } from '../settings/values';
 import {
   addressLink,
   type SocialAccount,
@@ -95,6 +96,25 @@ export type Catalog = Pick<CommerceProvider, 'getProduct' | 'getCollection'> & {
   /** The language of the page: its addresses and its order of names. */
   lang?: SiteLanguage;
 };
+
+/**
+ * The value with the store's values ({store}, {city}, {threshold}, {surcharge}) in every text of it. A part
+ * with nothing to fill is the same object. An image is not looked into: Astro keeps the original file in the
+ * build for every image whose fields are read.
+ */
+function filled<T>(value: T, values: StoreValues): T {
+  if (typeof value === 'string') return fillStore(value, values) as T;
+  if (typeof value !== 'object' || value === null) return value;
+  if ('width' in value && 'height' in value && 'format' in value) return value;
+  const before = Object.entries(value);
+  const after = before.map(([, child]) => filled(child, values));
+  if (after.every((child, index) => child === before[index]?.[1])) return value;
+  return (
+    Array.isArray(value)
+      ? after
+      : Object.fromEntries(before.map(([key], index) => [key, after[index]]))
+  ) as T;
+}
 
 async function withCatalog(
   section: PageSection,
@@ -225,7 +245,8 @@ export function contactMapShown(
 }
 
 /**
- * The sections to render, in list order: hidden ones left out, each with its catalog data. The store's
+ * The sections to render, in list order: hidden ones left out, each with its copy filled with the store's
+ * values (in the language of the page, as `values` are) and with its catalog data. The store's
  * accounts give the social section its cards; without any, that section is left out too. The store's map
  * gives the map section its frame; without one, that section is left out.
  */
@@ -233,13 +254,16 @@ export async function shownSections(
   sections: readonly PageSection[],
   catalog: Catalog,
   store: SectionStore,
+  values: StoreValues,
 ): Promise<ShownSection[]> {
   const mapShown = contactMapShown(sections, store);
   const shown = await Promise.all(
     sections
       // The section with the page's main title has no `hidden` field.
       .filter((section) => !('hidden' in section && section.hidden))
-      .map((section) => withCatalog(section, catalog, store, mapShown)),
+      .map((section) =>
+        withCatalog(filled(section, values), catalog, store, mapShown),
+      ),
   );
   return shown.filter(hasContent);
 }

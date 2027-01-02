@@ -171,16 +171,6 @@ describe('the map anchor', () => {
   });
 });
 
-describe('the placeholder text', () => {
-  it('fills {city} with the store city line', async () => {
-    const html = await render(ContactMap, {
-      copy: { ...MAP_COPY, fallback: 'Mapa · {city}' },
-      ...mapProps(),
-    });
-    expect(html).toContain('Mapa · Quito, Ecuador</p>');
-  });
-});
-
 describe('the spacing', () => {
   it('leaves the space above it to the page column, and keeps its bottom space before the footer', async () => {
     const tag = openingTag(
