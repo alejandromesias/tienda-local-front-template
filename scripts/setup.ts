@@ -282,12 +282,12 @@ export function planSetup(
       name: string;
       packages: Record<string, { name?: string }>;
     };
-    const root_ = json.packages[''];
-    if (json.name === answers.project && root_?.name === answers.project) {
+    const manifest = json.packages[''];
+    if (json.name === answers.project && manifest?.name === answers.project) {
       return text;
     }
     json.name = answers.project;
-    if (root_) root_.name = answers.project;
+    if (manifest) manifest.name = answers.project;
     note(`name: "${answers.project}"`);
     return asJson(json);
   });
@@ -418,7 +418,7 @@ function leftByHand(setup: Setup, answers: SetupAnswers): string {
     '\nLeft to do by hand (docs/store-and-core.md):',
     '- Texts and pictures: src/content/ and src/assets/.',
     ...(examples.length > 0
-      ? ['  Still the example’s:', ...examples.map((place) => `    ${place}`)]
+      ? ["  Still the example's:", ...examples.map((place) => `    ${place}`)]
       : []),
     '- Logo and icons: src/assets/site/logo.png and the icons in public/.',
     '- Theme: src/theme/ (docs/theming.md).',
