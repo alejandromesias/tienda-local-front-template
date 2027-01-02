@@ -1,0 +1,146 @@
+// Builds and unit-tests the store with an example's files in place, so that the core does not tie itself to the store
+// in place. Everything happens in a copy of the checkout in a temporary folder: its tracked files and what is not
+// committed yet, with the example's files put in as its README says (the other store's content out first). The working
+// tree is not touched, and the copy is deleted also after a failure. The packages are linked from this checkout's
+// node_modules, as scripts/lib/link-modules.ts does for a mutation run, or installed when it has none.
+//
+// Usage: node scripts/check-example.ts [<folder of examples/>]   (from the root; the only example needs no name)
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { findLinks, linkModules, unlinkLink } from './lib/link-modules.ts';
+
+/** What runs in the copy, one after another. */
+export const STEPS: readonly string[] = ['npm test', 'npm run build'];
+
+/** Runs one command in a folder, and gives its exit code. */
+export type Run = (command: string, cwd: string) => number;
+
+// What npm sets for the script it runs and would point a nested npm back at this checkout.
+const OF_THIS_RUN = /^(?:INIT_CWD|npm_config_local_prefix|npm_package_.*)$/i;
+
+const run: Run = (command, cwd) =>
+  spawnSync(command, {
+    cwd,
+    env: Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !OF_THIS_RUN.test(name)),
+    ),
+    stdio: 'inherit',
+    shell: true,
+  }).status ?? 1;
+
+/** The example to use: the one asked for, or the only one. */
+export function pickExample(root: string, asked?: string): string {
+  const examples = path.join(root, 'examples');
+  const folders = existsSync(examples)
+    ? readdirSync(examples, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+    : [];
+  const found =
+    asked === undefined && folders.length === 1
+      ? folders[0]
+      : folders.find((folder) => folder === asked);
+  if (found !== undefined) return found;
+  if (folders.length === 0) {
+    throw new Error(
+      'There is no example in examples/. A store that has deleted them deletes this check and its workflow too (docs/store-and-core.md).',
+    );
+  }
+  throw new Error(
+    `Name one of the examples: npm run check:example -- <${folders.join(' | ')}>`,
+  );
+}
+
+/** Copies the checkout at `root` as it is now: tracked files and new ones, and nothing git ignores. */
+export function copyCheckout(root: string, copy: string): void {
+  const files = execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { cwd: root, maxBuffer: 64 * 1024 * 1024 },
+  )
+    .toString()
+    .split('\0')
+    .filter((file) => file !== '' && existsSync(path.join(root, file)));
+  for (const file of files) {
+    const target = path.join(copy, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    cpSync(path.join(root, file), target, { verbatimSymlinks: true });
+  }
+}
+
+export function placeExample(copy: string, example: string): void {
+  const from = path.join(copy, 'examples', example);
+  // The other store's products and categories must not stay beside the example's.
+  rmSync(path.join(copy, 'src', 'content'), { recursive: true, force: true });
+  for (const name of readdirSync(from)) {
+    if (name === 'README.md') continue;
+    cpSync(path.join(from, name), path.join(copy, name), { recursive: true });
+  }
+}
+
+/** Deletes the copy. Its links are removed first, by themselves: what they point at is this checkout's. */
+export function removeCopy(copy: string): void {
+  for (const link of findLinks(copy)) unlinkLink(link);
+  rmSync(copy, { recursive: true, force: true, maxRetries: 5 });
+}
+
+/** Runs the steps on a copy of `root` with the example in place. True when all of them passed. */
+export function checkExample(
+  root: string,
+  example: string,
+  command: Run = run,
+  temporary: string = tmpdir(),
+): boolean {
+  // The long form of the folder: a short Windows name (RUNNER~1) misleads the build.
+  const copy = realpathSync.native(
+    mkdtempSync(path.join(temporary, 'example-store-')),
+  );
+  try {
+    copyCheckout(root, copy);
+    placeExample(copy, example);
+    if (existsSync(path.join(root, 'node_modules'))) linkModules(root, copy);
+    else if (command('npm ci', copy) !== 0) return false;
+    for (const step of STEPS) {
+      console.log(`\n=== ${step}, with examples/${example} in ${copy}`);
+      if (command(step, copy) !== 0) {
+        console.error(`check:example: "${step}" failed with ${example}.`);
+        return false;
+      }
+    }
+    return true;
+  } finally {
+    removeCopy(copy);
+  }
+}
+
+// The real path: through a link the two would differ, and the check would end without looking at anything.
+if (
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
+  // Ctrl+C reaches the running step too, which then fails; staying alive lets the copy be deleted.
+  process.on('SIGINT', () => {});
+  try {
+    const root = process.cwd();
+    const example = pickExample(root, process.argv[2]);
+    const passed = checkExample(root, example);
+    if (passed) console.log(`\ncheck:example: ${example} passed.`);
+    process.exitCode = passed ? 0 : 1;
+  } catch (error) {
+    console.error(
+      `check:example: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    process.exitCode = 2;
+  }
+}
